@@ -15,6 +15,7 @@ import longShadow from './longShadow.js';
 import dotsAndBars from './dotsAndBars.js';
 import motifGrid from './motifGrid.js';
 import azulejo from './azulejo.js';
+import lotus from './lotus.js';
 import { midCenturyRibbons, midCenturyWaves, midCenturyGarden } from './midCentury.js';
 import concentricCircles from './concentricCircles.js';
 import concentricSquares from './concentricSquares.js';
@@ -374,5 +375,6 @@ export const SYSTEMS = [
   ['Dots and bars', dotsAndBars, .5],
   ['Motif grid', motifGrid, .5],
   ['Azulejo', azulejo, .5],
+  ['Lotus mandala', lotus, .5],
 ];
 export default SYSTEMS;

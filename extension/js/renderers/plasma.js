@@ -2,8 +2,8 @@ import {ctx, rand, ri, times, shuffle, el, box, mix} from '../utils.js';
 // Plasma: vivid radial-gradient blobs stacked with a screen (additive) blend on a dark field, so
 // overlaps bloom into hot neon — the lava-lamp / liquid-light glow of a chill-out room visual.
 export default function plasma() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    n = ri(5, 9);
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const n = ri(5, 9);
   box({
     x: ctx.W / 2,
     y: ctx.H / 2,
@@ -13,10 +13,10 @@ export default function plasma() {
     z: -1,
   });
   times(n, i => {
-    const d = ctx.S * rand(0.3, 0.82),
-      x = rand(0, 1) * ctx.W,
-      y = rand(0, 1) * ctx.H,
-      col = mix(cs[i % cs.length], '#ffffff', 0.12);
+    const d = ctx.S * rand(0.3, 0.82);
+    const x = rand(0, 1) * ctx.W;
+    const y = rand(0, 1) * ctx.H;
+    const col = mix(cs[i % cs.length], '#ffffff', 0.12);
     el(
       {
         left: `${x}px`,

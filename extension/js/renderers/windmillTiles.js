@@ -40,11 +40,11 @@ const BLADES = [
   'polygon(0 100%,0 0,50% 50%)',
 ];
 export default function windmillTiles() {
-  const cols = ri(3, 7),
-    rows = clamp(Math.round((cols * ctx.H) / ctx.W), 2, 7),
-    cw = ctx.W / cols,
-    ch = ctx.H / rows,
-    cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const cols = ri(3, 7);
+  const rows = clamp(Math.round((cols * ctx.H) / ctx.W), 2, 7);
+  const cw = ctx.W / cols;
+  const ch = ctx.H / rows;
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
   if (chance(0.4)) {
     // The pair is the whole design, so it has to be far apart: the first pair that clears the bar, else push one away.
     const pairs = cs.flatMap((x, i) => cs.slice(i + 1).map(y => [x, y]));
@@ -71,10 +71,10 @@ export default function windmillTiles() {
     return;
   }
   grid(cols, rows, (c, r) => {
-    const x = (c + 0.5) * cw,
-      y = (r + 0.5) * ch,
-      a = pick(cs),
-      b = mix(a, (c + r) % 2 ? ctx.P.bg : ctx.P.ink, 0.38);
+    const x = (c + 0.5) * cw;
+    const y = (r + 0.5) * ch;
+    const a = pick(cs);
+    const b = mix(a, (c + r) % 2 ? ctx.P.bg : ctx.P.ink, 0.38);
     BLADES.forEach((clip, k) =>
       box({x, y, w: cw + 1, h: ch + 1, color: k % 2 ? a : b, clip}),
     );

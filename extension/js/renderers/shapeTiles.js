@@ -38,28 +38,28 @@ const L = to => ({to});
 // Every resulting vertex must sit on the inner side of EVERY offset edge — otherwise the polygon has folded
 // through itself (a trapezoid's short side collapses first, and the corners cross) and the ring is dropped.
 function insetPoly(pts, d) {
-  const n = pts.length,
-    s = (() => {
-      let a = 0;
-      for (let i = 0; i < n; i++) {
-        const p = pts[i],
-          q = pts[(i + 1) % n];
-        a += p[0] * q[1] - q[0] * p[1];
-      }
-      return a > 0 ? 1 : -1;
-    })();
+  const n = pts.length;
+  const s = (() => {
+    let a = 0;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i];
+      const q = pts[(i + 1) % n];
+      a += p[0] * q[1] - q[0] * p[1];
+    }
+    return a > 0 ? 1 : -1;
+  })();
   const lines = pts.map((p, i) => {
-    const q = pts[(i + 1) % n],
-      e = [q[0] - p[0], q[1] - p[1]],
-      len = Math.hypot(...e) || 1;
-    const nx = (-e[1] / len) * s,
-      ny = (e[0] / len) * s; // inward normal
+    const q = pts[(i + 1) % n];
+    const e = [q[0] - p[0], q[1] - p[1]];
+    const len = Math.hypot(...e) || 1;
+    const nx = (-e[1] / len) * s;
+    const ny = (e[0] / len) * s; // inward normal
     return [nx, ny, nx * (p[0] + nx * d) + ny * (p[1] + ny * d)]; // nx·x + ny·y = c
   });
   const out = [];
   for (let i = 0; i < n; i++) {
-    const [a1, b1, c1] = lines[(i - 1 + n) % n],
-      [a2, b2, c2] = lines[i];
+    const [a1, b1, c1] = lines[(i - 1 + n) % n];
+    const [a2, b2, c2] = lines[i];
     const det = a1 * b2 - a2 * b1;
     if (Math.abs(det) < 1e-9) return null;
     out.push([(c1 * b2 - c2 * b1) / det, (a1 * c2 - a2 * c1) / det]);
@@ -68,8 +68,8 @@ function insetPoly(pts, d) {
     for (const [a, b, c] of lines) if (a * x + b * y < c - 1e-6) return null;
   let a = 0;
   for (let i = 0; i < n; i++) {
-    const p = out[i],
-      q = out[(i + 1) % n];
+    const p = out[i];
+    const q = out[(i + 1) % n];
     a += p[0] * q[1] - q[0] * p[1];
   }
   return a * s > 0.004 ? out : null;
@@ -104,10 +104,10 @@ const SHAPES = {
     // A ring is inset from the straight edge as much as from the arc: the arc's radius drops by d AND the
     // straight edge lifts by d, so the gap is the same all the way round (the ring is a circular segment, not
     // a smaller half-disc sitting on the same base line).
-    const R = 0.5,
-      cy = 0.25,
-      r = R - d,
-      dx = Math.sqrt(Math.max(0, r * r - d * d));
+    const R = 0.5;
+    const cy = 0.25;
+    const r = R - d;
+    const dx = Math.sqrt(Math.max(0, r * r - d * d));
     return (
       r > 0.02 &&
       dx > 0.02 && {
@@ -118,9 +118,9 @@ const SHAPES = {
   },
   quarter: d => {
     // corner bottom-left; both legs and the arc all move in by d
-    const R = 1,
-      r = R - d,
-      e = Math.sqrt(Math.max(0, r * r - d * d));
+    const R = 1;
+    const r = R - d;
+    const e = Math.sqrt(Math.max(0, r * r - d * d));
     return (
       r > 0.04 &&
       e > d + 0.02 && {s: [d, d], c: [L([d, e]), A(r, 1, [e, d]), L([d, d])]}
@@ -128,10 +128,10 @@ const SHAPES = {
   },
   leaf: d => {
     // pointed oval: two arcs about two centres
-    const hh = 0.3,
-      rho = (0.25 + hh * hh) / (2 * hh),
-      off = rho - hh,
-      r = rho - d;
+    const hh = 0.3;
+    const rho = (0.25 + hh * hh) / (2 * hh);
+    const off = rho - hh;
+    const r = rho - d;
     const dx = Math.sqrt(Math.max(0, r * r - off * off));
     return (
       r > off + 0.01 &&
@@ -155,14 +155,14 @@ const SHAPES = {
   },
   drop: d => {
     // teardrop: the whole shape scaled about its circle centre
-    const R = 0.35,
-      cy = 0.35,
-      apex = 1,
-      k = (R - d) / R;
+    const R = 0.35;
+    const cy = 0.35;
+    const apex = 1;
+    const k = (R - d) / R;
     if (k <= 0.05) return false;
-    const r = R * k,
-      ay = cy + (apex - cy) * k,
-      Ld = ay - cy;
+    const r = R * k;
+    const ay = cy + (apex - cy) * k;
+    const Ld = ay - cy;
     if (Ld < r * 1.12) return false; // apex has sunk into the circle: the tangents would cross
     const ang = Math.acos(r / Ld);
     const t1 = [
@@ -199,21 +199,21 @@ const FILLS = [
 
 export default function shapeTiles() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   const defs = document.createElementNS(SVGNS, 'defs');
   svg.appendChild(defs);
   const cs = shuffle([...fg, ink]);
   const uid = `st${Math.random().toString(36).slice(2)}`;
 
   // line / dash / dot patterns, made on demand per colour and direction
-  const pats = new Map(),
-    sp = S * rand(0.012, 0.022);
+  const pats = new Map();
+  const sp = S * rand(0.012, 0.022);
   const pattern = (kind, col, deg) => {
     const key = kind + col + (((deg % 360) + 360) % 360);
     if (!pats.has(key)) {
-      const id = `${uid}-${pats.size}`,
-        p = document.createElementNS(SVGNS, 'pattern');
+      const id = `${uid}-${pats.size}`;
+      const p = document.createElementNS(SVGNS, 'pattern');
       p.setAttribute('id', id);
       p.setAttribute('width', f1(sp));
       p.setAttribute('height', f1(sp));
@@ -253,8 +253,8 @@ export default function shapeTiles() {
   const draw = (x, y, size, turn, fill, col, k) => {
     const lw = Math.max(1, size * 0.045);
     const P = ([u, v]) => {
-      let a = u - 0.5,
-        b = v - 0.5;
+      let a = u - 0.5;
+      let b = v - 0.5;
       for (let t = 0; t < turn; t++) [a, b] = [b, -a];
       return `${f1(x + a * size)} ${f1(y - b * size)}`;
     };
@@ -312,15 +312,15 @@ export default function shapeTiles() {
 
   if (chance(0.4)) {
     // scatter: the same shape, big, at a few sizes, still only ever on a quarter turn, freely overlapping
-    const n = ri(14, 30),
-      items = Array.from({length: n}, () => ({
-        x: rand(0, 1) * W,
-        y: rand(0, 1) * H,
-        size: S * pick([rand(0.3, 0.5), rand(0.18, 0.3), rand(0.1, 0.18)]),
-        turn: ri(0, 1) * 2,
-        fill: wpick(FILLS),
-        cols: colours(),
-      })).sort((p, q) => q.size - p.size);
+    const n = ri(14, 30);
+    const items = Array.from({length: n}, () => ({
+      x: rand(0, 1) * W,
+      y: rand(0, 1) * H,
+      size: S * pick([rand(0.3, 0.5), rand(0.18, 0.3), rand(0.1, 0.18)]),
+      turn: ri(0, 1) * 2,
+      fill: wpick(FILLS),
+      cols: colours(),
+    })).sort((p, q) => q.size - p.size);
     rrange(
       0,
       items.length,
@@ -334,12 +334,12 @@ export default function shapeTiles() {
   }
 
   // grid: one shape per cell
-  const cell = S / ri(4, 9),
-    cols = Math.ceil(W / cell) + 1,
-    rows = Math.ceil(H / cell) + 1;
-  const ox = (W - cols * cell) / 2,
-    oy = (H - rows * cell) / 2,
-    pad = cell * rand(0.02, 0.1);
+  const cell = S / ri(4, 9);
+  const cols = Math.ceil(W / cell) + 1;
+  const rows = Math.ceil(H / cell) + 1;
+  const ox = (W - cols * cell) / 2;
+  const oy = (H - rows * cell) / 2;
+  const pad = cell * rand(0.02, 0.1);
   const emptyW = pick([0.3, 1, 2]);
   grid(
     cols,

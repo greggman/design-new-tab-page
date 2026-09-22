@@ -17,19 +17,19 @@ export default function gradientGrid() {
   const h = ri(4, 10) / 10;
   const w = ri(4, 10) / 10;
   const rot = rand(0, 9) * 10;
-  const cols = ri(6, 14),
-    rows = clamp(Math.round((cols * ctx.H) / ctx.W), 5, 12),
-    cw = ctx.W / cols,
-    ch = ctx.H / rows;
-  const {ground, fg} = groundScheme(),
-    cs = oneSide(fg, ground);
-  const c00 = cs[0],
-    c10 = cs[1 % cs.length],
-    c01 = cs[2 % cs.length] || cs[0],
-    c11 = cs[3 % cs.length] || cs[1 % cs.length];
+  const cols = ri(6, 14);
+  const rows = clamp(Math.round((cols * ctx.H) / ctx.W), 5, 12);
+  const cw = ctx.W / cols;
+  const ch = ctx.H / rows;
+  const {ground, fg} = groundScheme();
+  const cs = oneSide(fg, ground);
+  const c00 = cs[0];
+  const c10 = cs[1 % cs.length];
+  const c01 = cs[2 % cs.length] || cs[0];
+  const c11 = cs[3 % cs.length] || cs[1 % cs.length];
   grid(cols, rows, (c, r) => {
-    const u = cols > 1 ? c / (cols - 1) : 0,
-      v = rows > 1 ? r / (rows - 1) : 0;
+    const u = cols > 1 ? c / (cols - 1) : 0;
+    const v = rows > 1 ? r / (rows - 1) : 0;
     const col = mix(mix(c00, c10, u), mix(c01, c11, u), v);
     box({
       x: (c + 0.5) * cw,

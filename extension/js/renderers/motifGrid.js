@@ -96,14 +96,14 @@ const MOTIFS = {
     K.disc(0.5, 0.5, 0.09, c[3] ?? c[1]);
   },
   waves: (K, c) => {
-    const n = ri(3, 5),
-      amp = 0.07;
+    const n = ri(3, 5);
+    const amp = 0.07;
     for (let i = 0; i < n; i++) {
-      const y = (i + 0.5) / n,
-        pts = Array.from({length: 25}, (_, k) => [
-          k / 24,
-          y + Math.sin((k / 24) * Math.PI * 4) * amp,
-        ]);
+      const y = (i + 0.5) / n;
+      const pts = Array.from({length: 25}, (_, k) => [
+        k / 24,
+        y + Math.sin((k / 24) * Math.PI * 4) * amp,
+      ]);
       K.stroke(`M${pts.map(q => K.p(...q)).join('L')}`, c[1], 0.07);
     }
   },
@@ -158,9 +158,9 @@ const MOTIFS = {
     const n = ri(2, 3);
     for (let i = 0; i < n; i++)
       for (let j = 0; j < n; j++) {
-        const cx = (i + 0.5) / n,
-          cy = (j + 0.5) / n,
-          a = 0.3 / n;
+        const cx = (i + 0.5) / n;
+        const cy = (j + 0.5) / n;
+        const a = 0.3 / n;
         K.rect(cx - a / 3, cy - a, a * 0.66, a * 2, c[1]);
         K.rect(cx - a, cy - a / 3, a * 2, a * 0.66, c[1]);
       }
@@ -210,8 +210,8 @@ const NAMES = Object.keys(MOTIFS);
 
 export default function motifGrid() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   const defs = document.createElementNS(SVGNS, 'defs');
   svg.appendChild(defs);
   const uid = `mg${Math.random().toString(36).slice(2)}`;
@@ -219,30 +219,30 @@ export default function motifGrid() {
   const pal = [...new Set([...fg, ink, mix(ground, ink, 0.08)])].filter(
     (c, i, a) => a.findIndex(q => labDist(q, c) < 0.1) === i,
   );
-  const cell = S / ri(3, 6),
-    cols = Math.ceil(W / cell) + 1,
-    rows = Math.ceil(H / cell) + 1;
-  const ox = (W - cols * cell) / 2,
-    oy = (H - rows * cell) / 2,
-    gut = cell * rand(0, 0.16);
+  const cell = S / ri(3, 6);
+  const cols = Math.ceil(W / cell) + 1;
+  const rows = Math.ceil(H / cell) + 1;
+  const ox = (W - cols * cell) / 2;
+  const oy = (H - rows * cell) / 2;
+  const gut = cell * rand(0, 0.16);
   const vocab = shuffle(NAMES).slice(0, ri(8, NAMES.length));
 
   grid(
     cols,
     rows,
     (i, j) => {
-      const x0 = ox + i * cell + gut / 2,
-        y0 = oy + j * cell + gut / 2,
-        s = cell - gut;
+      const x0 = ox + i * cell + gut / 2;
+      const y0 = oy + j * cell + gut / 2;
+      const s = cell - gut;
       // the tile's own colours: a ground, then the rest ordered by how well they read on it
-      const cols4 = shuffle(pal),
-        bg = cols4[0];
+      const cols4 = shuffle(pal);
+      const bg = cols4[0];
       const c = [
         bg,
         ...cols4.slice(1).sort((p, q) => labDist(q, bg) - labDist(p, bg)),
       ];
-      const id = `${uid}-${i}-${j}`,
-        cp = document.createElementNS(SVGNS, 'clipPath');
+      const id = `${uid}-${i}-${j}`;
+      const cp = document.createElementNS(SVGNS, 'clipPath');
       cp.setAttribute('id', id);
       const cr = document.createElementNS(SVGNS, 'rect');
       for (const [k, v] of [
@@ -294,8 +294,8 @@ export default function motifGrid() {
           );
         },
         ellipseRot: (u, v, rx, ry, deg, col, w) => {
-          const q = P(u, v),
-            wrap = document.createElementNS(SVGNS, 'g');
+          const q = P(u, v);
+          const wrap = document.createElementNS(SVGNS, 'g');
           wrap.setAttribute(
             'transform',
             `rotate(${deg} ${f1(q[0])} ${f1(q[1])})`,
@@ -366,16 +366,16 @@ export default function motifGrid() {
         star: (u, v, R, r, points, col) => {
           const pts = [];
           for (let k = 0; k < points * 2; k++) {
-            const a = (k * Math.PI) / points - Math.PI / 2,
-              rr = k % 2 ? r : R;
+            const a = (k * Math.PI) / points - Math.PI / 2;
+            const rr = k % 2 ? r : R;
             pts.push([u + Math.cos(a) * rr, v + Math.sin(a) * rr]);
           }
           K.poly(pts, col);
         },
         petals: (u, v, R, n, col) => {
-          const q = P(u, v),
-            rr = R * 0.62 * s,
-            w = (2 * Math.PI * rr) / n;
+          const q = P(u, v);
+          const rr = R * 0.62 * s;
+          const w = (2 * Math.PI * rr) / n;
           svg.node(
             'circle',
             {
@@ -393,12 +393,12 @@ export default function motifGrid() {
         },
         quarterDisc: (corner, R, col) => {
           const [u, v] = [
-              [0, 0],
-              [1, 0],
-              [1, 1],
-              [0, 1],
-            ][corner],
-            q = P(u, v);
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+          ][corner];
+          const q = P(u, v);
           const e1 = P(
             u + [1, 0, -1, 0][corner] * R,
             v + [0, 1, 0, -1][corner] * R,

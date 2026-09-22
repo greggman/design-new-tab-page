@@ -11,11 +11,11 @@ import {
   grid,
 } from '../utils.js';
 export default function tessellation() {
-  const mode = pick(['hex', 'triangle', 'diamond', 'square']),
-    cs = shuffle([...ctx.POOL, ctx.P.accent]),
-    cA = cs[0],
-    cB = cs[1] || ctx.P.accent,
-    cC = cs[2] || ctx.P.ink;
+  const mode = pick(['hex', 'triangle', 'diamond', 'square']);
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const cA = cs[0];
+  const cB = cs[1] || ctx.P.accent;
+  const cC = cs[2] || ctx.P.ink;
   const pol = pick(['gradient', 'random', 'banded']);
   const col = (cx, cy, nx, ny) =>
     pol === 'random'
@@ -28,11 +28,11 @@ export default function tessellation() {
             chance(0.2) ? rand(0, 0.35) : 0,
           );
   if (mode === 'hex') {
-    const w = ctx.S * rand(0.09, 0.15),
-      h = w * 1.1547,
-      sy = h * 0.75,
-      C = Math.ceil(ctx.W / w) + 2,
-      R = Math.ceil(ctx.H / sy) + 2;
+    const w = ctx.S * rand(0.09, 0.15);
+    const h = w * 1.1547;
+    const sy = h * 0.75;
+    const C = Math.ceil(ctx.W / w) + 2;
+    const R = Math.ceil(ctx.H / sy) + 2;
     grid(C, R, (c, r) => {
       if (chance(0.08)) return;
       box({
@@ -45,10 +45,10 @@ export default function tessellation() {
       });
     });
   } else if (mode === 'triangle') {
-    const w = ctx.S * rand(0.11, 0.18),
-      h = w * 0.9,
-      R = Math.ceil(ctx.H / h) + 1,
-      C = Math.ceil(ctx.W / w) * 2 + 2;
+    const w = ctx.S * rand(0.11, 0.18);
+    const h = w * 0.9;
+    const R = Math.ceil(ctx.H / h) + 1;
+    const C = Math.ceil(ctx.W / w) * 2 + 2;
     grid(C, R, (c, r) => {
       if (chance(0.06)) return;
       box({
@@ -62,9 +62,9 @@ export default function tessellation() {
       });
     });
   } else if (mode === 'diamond') {
-    const w = ctx.S * rand(0.11, 0.17),
-      R = Math.ceil(ctx.H / (w / 2)) + 2,
-      C = Math.ceil(ctx.W / w) + 2;
+    const w = ctx.S * rand(0.11, 0.17);
+    const R = Math.ceil(ctx.H / (w / 2)) + 2;
+    const C = Math.ceil(ctx.W / w) + 2;
     grid(C, R, (c, r) => {
       if (chance(0.08)) return;
       box({
@@ -77,9 +77,9 @@ export default function tessellation() {
       });
     });
   } else {
-    const w = ctx.S * rand(0.08, 0.14),
-      R = Math.ceil(ctx.H / w) + 1,
-      C = Math.ceil(ctx.W / w) + 1;
+    const w = ctx.S * rand(0.08, 0.14);
+    const R = Math.ceil(ctx.H / w) + 1;
+    const C = Math.ceil(ctx.W / w) + 1;
     grid(C, R, (c, r) =>
       box({
         x: (c + 0.5) * w,

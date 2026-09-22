@@ -42,17 +42,17 @@ function stack(x, baseY, rx, ry, t, n, main, z) {
 }
 export default function coinStacks() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const cols = ri(5, 7),
-    cw = ctx.W / cols,
-    persp = chance(0.8);
-  let y = ctx.H * -0.05,
-    row = 0;
+  const cols = ri(5, 7);
+  const cw = ctx.W / cols;
+  const persp = chance(0.8);
+  let y = ctx.H * -0.05;
+  let row = 0;
   while (y < ctx.H * 1.25) {
     const scale = persp ? 0.55 + 0.7 * (y / ctx.H) : 1;
-    const rx = cw * 0.44 * scale,
-      ry = rx * rand(0.28, 0.34),
-      t = ry * rand(0.5, 0.85),
-      off = row % 2 ? cw / 2 : 0;
+    const rx = cw * 0.44 * scale;
+    const ry = rx * rand(0.28, 0.34);
+    const t = ry * rand(0.5, 0.85);
+    const off = row % 2 ? cw / 2 : 0;
     for (let c = -1; c <= cols; c++)
       stack(
         c * cw + cw / 2 + off + rand(-0.05, 0.05) * cw,

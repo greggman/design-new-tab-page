@@ -13,13 +13,13 @@ import {
 // Kaleidoscope: a random motif placed in one wedge, then mirrored within the wedge and repeated
 // around the circle. Reflective + rotational symmetry turns a few shapes into a hypnotic mandala.
 export default function kaleidoscope() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    cx = ctx.W / 2,
-    cy = ctx.H / 2;
-  const sectors = choice([6, 8, 10, 12]),
-    seg = 360 / sectors,
-    bl = chance(0.35) ? blendMode() : null,
-    motif = [];
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const cx = ctx.W / 2;
+  const cy = ctx.H / 2;
+  const sectors = choice([6, 8, 10, 12]);
+  const seg = 360 / sectors;
+  const bl = chance(0.35) ? blendMode() : null;
+  const motif = [];
   times(ri(3, 6), () =>
     motif.push({
       rad: ctx.S * rand(0.05, 0.42),

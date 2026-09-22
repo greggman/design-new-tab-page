@@ -9,20 +9,20 @@ export default function colorField() {
   const n = ri(2, 4);
   // Stained ground, not the flat palette bg — the fields have to sit on something with colour in it.
   bgFull({background: mix(cs[cs.length - 1], ctx.P.bg, rand(0.42, 0.7))});
-  const mx = ctx.W * rand(0.1, 0.18),
-    my = ctx.H * rand(0.07, 0.13);
+  const mx = ctx.W * rand(0.1, 0.18);
+  const my = ctx.H * rand(0.07, 0.13);
   const gap = ctx.H * rand(0.025, 0.055);
   let ws = Array.from({length: n}, () => rand(0.55, 1.5));
-  const sum = ws.reduce((a, b) => a + b, 0),
-    avail = ctx.H - 2 * my - gap * (n - 1);
+  const sum = ws.reduce((a, b) => a + b, 0);
+  const avail = ctx.H - 2 * my - gap * (n - 1);
   ws = ws.map(w => (w / sum) * avail);
   let p = my;
   ws.forEach((h, i) => {
     // Each field is inset slightly differently. Perfectly flush edges read as a printed stripe; a painting
     // has hand-placed rectangles that don't quite line up.
-    const jx = ctx.W * rand(-0.012, 0.012),
-      x = mx + jx,
-      w = ctx.W - 2 * mx - jx * 2 + ctx.W * rand(-0.02, 0.01);
+    const jx = ctx.W * rand(-0.012, 0.012);
+    const x = mx + jx;
+    const w = ctx.W - 2 * mx - jx * 2 + ctx.W * rand(-0.02, 0.01);
     const c = mix(cs[i % cs.length], ctx.P.bg, rand(0.05, 0.2));
     const layer = (grow, blur, op) =>
       el(

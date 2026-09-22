@@ -27,9 +27,9 @@ import {
 // rising toward the front and the hue drifting between two palette hues. Adjacent sheets are held to a minimum
 // OKLab distance so every cut edge reads even before its shadow does.
 
-const f = v => v.toFixed(1),
-  NS = 'http://www.w3.org/2000/svg',
-  TAU = Math.PI * 2;
+const f = v => v.toFixed(1);
+const NS = 'http://www.w3.org/2000/svg';
+const TAU = Math.PI * 2;
 const lerpHue = (a, b, t) => {
   const d = ((b - a + 540) % 360) - 180;
   return (a + d * t + 360) % 360;
@@ -43,8 +43,8 @@ const TERRAIN = {
       [rand(0.35, 0.6), rand(0, TAU), rand(1.8, 2.6)],
       [rand(0.1, 0.25), rand(0, TAU), rand(3.5, 5)],
     ];
-    const norm = k.reduce((s, q) => s + q[0], 0),
-      big = [rand(0.3, 0.6), rand(0, TAU), W * rand(1.2, 2.2)];
+    const norm = k.reduce((s, q) => s + q[0], 0);
+    const big = [rand(0.3, 0.6), rand(0, TAU), W * rand(1.2, 2.2)];
     return x =>
       (k.reduce(
         (s, [a, p, m]) => s + a * Math.sin((TAU * x * m) / lam + p),
@@ -56,13 +56,13 @@ const TERRAIN = {
   },
   // Pointed crests, round troughs, leaning downwind: 1-|sin| has a corner at every zero of sin.
   waves: lam => {
-    const ph = rand(0, 1),
-      lean = rand(-0.5, 0.5),
-      sw = [rand(0, TAU), rand(2.5, 5)],
-      amp = [rand(0, TAU), rand(3, 6)];
+    const ph = rand(0, 1);
+    const lean = rand(-0.5, 0.5);
+    const sw = [rand(0, TAU), rand(2.5, 5)];
+    const amp = [rand(0, TAU), rand(3, 6)];
     return x => {
-      const u = x / lam + ph,
-        w = u + (lean * Math.sin(TAU * u)) / TAU;
+      const u = x / lam + ph;
+      const w = u + (lean * Math.sin(TAU * u)) / TAU;
       const h = 1 - Math.abs(Math.sin(Math.PI * w)) ** 0.85;
       return (
         (h * 2 - 1) *
@@ -74,13 +74,13 @@ const TERRAIN = {
   },
   // Long windward slope, sharp crest, short steep lee face.
   dunes: lam => {
-    const ph = rand(0, 1),
-      q = rand(0.62, 0.8),
-      dir = pick([1, -1]),
-      var_ = [rand(0, TAU), rand(2, 4)];
+    const ph = rand(0, 1);
+    const q = rand(0.62, 0.8);
+    const dir = pick([1, -1]);
+    const var_ = [rand(0, TAU), rand(2, 4)];
     return x => {
-      const u = (dir * x) / lam + ph,
-        fr = u - Math.floor(u);
+      const u = (dir * x) / lam + ph;
+      const fr = u - Math.floor(u);
       const h =
         fr < q
           ? Math.sin(((fr / q) * Math.PI) / 2) ** 1.6
@@ -93,10 +93,10 @@ const TERRAIN = {
 
 export default function paperLayers() {
   let {ground: sky, gL} = groundScheme();
-  const W = ctx.W,
-    H = ctx.H,
-    S = ctx.S,
-    pad = S * 0.1;
+  const W = ctx.W;
+  const H = ctx.H;
+  const S = ctx.S;
+  const pad = S * 0.1;
   const src = [...new Set([ctx.P.accent, ...ctx.P.colors])].map(hexToOklch);
 
   /* ---- depth structure. Layer count and heights come from H relative to S, so a portrait canvas gets more
@@ -107,8 +107,8 @@ export default function paperLayers() {
     ['dunes', 2.5],
   ]);
   const n = clamp(Math.round(H / (S * rand(0.13, 0.23))), 5, 9);
-  const horizon = H * rand(0.28, 0.45),
-    front = H * rand(0.74, 0.86);
+  const horizon = H * rand(0.28, 0.45);
+  const front = H * rand(0.74, 0.86);
   const lam0 = {
     hills: W * rand(0.5, 1),
     waves: S * rand(0.16, 0.3),
@@ -126,8 +126,8 @@ export default function paperLayers() {
   // every sheet to take a real step — crossing back over the sky's lightness would make two sheets collide.
   // If neither way has room — a mid-tone sky over many sheets — the sky itself moves (same hue and chroma) until
   // it does. Otherwise the front sheets pile up against a lightness bound and the ramp stops reading as depth.
-  const room = d => (d < 0 ? gL - 0.2 : 0.95 - gL),
-    need = (n - 1) * 0.07 + 0.1;
+  const room = d => (d < 0 ? gL - 0.2 : 0.95 - gL);
+  const need = (n - 1) * 0.07 + 0.1;
   let dir = gL > 0.55 ? -1 : gL < 0.4 ? 1 : pick([1, -1]);
   if (room(dir) < need && room(-dir) > room(dir)) dir = -dir;
   if (room(dir) < need) {
@@ -140,27 +140,27 @@ export default function paperLayers() {
   // near a lightness bound OKLab distance per step shrinks, and a single roll can crowd its front sheets together.
   const ramp = () => {
     // The hue drifts only between neighbouring palette hues: a drift across the wheel paints a rainbow, not distance.
-    const hA = pick(src),
-      near = src.filter(
-        c => Math.abs(((c[2] - hA[2] + 540) % 360) - 180) <= 70,
-      ),
-      hB = pick(near.length ? near : [hA]),
-      Cpal = clamp(Math.max(hA[1], hB[1]), 0.07, 0.17);
-    const Lb = gL + dir * rand(0.07, 0.11),
-      span = clamp(
-        Math.max((n - 1) * 0.07, rand(0.38, 0.6)),
-        0.12,
-        room(dir) - 0.09,
-      ),
-      gam = rand(0.85, 1.1);
+    const hA = pick(src);
+    const near = src.filter(
+      c => Math.abs(((c[2] - hA[2] + 540) % 360) - 180) <= 70,
+    );
+    const hB = pick(near.length ? near : [hA]);
+    const Cpal = clamp(Math.max(hA[1], hB[1]), 0.07, 0.17);
+    const Lb = gL + dir * rand(0.07, 0.11);
+    const span = clamp(
+      Math.max((n - 1) * 0.07, rand(0.38, 0.6)),
+      0.12,
+      room(dir) - 0.09,
+    );
+    const gam = rand(0.85, 1.1);
     const cols = [];
-    let worst = 9,
-      prevL = 0;
+    let worst = 9;
+    let prevL = 0;
     for (let k = 0; k < n; k++) {
-      const t = k / (n - 1),
-        behind = k ? cols[k - 1] : sky;
-      const C = Cpal * (0.4 + 0.7 * t),
-        Hh = lerpHue(hA[2], hB[2], t);
+      const t = k / (n - 1);
+      const behind = k ? cols[k - 1] : sky;
+      const C = Cpal * (0.4 + 0.7 * t);
+      const Hh = lerpHue(hA[2], hB[2], t);
       // Never behind the previous sheet's lightness, even if that sheet had to be pushed past its planned value.
       let L = Lb + dir * span * t ** gam;
       if (k)
@@ -197,8 +197,8 @@ export default function paperLayers() {
   }
   const {cols, hA} = best;
 
-  const svg = svgRoot(),
-    uid = Math.random().toString(36).slice(2, 8);
+  const svg = svgRoot();
+  const uid = Math.random().toString(36).slice(2, 8);
   const el = (tag, attrs, parent = svg) => {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -212,8 +212,8 @@ export default function paperLayers() {
     e.style.animation = `fin .6s cubic-bezier(.2,.7,.25,1) ${delay.toFixed(2)}s both`;
   };
   const defs = el('defs', {});
-  const blur = S * rand(0.006, 0.016),
-    shAlpha = rand(0.24, 0.4);
+  const blur = S * rand(0.006, 0.016);
+  const shAlpha = rand(0.24, 0.4);
   const fl = el(
     'filter',
     {
@@ -233,14 +233,14 @@ export default function paperLayers() {
   const skyG = el('g', {});
   reveal(skyG, 0, -S * 0.02);
   if (chance(0.7)) {
-    const r = S * rand(0.06, 0.13),
-      sx = W * rand(0.15, 0.85),
-      sy = clamp(horizon - r * rand(0.2, 1.6), r * 1.3, H),
-      rings = wpick([
-        [1, 2],
-        [2, 2],
-        [3, 1],
-      ]);
+    const r = S * rand(0.06, 0.13);
+    const sx = W * rand(0.15, 0.85);
+    const sy = clamp(horizon - r * rand(0.2, 1.6), r * 1.3, H);
+    const rings = wpick([
+      [1, 2],
+      [2, 2],
+      [3, 1],
+    ]);
     // A sun reads as a light source: lighter than the sky unless the sky is already near white.
     const sunBase =
       gL > 0.78
@@ -267,8 +267,8 @@ export default function paperLayers() {
       skyG,
     );
     for (let i = 0; i < rings; i++) {
-      const [L0, C0, H0] = hexToOklch(sunBase),
-        rr = r * (1 + (rings - 1 - i) * rand(0.3, 0.45));
+      const [L0, C0, H0] = hexToOklch(sunBase);
+      const rr = r * (1 + (rings - 1 - i) * rand(0.3, 0.45));
       el(
         'circle',
         {
@@ -314,10 +314,10 @@ export default function paperLayers() {
     for (let c = ri(1, 3); c > 0; c--) {
       // Cloud: a union of overlapping discs, biggest in the middle, sitting on a flat base — one outline once
       // filled, since every piece winds the same way.
-      const w = S * rand(0.16, 0.3),
-        x0 = rand(-0.1, 0.9) * W,
-        yb = Math.max(w * 0.45, rand(0.25, 0.85) * horizon),
-        flip = chance(0.5);
+      const w = S * rand(0.16, 0.3);
+      const x0 = rand(-0.1, 0.9) * W;
+      const yb = Math.max(w * 0.45, rand(0.25, 0.85) * horizon);
+      const flip = chance(0.5);
       const puffs = pick([
         [
           [0.2, 0.15],
@@ -337,13 +337,13 @@ export default function paperLayers() {
         ],
       ]);
       for (const [px, pr] of puffs) {
-        const r = pr * w * rand(0.9, 1.1),
-          x = x0 + (flip ? 1 - px : px) * w;
+        const r = pr * w * rand(0.9, 1.1);
+        const x = x0 + (flip ? 1 - px : px) * w;
         d += `M${f(x - r)} ${f(yb - r)}a${f(r)} ${f(r)} 0 1 1 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 1 ${f(-2 * r)} 0Z`; // sits on the base line
       }
-      const hb = w * 0.12,
-        xa = x0 + w * 0.08,
-        xb = x0 + w * 0.92;
+      const hb = w * 0.12;
+      const xa = x0 + w * 0.08;
+      const xb = x0 + w * 0.92;
       d += `M${f(xa)} ${f(yb - 2 * hb)}H${f(xb)}A${f(hb)} ${f(hb)} 0 0 1 ${f(xb)} ${f(yb)}H${f(xa)}A${f(hb)} ${f(hb)} 0 0 1 ${f(xa)} ${f(yb - 2 * hb)}Z`;
     }
     el(
@@ -359,15 +359,15 @@ export default function paperLayers() {
     el('path', {d, fill: cloudCol}, skyG);
   }
   if (chance(0.35)) {
-    const bc = readable([cols[n - 1]], sky, 0.3)[0],
-      fx = W * rand(0.2, 0.8),
-      fy = horizon * rand(0.25, 0.7);
+    const bc = readable([cols[n - 1]], sky, 0.3)[0];
+    const fx = W * rand(0.2, 0.8);
+    const fy = horizon * rand(0.25, 0.7);
     let d = '';
     for (let b = ri(3, 7); b > 0; b--) {
-      const x = fx + rand(-1, 1) * S * 0.12,
-        y = fy + rand(-1, 1) * S * 0.06,
-        s = S * rand(0.012, 0.022),
-        lift = rand(0.2, 0.6);
+      const x = fx + rand(-1, 1) * S * 0.12;
+      const y = fy + rand(-1, 1) * S * 0.06;
+      const s = S * rand(0.012, 0.022);
+      const lift = rand(0.2, 0.6);
       // Bird: two thin crescents meeting at the body — a gull glyph cut as a filled shape.
       d += `M${f(x - s)} ${f(y - s * lift)}Q${f(x - s * 0.5)} ${f(y - s * 0.7)} ${f(x)} ${f(y)}Q${f(x + s * 0.5)} ${f(y - s * 0.7)} ${f(x + s)} ${f(y - s * lift)}Q${f(x + s * 0.5)} ${f(y - s * 0.45)} ${f(x)} ${f(y + s * 0.25)}Q${f(x - s * 0.5)} ${f(y - s * 0.45)} ${f(x - s)} ${f(y - s * lift)}Z`;
     }
@@ -380,8 +380,8 @@ export default function paperLayers() {
     Math.min(W / 180, (terrain === 'hills' ? lam0 : lam0 * 0.6) / 16),
   );
   for (let k = 0; k < n; k++) {
-    const t = k / (n - 1),
-      base = horizon + (front - horizon) * t ** persp;
+    const t = k / (n - 1);
+    const base = horizon + (front - horizon) * t ** persp;
     // Relief is capped by the spacing to the next sheet, so a big swell can't bury the sheet behind it.
     const gap =
       ((front - horizon) *
@@ -390,20 +390,20 @@ export default function paperLayers() {
             (Math.max(0, k - 1) / (n - 1)) ** persp,
         )) /
       (k > 0 && k < n - 1 ? 2 : 1);
-    const lam = lam0 * (0.55 + 0.45 * t) * rand(0.85, 1.15),
-      amp = Math.min(amp0 * (0.5 + 0.9 * t) * rand(0.8, 1.2), gap * 1.05);
-    const prof = TERRAIN[terrain](lam, W),
-      off = rand(-W, W);
+    const lam = lam0 * (0.55 + 0.45 * t) * rand(0.85, 1.15);
+    const amp = Math.min(amp0 * (0.5 + 0.9 * t) * rand(0.8, 1.2), gap * 1.05);
+    const prof = TERRAIN[terrain](lam, W);
+    const off = rand(-W, W);
     const pts = [];
     for (let x = -pad; x <= W + pad + step; x += step)
       pts.push([x, base - amp * prof(x + off)]);
-    const top = smoothPath(pts),
-      lowest = Math.max(...pts.map(p => p[1]));
+    const top = smoothPath(pts);
+    const lowest = Math.max(...pts.map(p => p[1]));
     const g = el('g', {});
     reveal(g, 0.1 + k * (0.8 / n), S * (0.03 + 0.02 * t));
     // Shadow band: the cut edge, shifted up a little, closed a few blur-widths below the lowest point.
-    const lift = blur * rand(0.3, 0.9),
-      sd = smoothPath(pts.map(([x, y]) => [x + blur * 0.2, y - lift]));
+    const lift = blur * rand(0.3, 0.9);
+    const sd = smoothPath(pts.map(([x, y]) => [x + blur * 0.2, y - lift]));
     el(
       'path',
       {

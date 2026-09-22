@@ -33,9 +33,9 @@ const K = 0.25; // bézier handle for a turn, in site units along the 45° tange
 // Break pattern over an m x n dot panel as Map(siteKey -> 'H'|'V'); unlisted interior sites cross.
 // `wrap` = [a, b] tiles a period cell of a x b dots instead (for the full field).
 function breaks(m, n, {sym, density, frame, wrap}) {
-  const X2 = wrap ? 2 * wrap[0] : 2 * m,
-    Y2 = wrap ? 2 * wrap[1] : 2 * n,
-    st = new Map();
+  const X2 = wrap ? 2 * wrap[0] : 2 * m;
+  const Y2 = wrap ? 2 * wrap[1] : 2 * n;
+  const st = new Map();
   const md = (v, p) => ((v % p) + p) % p;
   const put = (x, y, v) => {
     if (wrap) {
@@ -63,8 +63,8 @@ function breaks(m, n, {sym, density, frame, wrap}) {
         [X2 - a, Y2 - b, w],
       ]);
     for (const [ax, by, w] of im) {
-      const a = wrap ? md(ax, X2) : ax,
-        b = wrap ? md(by, Y2) : by;
+      const a = wrap ? md(ax, X2) : ax;
+      const b = wrap ? md(by, Y2) : by;
       st.set(b * 4096 + a, w);
     }
   };
@@ -72,21 +72,21 @@ function breaks(m, n, {sym, density, frame, wrap}) {
   for (let i = 0; i < nWalls; i++) {
     // Walls run along the dot grid only. A wall on the cell-centre grid can sit one unit from a parallel dot-grid
     // wall, and the strand squeezed between them wriggles from side to side instead of running straight.
-    const horiz = chance(0.5),
-      L = wpick([
-        [1, 6],
-        [2, 3],
-        [3, 1],
-      ]);
-    const c = 2 * ri(0, (horiz ? Y2 : X2) / 2),
-      a = 2 * ri(0, (horiz ? X2 : Y2) / 2);
+    const horiz = chance(0.5);
+    const L = wpick([
+      [1, 6],
+      [2, 3],
+      [3, 1],
+    ]);
+    const c = 2 * ri(0, (horiz ? Y2 : X2) / 2);
+    const a = 2 * ri(0, (horiz ? X2 : Y2) / 2);
     for (let k = 0; k < L; k++)
       horiz ? put(a + 1 + 2 * k, c, 'H') : put(c, a + 1 + 2 * k, 'V');
   }
   if (frame) {
     // an inner wall ring, left open at its mid-points so the frame knot and the centre knot interlock
-    const t = frame,
-      gap = chance(0.5);
+    const t = frame;
+    const gap = chance(0.5);
     for (let x = t + 1; x < X2 - t; x += 2)
       if (!gap || Math.abs(x - m) > 1) {
         put(x, t, 'H');
@@ -110,12 +110,12 @@ function breaks(m, n, {sym, density, frame, wrap}) {
 // Trace every strand. A site's state at (x,y): border sites always turn, interior ones follow `brk`.
 // Each strand is a list of {x, y, c, e, t}: entry corner c, exit corner e (each [±1,±1]), t the site state.
 export function traceKnot(m, n, brk) {
-  const X2 = 2 * m,
-    Y2 = 2 * n;
+  const X2 = 2 * m;
+  const Y2 = 2 * n;
   const state = (x, y) =>
     y === 0 || y === Y2 ? 'H' : x === 0 || x === X2 ? 'V' : (brk(x, y) ?? 'X');
-  const used = new Set(),
-    strands = [];
+  const used = new Set();
+  const strands = [];
   const portKey = (x, y, c) => (2 * y + c[1] + 1) * 8192 + (2 * x + c[0] + 1); // doubled coordinate of the corner
   for (let y = 0; y <= Y2; y++)
     for (let x = (y + 1) & 1; x <= X2; x += 2)
@@ -125,8 +125,8 @@ export function traceKnot(m, n, brk) {
         [-1, 1],
         [-1, -1],
       ]) {
-        const nx = x + c[0],
-          ny = y + c[1];
+        const nx = x + c[0];
+        const ny = y + c[1];
         if (
           nx < 0 ||
           ny < 0 ||
@@ -135,11 +135,11 @@ export function traceKnot(m, n, brk) {
           used.has(portKey(x, y, c))
         )
           continue;
-        const segs = [],
-          start = portKey(x, y, c);
-        let sx = x,
-          sy = y,
-          cc = c;
+        const segs = [];
+        const start = portKey(x, y, c);
+        let sx = x;
+        let sy = y;
+        let cc = c;
         for (let guard = 0; guard < 1e6; guard++) {
           const t = state(sx, sy);
           const e =
@@ -165,8 +165,8 @@ export const isOver = s => ((s.x & 1) === 1) === (s.c[0] === s.c[1]);
 
 export default function celticKnot() {
   const {ground, fg, ink} = groundScheme();
-  const W = ctx.W,
-    H = ctx.H;
+  const W = ctx.W;
+  const H = ctx.H;
   const field = chance(0.45);
   const style = wpick([
     ['band', 5],
@@ -190,11 +190,11 @@ export default function celticKnot() {
     // rejecting the whole pattern (on a big field one bad spot is nearly certain), knock out the breaks along
     // that loop and re-trace. The loop's mirror images are just as bad, so they get repaired in the same pass.
     // Repairs can strip a small panel bare, so roll a few patterns and keep the first that holds on to enough breaks.
-    let best = () => undefined,
-      bestN = -1; // a plain plait is always valid
+    let best = () => undefined;
+    let bestN = -1; // a plain plait is always valid
     for (let attempt = 0; attempt < 8; attempt++) {
-      const b = breaks(m, n, opts),
-        brk = (x, y) => b.get(x - sx, y - sy);
+      const b = breaks(m, n, opts);
+      const brk = (x, y) => b.get(x - sx, y - sy);
       let ok = false;
       for (let pass = 0; pass < 12 && !ok; pass++) {
         const bad = traceKnot(m, n, brk).filter(
@@ -217,10 +217,10 @@ export default function celticKnot() {
   };
   if (field) {
     u = ctx.S / rand(14, 26);
-    const m = 2 * Math.ceil(W / u / 4) + 2,
-      n = 2 * Math.ceil(H / u / 4) + 2; // even, so the centre is a dot
-    const ox = (W - 2 * m * u) / 2,
-      oy = (H - 2 * n * u) / 2;
+    const m = 2 * Math.ceil(W / u / 4) + 2;
+    const n = 2 * Math.ceil(H / u / 4) + 2; // even, so the centre is a dot
+    const ox = (W - 2 * m * u) / 2;
+    const oy = (H - 2 * n * u) / 2;
     if (chance(0.5)) {
       // one knot the size of the field, mirrored about the canvas centre
       panels.push({
@@ -236,8 +236,8 @@ export default function celticKnot() {
     } else {
       // a repeating motif. The period cell is mirror-symmetric about its origin; shifting by the (even) centre
       // dot puts that axis through the middle of the canvas. An odd shift would swap H-edge and V-edge sites.
-      const a = ri(3, 6),
-        b = chance(0.7) ? a : ri(3, 6);
+      const a = ri(3, 6);
+      const b = chance(0.7) ? a : ri(3, 6);
       panels.push({
         ox,
         oy,
@@ -263,19 +263,19 @@ export default function celticKnot() {
       [3, 1],
     ]);
     const tgt = ctx.S / across;
-    const cols = Math.max(1, Math.round(W / tgt)),
-      rows = Math.max(1, Math.round(H / tgt));
-    const u0 = ctx.S / rand(20, 36),
-      M = u0 * rand(1.4, 2.2);
-    const pw = (W - M * (cols + 1)) / cols,
-      ph = (H - M * (rows + 1)) / rows;
-    const m = Math.max(3, Math.round(pw / u0 / 2)),
-      n = Math.max(3, Math.round(ph / u0 / 2));
+    const cols = Math.max(1, Math.round(W / tgt));
+    const rows = Math.max(1, Math.round(H / tgt));
+    const u0 = ctx.S / rand(20, 36);
+    const M = u0 * rand(1.4, 2.2);
+    const pw = (W - M * (cols + 1)) / cols;
+    const ph = (H - M * (rows + 1)) / rows;
+    const m = Math.max(3, Math.round(pw / u0 / 2));
+    const n = Math.max(3, Math.round(ph / u0 / 2));
     u = Math.min(pw / m, ph / n) / 2;
     const symPanel = () => symPick(m === n && chance(0.6));
-    const same = chance(0.5),
-      sym = symPanel(),
-      density = rand(0.1, 0.28);
+    const same = chance(0.5);
+    const sym = symPanel();
+    const density = rand(0.1, 0.28);
     const frameOf = () =>
       Math.min(m, n) >= 5 && chance(0.35)
         ? 2 * ri(1, Math.floor((Math.min(m, n) - 3) / 2))
@@ -283,8 +283,8 @@ export default function celticKnot() {
     const shared = makeBreaks(m, n, {sym, density, frame: frameOf()});
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
-        const cx = M + c * (pw + M) + pw / 2,
-          cy = M + r * (ph + M) + ph / 2;
+        const cx = M + c * (pw + M) + pw / 2;
+        const cy = M + r * (ph + M) + ph / 2;
         panels.push({
           ox: cx - m * u,
           oy: cy - n * u,
@@ -320,8 +320,8 @@ export default function celticKnot() {
     s.nb = new Set();
     for (const g of s.segs)
       if (g.t === 'X') {
-        const k = `${s.ox | 0},${s.oy | 0},${g.x},${g.y}`,
-          o = siteOwner.get(k);
+        const k = `${s.ox | 0},${s.oy | 0},${g.x},${g.y}`;
+        const o = siteOwner.get(k);
         if (o != null && o !== i) {
           s.nb.add(o);
           all[o].nb.add(i);
@@ -330,9 +330,9 @@ export default function celticKnot() {
   });
 
   // ---- colours. Every colour is checked against what it actually sits on.
-  let outline,
-    fills,
-    bgFill = null;
+  let outline;
+  let fills;
+  let bgFill = null;
   const spread = cs => {
     const out = [];
     for (const c of cs) if (out.every(o => labDist(o, c) >= 0.12)) out.push(c);
@@ -383,8 +383,8 @@ export default function celticKnot() {
     fills = spread(shuffle(fg));
   }
   if (!perStrand) fills = fills.slice(0, 1);
-  const order = [...all].sort((a, b) => b.segs.length - a.segs.length),
-    use = fills.map(() => 0);
+  const order = [...all].sort((a, b) => b.segs.length - a.segs.length);
+  const use = fills.map(() => 0);
   for (const s of order) {
     const clash = fills.map(
       (_, k) => [...s.nb].filter(j => all[j].col === k).length,
@@ -399,12 +399,12 @@ export default function celticKnot() {
 
   // ---- paths, split into reveal bands swept across the canvas. Layer order is global — every base stroke,
   // then every crossing patch — so a later band's base can't paint over an earlier band's crossings.
-  const NB = 10,
-    sweep = wpick([
-      ['radial', 2],
-      ['diag', 2],
-      ['down', 1],
-    ]);
+  const NB = 10;
+  const sweep = wpick([
+    ['radial', 2],
+    ['diag', 2],
+    ['down', 1],
+  ]);
   const R = Math.hypot(W, H) / 2;
   const bandAt = (x, y) => {
     const v =
@@ -423,16 +423,16 @@ export default function celticKnot() {
   }));
   // Crossing patch half-lengths. The wide stroke only has to span the under strand's width; the narrow one runs a
   // little further so the wide stroke's butt end is always hidden beneath it.
-  const halfA = bw / 2 + 1.5,
-    halfB = Math.min(u * 0.7, halfA + Math.max(2, bw * 0.15));
+  const halfA = bw / 2 + 1.5;
+  const halfB = Math.min(u * 0.7, halfA + Math.max(2, bw * 0.15));
   for (const s of all) {
     const pt = (g, c, t = 0.5) => [
       s.ox + (g.x + c[0] * t) * u,
       s.oy + (g.y + c[1] * t) * u,
     ];
-    let run = '',
-      runBand = -1,
-      last = null;
+    let run = '';
+    let runBand = -1;
+    let last = null;
     const flush = () => {
       if (!run) return;
       // nudge the run's end out along its 45° tangent so neighbouring runs overlap instead of leaving a seam
@@ -441,13 +441,13 @@ export default function celticKnot() {
       run = '';
     };
     for (const g of s.segs) {
-      const [cx, cy] = pt(g, [0, 0], 0),
-        b = bandAt(cx, cy);
+      const [cx, cy] = pt(g, [0, 0], 0);
+      const b = bandAt(cx, cy);
       if (b !== runBand) {
         flush();
         runBand = b;
-        const p0 = pt(g, g.c, 0.5 + 1.2 / u),
-          p1 = pt(g, g.c);
+        const p0 = pt(g, g.c, 0.5 + 1.2 / u);
+        const p1 = pt(g, g.c);
         run = `M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}`;
       }
       const p3 = pt(g, g.e);
@@ -462,9 +462,9 @@ export default function celticKnot() {
           over[b].b[s.col] += seg(halfB);
         }
       } else {
-        const p0 = pt(g, g.c),
-          p1 = [p0[0] - g.c[0] * K * u, p0[1] - g.c[1] * K * u],
-          p2 = [p3[0] - g.e[0] * K * u, p3[1] - g.e[1] * K * u];
+        const p0 = pt(g, g.c);
+        const p1 = [p0[0] - g.c[0] * K * u, p0[1] - g.c[1] * K * u];
+        const p2 = [p3[0] - g.e[0] * K * u, p3[1] - g.e[1] * K * u];
         run += `C${f(p1[0])} ${f(p1[1])} ${f(p2[0])} ${f(p2[1])} `;
       }
       run += `${g.t === 'X' ? 'L' : ''}${f(p3[0])} ${f(p3[1])}`;
@@ -487,21 +487,17 @@ export default function celticKnot() {
     svg.appendChild(e);
   };
   const common = {'stroke-linecap': 'butt', 'stroke-linejoin': 'round'};
-  const wide = style === 'gap' ? null : bw,
-    narrow =
-      style === 'hollow'
-        ? bw - 2 * edge
-        : style === 'band'
-          ? bw - 2 * edge
-          : bw;
+  const wide = style === 'gap' ? null : bw;
+  const narrow =
+    style === 'hollow' ? bw - 2 * edge : style === 'band' ? bw - 2 * edge : bw;
   if (field === false && chance(0.5)) {
     // a ruled frame round each panel, like the borders of a manuscript carpet page
     const d = panels
       .map(p => {
-        const x = p.ox - u * 0.45,
-          y = p.oy - u * 0.45,
-          w = 2 * p.m * u + u * 0.9,
-          h = 2 * p.n * u + u * 0.9;
+        const x = p.ox - u * 0.45;
+        const y = p.oy - u * 0.45;
+        const w = 2 * p.m * u + u * 0.9;
+        const h = 2 * p.n * u + u * 0.9;
         return `M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}Z`;
       })
       .join('');

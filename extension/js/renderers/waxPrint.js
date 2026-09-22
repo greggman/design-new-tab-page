@@ -55,8 +55,8 @@ function makeDesign(cs, key) {
   ]);
   let i = 0;
   while (r > 0.16) {
-    const w = rand(0.07, 0.16),
-      type = types[i++ % types.length];
+    const w = rand(0.07, 0.16);
+    const type = types[i++ % types.length];
     rings.push({
       type,
       r,
@@ -92,9 +92,9 @@ function drawMedallion(g, x, y, R, D, shift, lw) {
     fill: D.wash,
   });
   for (const q of D.rings) {
-    const r = q.r * R,
-      w = q.w * R,
-      m = r - w / 2;
+    const r = q.r * R;
+    const w = q.w * R;
+    const m = r - w / 2;
     if (w < 0.8) continue;
     switch (q.type) {
       case 'solid':
@@ -138,11 +138,11 @@ function drawMedallion(g, x, y, R, D, shift, lw) {
       }
       case 'zigzag': {
         // a crown of triangles pointing outward
-        const n = Math.max(8, Math.round((2 * Math.PI * m) / (w * 1.1))),
-          pts = [];
+        const n = Math.max(8, Math.round((2 * Math.PI * m) / (w * 1.1)));
+        const pts = [];
         for (let k = 0; k <= n * 2; k++) {
-          const a = (k / (n * 2)) * Math.PI * 2,
-            rr = k % 2 ? r : r - w;
+          const a = (k / (n * 2)) * Math.PI * 2;
+          const rr = k % 2 ? r : r - w;
           pts.push(`${f2(x + Math.cos(a) * rr)} ${f2(y + Math.sin(a) * rr)}`);
         }
         add(g, 'path', {
@@ -197,19 +197,20 @@ function animate(g, delay) {
 
 export default function waxPrint() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot(),
-    cs = fg.length >= 3 ? shuffle(fg) : shuffle([...fg, mix(fg[0], ink, 0.4)]);
-  const key = ink,
-    lw = Math.max(1, S * 0.0028);
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
+  const cs =
+    fg.length >= 3 ? shuffle(fg) : shuffle([...fg, mix(fg[0], ink, 0.4)]);
+  const key = ink;
+  const lw = Math.max(1, S * 0.0028);
   const shift = (a => [Math.cos(a) * S * 0.006, Math.sin(a) * S * 0.006])(
     rand(0, Math.PI * 2),
   );
 
   // ground pattern: tiny rings or dots in a muted key colour
-  const id = `wx${Math.random().toString(36).slice(2)}`,
-    pw = S * rand(0.02, 0.035),
-    pc = mix(ground, key, 0.3);
+  const id = `wx${Math.random().toString(36).slice(2)}`;
+  const pw = S * rand(0.02, 0.035);
+  const pc = mix(ground, key, 0.3);
   const pat = add(add(svg, 'defs', {}), 'pattern', {
     id,
     width: f2(pw),
@@ -259,26 +260,26 @@ export default function waxPrint() {
         });
     meds.sort(() => Math.random() - 0.5);
   } else if (layout === 'repeat') {
-    const c = S * rand(0.3, 0.44),
-      R = c * 0.44,
-      D0 = designs[0],
-      D1 = designs[1];
+    const c = S * rand(0.3, 0.44);
+    const R = c * 0.44;
+    const D0 = designs[0];
+    const D1 = designs[1];
     for (let i = -1; i * c < W + c; i++)
       for (let j = -1; j * c < H + c; j++)
         meds.push({x: i * c, y: j * c + (i % 2 ? c / 2 : 0), R, D: D0});
     // smaller medallions in the gaps of the half-drop
     for (let i = -1; i * c < W + c; i++)
       for (let j = -1; j * c < H + c; j++) {
-        const x = i * c + c / 2,
-          y = j * c + (i % 2 ? 0 : c / 2) + c / 2,
-          r = c * 0.19;
+        const x = i * c + c / 2;
+        const y = j * c + (i % 2 ? 0 : c / 2) + c / 2;
+        const r = c * 0.19;
         if (fits(x, y, r, 0)) meds.push({x, y, R: r, D: D1});
       }
   } else {
     for (let R = S * rand(0.24, 0.32); R > S * 0.045; R *= 0.82)
       for (let t = 0; t < 120; t++) {
-        const x = rand(-0.05, 1.05) * W,
-          y = rand(-0.05, 1.05) * H;
+        const x = rand(-0.05, 1.05) * W;
+        const y = rand(-0.05, 1.05) * H;
         if (fits(x, y, R, S * 0.008))
           meds.push({
             x,
@@ -292,8 +293,8 @@ export default function waxPrint() {
   if (layout !== 'layered')
     for (let r = S * 0.04; r > S * 0.012; r *= 0.8)
       for (let t = 0; t < 300; t++) {
-        const x = rand(0, W),
-          y = rand(0, H);
+        const x = rand(0, W);
+        const y = rand(0, H);
         if (fits(x, y, r, S * 0.005))
           meds.push({
             x,
@@ -309,8 +310,8 @@ export default function waxPrint() {
     0,
     meds.length,
     k => {
-      const m = meds[layout === 'layered' ? k : order[k]],
-        g = add(svg, 'g', {});
+      const m = meds[layout === 'layered' ? k : order[k]];
+      const g = add(svg, 'g', {});
       drawMedallion(
         g,
         m.x,

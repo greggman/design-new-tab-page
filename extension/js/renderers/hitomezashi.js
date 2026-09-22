@@ -62,10 +62,10 @@ export default function hitomezashi() {
   // Whole-pixel cells and origin, so region edges land on pixel boundaries and stay crisp.
   const c = Math.max(8, Math.round(S / rand(12, 36)));
   const odd = n => n | 1;
-  const cols = odd(Math.ceil(W / c) + 2),
-    rows = odd(Math.ceil(H / c) + 2);
-  const ox = Math.floor((W - cols * c) / 2),
-    oy = Math.floor((H - rows * c) / 2);
+  const cols = odd(Math.ceil(W / c) + 2);
+  const rows = odd(Math.ceil(H / c) + 2);
+  const ox = Math.floor((W - cols * c) / 2);
+  const oy = Math.floor((H - rows * c) / 2);
 
   const seqKind = () =>
     wpick([
@@ -74,23 +74,23 @@ export default function hitomezashi() {
       ['periodic', 2.5],
       ['mirrored', 2.5],
     ]);
-  const hk = seqKind(),
-    vk = chance(0.55) ? hk : seqKind();
+  const hk = seqKind();
+  const vk = chance(0.55) ? hk : seqKind();
   // Both axes sharing one periodic word makes the field symmetric about the diagonals through its grid corners
   // (swapping i and j swaps the horizontal and vertical stitch rules), so the motifs turn into squared rosettes.
   const word = hk === 'periodic' && vk === hk && chance(0.6) ? newWord() : null;
-  const hb = bits(rows + 1, hk, word),
-    vb = bits(cols + 1, vk, word); // one bit per horizontal / vertical grid line
+  const hb = bits(rows + 1, hk, word);
+  const vb = bits(cols + 1, vk, word); // one bit per horizontal / vertical grid line
   // Mirror sequences must have a symmetric count of lines to reflect onto themselves — rows+1 is even, so the
   // reflection pairs line j with rows-j, which is what bits() does.
 
   // hS(i,j): horizontal line j, segment from x=i to x=i+1, is stitched. vS(i,j): vertical line i, y=j..j+1.
-  const hS = (i, j) => ((i + hb[j]) & 1) === 0,
-    vS = (i, j) => ((j + vb[i]) & 1) === 0;
+  const hS = (i, j) => ((i + hb[j]) & 1) === 0;
+  const vS = (i, j) => ((j + vb[i]) & 1) === 0;
 
   // ---- parity colouring, then connected regions (for the optional third tone).
-  const par = new Uint8Array(cols * rows),
-    at = (i, j) => i + j * cols;
+  const par = new Uint8Array(cols * rows);
+  const at = (i, j) => i + j * cols;
   for (let i = 1; i < cols; i++) par[at(i, 0)] = par[at(i - 1, 0)] ^ vS(i, 0);
   for (let j = 1; j < rows; j++)
     for (let i = 0; i < cols; i++) par[at(i, j)] = par[at(i, j - 1)] ^ hS(i, j);
@@ -121,15 +121,15 @@ export default function hitomezashi() {
         if (i && !vS(i, j)) join(at(i, j), at(i - 1, j));
         if (j && !hS(i, j)) join(at(i, j), at(i, j - 1));
       }
-    const size = new Map(),
-      root = new Int32Array(cols * rows);
+    const size = new Map();
+    const root = new Int32Array(cols * rows);
     for (let k = 0; k < cols * rows; k++) {
       root[k] = find(k);
       size.set(root[k], (size.get(root[k]) ?? 0) + 1);
     }
-    const bySize = chance(0.6),
-      cut = ri(2, 6),
-      coin = new Map();
+    const bySize = chance(0.6);
+    const cut = ri(2, 6);
+    const coin = new Map();
     tone = k => {
       if (!par[k]) return 0;
       const r = root[k];
@@ -143,8 +143,8 @@ export default function hitomezashi() {
   // ---- colours. Tone 0 is the ground itself. Stitches sit on every tone at once, so when they're shown the
   // thread is far from the ground in LIGHTNESS (`ink`, or a palette hue at ink's lightness) and every other tone
   // is chosen to keep that lightness gap from the thread as well as reading against the ground it borders.
-  const [gL, gC, gH] = hexToOklch(ground),
-    [iL] = hexToOklch(ink);
+  const [gL, gC, gH] = hexToOklch(ground);
+  const [iL] = hexToOklch(ink);
   const thread =
     stitched && chance(0.35)
       ? oklchToHex(
@@ -202,20 +202,20 @@ export default function hitomezashi() {
   // traced into region OUTLINES rather than drawn as rectangles: abutting rectangles leave faint antialiasing
   // seams along every row at fractional scales (and when the page tilts the design), an outline has no interior
   // edges at all. Each band also takes the first row of the band below, so the band boundaries are covered too.
-  const NB = 9,
-    band0 = b => Math.floor((b * rows) / NB);
+  const NB = 9;
+  const band0 = b => Math.floor((b * rows) / NB);
   const fill = Array.from({length: NB}, () => ['', '', '']);
   const P = (x, y) => `${ox + x * c} ${oy + y * c}`;
   for (let b = 0; b < NB; b++) {
-    const j0 = band0(b),
-      j1 = Math.min(rows, band0(b + 1) + 1); // rows j0..j1-1
+    const j0 = band0(b);
+    const j1 = Math.min(rows, band0(b + 1) + 1); // rows j0..j1-1
     for (const t of [1, 2]) {
       const inT = (i, j) =>
         i >= 0 && i < cols && j >= j0 && j < j1 && toneOf(at(i, j)) === t;
       // Boundary edges oriented clockwise around the tone (keyed by start vertex). With one consistent
       // orientation, however loops are chained at pinch vertices the nonzero fill is the same set of cells.
-      const out = new Map(),
-        key = (x, y) => x * 4096 + y;
+      const out = new Map();
+      const key = (x, y) => x * 4096 + y;
       const edge = (x0, y0, x1, y1) => {
         const k = key(x0, y0);
         (out.get(k) ?? out.set(k, []).get(k)).push([x1, y1]);
@@ -231,10 +231,10 @@ export default function hitomezashi() {
       let d = '';
       for (const [k0, list] of out)
         while (list.length) {
-          let x = Math.floor(k0 / 4096),
-            y = k0 % 4096,
-            [nx, ny] = list.pop(),
-            dir = [nx - x, ny - y];
+          let x = Math.floor(k0 / 4096);
+          let y = k0 % 4096;
+          let [nx, ny] = list.pop();
+          let dir = [nx - x, ny - y];
           d += `M${P(x, y)}`;
           for (;;) {
             x = nx;
@@ -255,8 +255,8 @@ export default function hitomezashi() {
   }
   const bandOf = j => Math.min(NB - 1, Math.floor((j * NB) / rows)); // band0's inverse, for the stitches
 
-  const sw = c * rand(0.07, 0.13),
-    round = chance(0.6);
+  const sw = c * rand(0.07, 0.13);
+  const round = chance(0.6);
   const gap = c * rand(0.14, 0.24) + (round ? sw / 2 : 0); // the needle hole, plus the round cap's overhang
   const stitch = Array.from({length: NB}, () => '');
   if (stitched) {

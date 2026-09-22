@@ -24,15 +24,15 @@ function frameT(cx, cy, ext) {
       ? rand(-33, 33)
       : pick([90, 180, 270])
     : 0;
-  const fx = cx + rand(-0.45, 0.45) * ext,
-    fy = cy + rand(-0.45, 0.45) * ext;
-  const tgx = ctx.W * rand(0.4, 0.6),
-    tgy = ctx.H * rand(0.4, 0.6);
-  const r = (rot * Math.PI) / 180,
-    co = Math.cos(r),
-    si = Math.sin(r);
-  const mfx = (fx * co - fy * si) * zoom,
-    mfy = (fx * si + fy * co) * zoom;
+  const fx = cx + rand(-0.45, 0.45) * ext;
+  const fy = cy + rand(-0.45, 0.45) * ext;
+  const tgx = ctx.W * rand(0.4, 0.6);
+  const tgy = ctx.H * rand(0.4, 0.6);
+  const r = (rot * Math.PI) / 180;
+  const co = Math.cos(r);
+  const si = Math.sin(r);
+  const mfx = (fx * co - fy * si) * zoom;
+  const mfy = (fx * si + fy * co) * zoom;
   return `translate(${(tgx - mfx).toFixed(1)}px,${(tgy - mfy).toFixed(1)}px) rotate(${rot}deg) scale(${zoom.toFixed(3)})`;
 }
 
@@ -54,8 +54,8 @@ export default function sierpinski() {
     null,
     () => {
       if (carpet) {
-        const depth = ri(2, 3),
-          S = base * rand(0.8, 0.95);
+        const depth = ri(2, 3);
+        const S = base * rand(0.8, 0.95);
         const rec = (x, y, s, d) => {
           if (d === 0) {
             box({x, y, w: s * 0.98, h: s * 0.98, color: colorAt(x, y)});
@@ -68,9 +68,9 @@ export default function sierpinski() {
         };
         rec(ctx.W / 2, ctx.H / 2, S, depth);
       } else {
-        const depth = ri(4, 5),
-          S = base * rand(0.82, 0.96),
-          flip = chance(0.5) ? 1 : -1;
+        const depth = ri(4, 5);
+        const S = base * rand(0.82, 0.96);
+        const flip = chance(0.5) ? 1 : -1;
         const rec = (x, y, s, d) => {
           const hh = s * 0.866;
           if (d === 0) {
@@ -85,8 +85,8 @@ export default function sierpinski() {
             });
             return;
           }
-          const ns = s / 2,
-            nh = hh / 2;
+          const ns = s / 2;
+          const nh = hh / 2;
           rec(x, y - (flip * nh) / 2, ns, d - 1);
           rec(x - ns / 2, y + (flip * nh) / 2, ns, d - 1);
           rec(x + ns / 2, y + (flip * nh) / 2, ns, d - 1);

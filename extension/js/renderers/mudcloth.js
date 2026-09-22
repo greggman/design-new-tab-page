@@ -16,17 +16,17 @@ import {
 // vary run to run), with an occasional accent row.
 export default function mudcloth() {
   const [light, dark] = contrastPair([...ctx.POOL, ctx.P.accent]);
-  const ground = mix(dark, '#000000', 0.18),
-    mark = light,
-    accent = ctx.P.accent;
+  const ground = mix(dark, '#000000', 0.18);
+  const mark = light;
+  const accent = ctx.P.accent;
   const useAccent = lum(accent) - lum(ground) > 0.35;
   box({x: ctx.W / 2, y: ctx.H / 2, w: ctx.W, h: ctx.H, color: ground, z: -1});
-  const rows = ri(5, 9),
-    rh = ctx.H / rows,
-    t = Math.max(2, ctx.S * 0.004);
+  const rows = ri(5, 9);
+  const rh = ctx.H / rows;
+  const t = Math.max(2, ctx.S * 0.004);
   times(rows, r => {
-    const y = (r + 0.5) * rh,
-      m = useAccent && chance(0.22) ? accent : mark;
+    const y = (r + 0.5) * rh;
+    const m = useAccent && chance(0.22) ? accent : mark;
     switch (pick(['dash', 'x', 'zig', 'diamond', 'rule', 'dot'])) {
       case 'dash': {
         const n = ri(12, 26);
@@ -51,13 +51,13 @@ export default function mudcloth() {
         break;
       }
       case 'zig': {
-        const n = ri(8, 16),
-          step = ctx.W / n;
-        let px = 0,
-          py = y - rh * 0.16;
+        const n = ri(8, 16);
+        const step = ctx.W / n;
+        let px = 0;
+        let py = y - rh * 0.16;
         times(n, i => {
-          const x = (i + 1) * step,
-            yy = y + (i % 2 ? rh * 0.16 : -rh * 0.16);
+          const x = (i + 1) * step;
+          const yy = y + (i % 2 ? rh * 0.16 : -rh * 0.16);
           line({
             x: (px + x) / 2,
             y: (py + yy) / 2,

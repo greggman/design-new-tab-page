@@ -18,8 +18,8 @@ import {ctx, ri, rand, pick, chance, shuffle, svgRoot, mix} from '../utils.js';
 export default function escherSteps() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
   const u = ctx.S / ri(6, 10); // one ground unit, in px
-  const hw = u * 0.5,
-    hh = u * 0.25; // ground cell half-width / half-depth on screen
+  const hw = u * 0.5;
+  const hh = u * 0.25; // ground cell half-width / half-depth on screen
   const vh = u * rand(0.55, 0.85); // riser height — never u*.5, see (1)
   const sy = vh + hh; // screen drop per step, coming toward the viewer
   const depth = ri(3, 7); // tread width, in units
@@ -44,18 +44,18 @@ export default function escherSteps() {
       : svg;
   for (let rb = 0; rb < ribbons; rb++) {
     const lift = rb === 0 ? 0 : (rb % 2 ? 1 : -1) * ri(4, 9) * vh; // a parallel flight, offset up or down
-    const c0 = cs[rb % cs.length],
-      c1 = cs[(rb + 1) % cs.length];
+    const c0 = cs[rb % cs.length];
+    const c1 = cs[(rb + 1) % cs.length];
     const P = (i, j, k) =>
       `${(ox + (i - j) * hw).toFixed(1)},${(oy + (i + j) * hh - k * vh + lift).toFixed(1)}`;
     const face = (pts, color) =>
       svg.node('polygon', {points: pts.join(' '), fill: color}, root);
     // i counts up toward the viewer, so ascending t is already back-to-front.
     for (let t = 0; t < steps; t++) {
-      const b = grade ? mix(c0, c1, t / steps) : c0,
-        d = depth;
-      const top = steps - t,
-        bot = top - thick; // height counts DOWN as we come forward — see (3)
+      const b = grade ? mix(c0, c1, t / steps) : c0;
+      const d = depth;
+      const top = steps - t;
+      const bot = top - thick; // height counts DOWN as we come forward — see (3)
       face(
         [
           P(t + 1, 0, bot),

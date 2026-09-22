@@ -19,10 +19,10 @@ export default function constructivist() {
   // the ground is any palette hue at any lightness (painted every time), and `light` becomes a single
   // high-contrast poster colour chosen against that ground.
   const {ground: bg, fg, ink: light} = groundScheme();
-  const cs = shuffle([light, ...fg]),
-    col = () => pick(cs);
-  const s = svgRoot(),
-    f = v => (+v).toFixed(1);
+  const cs = shuffle([light, ...fg]);
+  const col = () => pick(cs);
+  const s = svgRoot();
+  const f = v => (+v).toFixed(1);
   const rr = (x, y, w, h, fill, round = 0) =>
     s.node('rect', {
       x: f(x),
@@ -58,16 +58,16 @@ export default function constructivist() {
 
   const base = ctx.W / rand(7, 12);
   for (let x = 0; x < ctx.W;) {
-    const w = Math.min(base * rand(0.35, 2.4), ctx.W - x),
-      cx = x + w / 2,
-      x0 = x;
+    const w = Math.min(base * rand(0.35, 2.4), ctx.W - x);
+    const cx = x + w / 2;
+    const x0 = x;
     x += w;
     switch (
       pick(['block', 'block', 'pills', 'dots', 'lines', 'circles', 'segs'])
     ) {
       case 'block': {
-        const y0 = rand(0, 0.3) * ctx.H,
-          y1 = rand(0.6, 1) * ctx.H;
+        const y0 = rand(0, 0.3) * ctx.H;
+        const y1 = rand(0.6, 1) * ctx.H;
         rr(
           x0 + w * 0.02,
           y0,
@@ -89,8 +89,8 @@ export default function constructivist() {
       case 'pills': {
         let y = rand(0, 0.15) * ctx.H;
         while (y < ctx.H * rand(0.7, 1)) {
-          const hh = ctx.S * rand(0.08, 0.2),
-            pw = w * rand(0.45, 0.8);
+          const hh = ctx.S * rand(0.08, 0.2);
+          const pw = w * rand(0.45, 0.8);
           rr(cx - pw / 2, y, pw, hh, col(), pw / 2);
           y += hh + ctx.S * rand(0.02, 0.05);
         }
@@ -107,9 +107,9 @@ export default function constructivist() {
         break;
       case 'lines':
         times(ri(1, 3), i => {
-          const lx = x0 + ((i + 1) / 4) * w + rand(-w * 0.08, w * 0.08),
-            y0 = rand(0, 0.25) * ctx.H,
-            y1 = rand(0.55, 1) * ctx.H;
+          const lx = x0 + ((i + 1) / 4) * w + rand(-w * 0.08, w * 0.08);
+          const y0 = rand(0, 0.25) * ctx.H;
+          const y1 = rand(0.55, 1) * ctx.H;
           if (chance(0.4))
             segV(lx, y0, y1, ctx.S * rand(0.012, 0.022), col(), col());
           else ln(lx, y0, lx, y1, ctx.S * rand(0.008, 0.018), col());
@@ -139,9 +139,9 @@ export default function constructivist() {
   }
   // big circles spanning columns, some sliced flat by a ground-coloured rect
   times(ri(2, 5), () => {
-    const r = ctx.S * rand(0.12, 0.28),
-      bx = rand(0.1, 0.9) * ctx.W,
-      by = rand(0.12, 0.9) * ctx.H;
+    const r = ctx.S * rand(0.12, 0.28);
+    const bx = rand(0.1, 0.9) * ctx.W;
+    const by = rand(0.12, 0.9) * ctx.H;
     cc(bx, by, r, col());
     if (chance(0.5)) cc(bx, by, r * rand(0.3, 0.55), col());
     if (chance(0.0005))
@@ -149,11 +149,11 @@ export default function constructivist() {
   });
   // horizontal pill-stack accents (the opposite-direction repeats)
   times(ri(1, 3), () => {
-    const ax = rand(0.02, 0.55) * ctx.W,
-      ay = rand(0.05, 0.9) * ctx.H,
-      n = ri(3, 6),
-      th = ctx.S * rand(0.013, 0.026),
-      len = ctx.S * rand(0.1, 0.24);
+    const ax = rand(0.02, 0.55) * ctx.W;
+    const ay = rand(0.05, 0.9) * ctx.H;
+    const n = ri(3, 6);
+    const th = ctx.S * rand(0.013, 0.026);
+    const len = ctx.S * rand(0.1, 0.24);
     for (let i = 0; i < n; i++)
       rr(
         ax,

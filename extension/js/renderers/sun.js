@@ -24,17 +24,17 @@ import {
 const f1 = v => v.toFixed(1);
 
 function drawSun(svg, x, y, R, C) {
-  const n = ri(8, 20),
-    step = (Math.PI * 2) / n;
+  const n = ri(8, 20);
+  const step = (Math.PI * 2) / n;
   const sweep = step * rand(0.25, 0.8); // how far each tip leans round the ring
   const baseW = step * rand(0.95, 1.02); // a full step, so the bases meet and the ring reads as solid
-  const nRings = ri(2, 3),
-    cs = shuffle(C.fg);
-  const scheme = C.scheme,
-    one = cs[1 % cs.length];
+  const nRings = ri(2, 3);
+  const cs = shuffle(C.fg);
+  const scheme = C.scheme;
+  const one = cs[1 % cs.length];
   const phase = rand(0, Math.PI * 2);
-  const r = R * rand(0.26, 0.4),
-    rb = r * 0.82; // the disc, and the radius the triangle bases start from
+  const r = R * rand(0.26, 0.4);
+  const rb = r * 0.82; // the disc, and the radius the triangle bases start from
 
   // Every ring's triangles are based on the SAME inner circle and differ only in how far out they reach and
   // which way they lean. Longest first, so the shorter rings sit on top of the longer ones. The bases sit a
@@ -57,8 +57,8 @@ function drawSun(svg, x, y, R, C) {
   });
 
   // the disc goes on last, over every ring's bases: a couple of concentric circles, sometimes a ring of dots
-  const disc = scheme === 'mono' ? one : cs[0],
-    inner = scheme === 'mono' ? C.ground : C.contrast(disc);
+  const disc = scheme === 'mono' ? one : cs[0];
+  const inner = scheme === 'mono' ? C.ground : C.contrast(disc);
   svg.node('circle', {cx: f1(x), cy: f1(y), r: f1(r), fill: disc});
   if (chance(scheme === 'mono' ? 0.5 : 0.7))
     svg.node('circle', {
@@ -68,8 +68,8 @@ function drawSun(svg, x, y, R, C) {
       fill: inner,
     });
   if (scheme !== 'mono' && chance(0.45)) {
-    const m = ri(6, 14),
-      rr = r * 0.8;
+    const m = ri(6, 14);
+    const rr = r * 0.8;
     svg.node('circle', {
       cx: f1(x),
       cy: f1(y),
@@ -85,8 +85,8 @@ function drawSun(svg, x, y, R, C) {
 
 export default function sun() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   const all = [...fg, ink];
   const C = {
     fg: all,
@@ -100,10 +100,10 @@ export default function sun() {
 
   // a scatter of little rays and dots in the gaps, so the ground isn't bare between the suns
   const spark = () => {
-    const x = rand(0, W),
-      y = rand(0, H),
-      s = S * rand(0.01, 0.03),
-      a = rand(0, 6.28);
+    const x = rand(0, W);
+    const y = rand(0, H);
+    const s = S * rand(0.01, 0.03);
+    const a = rand(0, 6.28);
     // little four-point sparks and dots
     if (chance(0.6))
       svg.node('circle', {
@@ -147,11 +147,11 @@ export default function sun() {
         S * rand(0.07, 0.13),
       ]);
   } else if (layout === 'grid') {
-    const cell = S * rand(0.26, 0.4),
-      cols = Math.ceil(W / cell) + 1,
-      rows = Math.ceil(H / cell) + 1;
-    const ox = (W - (cols - 1) * cell) / 2,
-      oy = (H - (rows - 1) * cell) / 2;
+    const cell = S * rand(0.26, 0.4);
+    const cols = Math.ceil(W / cell) + 1;
+    const rows = Math.ceil(H / cell) + 1;
+    const ox = (W - (cols - 1) * cell) / 2;
+    const oy = (H - (rows - 1) * cell) / 2;
     for (let i = 0; i < cols; i++)
       for (let j = 0; j < rows; j++)
         suns.push([
@@ -163,8 +163,8 @@ export default function sun() {
     const placed = [];
     for (let R = S * rand(0.24, 0.34); R > S * 0.05; R *= 0.8)
       for (let t = 0; t < 60; t++) {
-        const x = rand(-0.05, 1.05) * W,
-          y = rand(-0.05, 1.05) * H;
+        const x = rand(-0.05, 1.05) * W;
+        const y = rand(-0.05, 1.05) * H;
         if (
           placed.every(q => Math.hypot(q[0] - x, q[1] - y) > q[2] + R * 1.05)
         ) {

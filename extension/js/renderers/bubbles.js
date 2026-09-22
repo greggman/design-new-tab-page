@@ -14,14 +14,14 @@ import {
 // Bubbles: overlapping soap-bubble outlines of varied size, each with a faint translucent fill and a
 // small specular highlight. Free-floating and transparent, so they layer without hiding the ground.
 export default function bubbles() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    n = ri(10, 22),
-    bl = blendMode();
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const n = ri(10, 22);
+  const bl = blendMode();
   times(n, () => {
-    const d = ctx.S * rand(0.06, 0.34),
-      x = rand(0, 1) * ctx.W,
-      y = rand(0, 1) * ctx.H,
-      col = pick(cs);
+    const d = ctx.S * rand(0.06, 0.34);
+    const x = rand(0, 1) * ctx.W;
+    const y = rand(0, 1) * ctx.H;
+    const col = pick(cs);
     if (chance(0.6))
       circle({
         x,

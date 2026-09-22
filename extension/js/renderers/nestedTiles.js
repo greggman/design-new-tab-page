@@ -23,9 +23,9 @@ export default function nestedTiles() {
   // so the outermost ring's silhouette always shows. Picking the ground from the palette's discrete members
   // (as this used to) still clustered it at the few lightnesses those members happen to sit at.
   const {fg: cols} = groundScheme();
-  const shapeType = pick(['rrect', 'circle', 'octagon', 'hexagon']),
-    k = pick([3, 3, 4]),
-    rrad = rand(0.24, 0.34);
+  const shapeType = pick(['rrect', 'circle', 'octagon', 'hexagon']);
+  const k = pick([3, 3, 4]);
+  const rrad = rand(0.24, 0.34);
   const shape = (x, y, sz, color) => {
     if (shapeType === 'circle') box({x, y, w: sz, h: sz, radius: '50%', color});
     else if (shapeType === 'rrect')
@@ -46,12 +46,12 @@ export default function nestedTiles() {
     for (let i = 0; i < k; i++)
       shape(x, y, sz * (1 - i * (0.72 / k)), cs[i % cs.length]);
   };
-  const nc = ri(3, 5),
-    cell = ctx.W / nc,
-    nr = Math.ceil(ctx.H / cell);
+  const nc = ri(3, 5);
+  const cell = ctx.W / nc;
+  const nr = Math.ceil(ctx.H / cell);
   grid(nc, nr, (c, r) => {
-    const cx = (c + 0.5) * cell,
-      cy = (r + 0.5) * cell;
+    const cx = (c + 0.5) * cell;
+    const cy = (r + 0.5) * cell;
     if (chance(0.5)) {
       // split into a 2×2 of smaller motifs
       const q = cell / 2;

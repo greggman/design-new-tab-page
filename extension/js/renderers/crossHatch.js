@@ -13,10 +13,10 @@ import {
   blendMode,
 } from '../utils.js';
 export default function crossHatch() {
-  const cs = shuffle([...ctx.POOL, ctx.P.accent]),
-    layers = ri(2, 4),
-    angles = shuffle([0, 90, 45, 135, 30, 120]).slice(0, layers),
-    D = Math.hypot(ctx.W, ctx.H) * 1.2;
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const layers = ri(2, 4);
+  const angles = shuffle([0, 90, 45, 135, 30, 120]).slice(0, layers);
+  const D = Math.hypot(ctx.W, ctx.H) * 1.2;
   if (chance(0.5))
     box({
       x: ctx.W / 2,

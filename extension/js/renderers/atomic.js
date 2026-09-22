@@ -14,10 +14,10 @@ import {
 // of thin elliptical orbits. Retro 1950s.
 function starburst(cx, cy, r, spokes, col, tip) {
   times(spokes, i => {
-    const a = (i / spokes) * 360 + rand(-4, 4),
-      rr = r * rand(0.7, 1.1);
-    const ex = cx + Math.cos((a * Math.PI) / 180) * rr,
-      ey = cy + Math.sin((a * Math.PI) / 180) * rr;
+    const a = (i / spokes) * 360 + rand(-4, 4);
+    const rr = r * rand(0.7, 1.1);
+    const ex = cx + Math.cos((a * Math.PI) / 180) * rr;
+    const ey = cy + Math.sin((a * Math.PI) / 180) * rr;
     line({
       x: (cx + ex) / 2,
       y: (cy + ey) / 2,
@@ -44,9 +44,9 @@ export default function atomic() {
     ),
   );
   times(ri(1, 3), () => {
-    const cx = rand(0.2, 0.8) * ctx.W,
-      cy = rand(0.2, 0.8) * ctx.H,
-      w = ctx.S * rand(0.3, 0.55);
+    const cx = rand(0.2, 0.8) * ctx.W;
+    const cy = rand(0.2, 0.8) * ctx.H;
+    const w = ctx.S * rand(0.3, 0.55);
     box({
       x: cx,
       y: cy,

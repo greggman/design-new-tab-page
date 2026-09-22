@@ -14,10 +14,10 @@ export default function spheres() {
   );
   items.sort((p, q) => p.d - q.d); // draw larger last so they sit in front
   items.forEach(s => {
-    const hi = mix(s.c, '#ffffff', 0.6),
-      sh = mix(s.c, '#000000', 0.5),
-      lx = rand(28, 42),
-      ly = rand(24, 38);
+    const hi = mix(s.c, '#ffffff', 0.6);
+    const sh = mix(s.c, '#000000', 0.5);
+    const lx = rand(28, 42);
+    const ly = rand(24, 38);
     el(
       {
         left: `${s.x}px`,

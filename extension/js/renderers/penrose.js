@@ -14,19 +14,19 @@ import {
 // diamonds rather than a true de Bruijn tiling.)
 export default function penrose() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const cx = rand(0, ctx.W),
-    cy = rand(0, ctx.H);
+  const cx = rand(0, ctx.W);
+  const cy = rand(0, ctx.H);
   const maxR = Math.hypot(ctx.W, ctx.H) * 1.02;
-  const rings = ri(6, 14),
-    sym = 10,
-    rw = maxR / rings;
+  const rings = ri(6, 14);
+  const sym = 10;
+  const rw = maxR / rings;
   times(rings, k => {
-    const rr = (maxR * (k + 0.6)) / rings,
-      n = sym * (k + 1);
+    const rr = (maxR * (k + 0.6)) / rings;
+    const n = sym * (k + 1);
     times(n, i => {
       const a = (i / n) * Math.PI * 2 + (k % 2 ? Math.PI / n : 0);
-      const x = cx + Math.cos(a) * rr,
-        y = cy + Math.sin(a) * rr;
+      const x = cx + Math.cos(a) * rr;
+      const y = cy + Math.sin(a) * rr;
       const thin = i % 2 === 0;
       box({
         x,

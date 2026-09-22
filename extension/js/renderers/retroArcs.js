@@ -14,13 +14,13 @@ const CORNER = [
 ];
 export default function retroArcs() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const cols = ri(5, 9),
-    cw = ctx.W / cols,
-    rows = Math.ceil(ctx.H / cw),
-    s = svgRoot();
-  const bands = ri(3, 6),
-    sw = (cw / bands) * rand(0.52, 0.72),
-    off = ri(0, cs.length - 1); // GLOBAL → tiles match
+  const cols = ri(5, 9);
+  const cw = ctx.W / cols;
+  const rows = Math.ceil(ctx.H / cw);
+  const s = svgRoot();
+  const bands = ri(3, 6);
+  const sw = (cw / bands) * rand(0.52, 0.72);
+  const off = ri(0, cs.length - 1); // GLOBAL → tiles match
   // Band radii are r(a) = cw*(a-0.5)/bands, so r(a) + r(bands+1-a) = cw exactly. That means an arc of band a
   // struck from one end of a shared edge ENDS on the same point as an arc of band bands+1-a struck from the
   // other end — the two tiles' arcs join there. For the colour to carry through the join, the band sequence
@@ -38,10 +38,10 @@ export default function retroArcs() {
       : mix(cs[((i % cs.length) + cs.length) % cs.length], ctx.P.bg, 0.12);
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
-      const x0 = c * cw,
-        y0 = r * cw;
-      const id = `rc${uid++}`,
-        cp = s.node('clipPath', {id});
+      const x0 = c * cw;
+      const y0 = r * cw;
+      const id = `rc${uid++}`;
+      const cp = s.node('clipPath', {id});
       s.node('rect', {x: x0, y: y0, width: cw, height: cw}, cp);
       const g = s.node('g', {'clip-path': `url(#${id})`});
       s.node(
@@ -61,16 +61,16 @@ export default function retroArcs() {
         },
         g,
       ); // vertical stripes
-      const k = ri(0, 3),
-        corner = [
-          [x0, y0],
-          [x0 + cw, y0],
-          [x0 + cw, y0 + cw],
-          [x0, y0 + cw],
-        ][k];
+      const k = ri(0, 3);
+      const corner = [
+        [x0, y0],
+        [x0 + cw, y0],
+        [x0 + cw, y0 + cw],
+        [x0, y0 + cw],
+      ][k];
       for (let a = bands; a >= 1; a--) {
-        const rr = (cw * (a - 0.5)) / bands,
-          [sx, sy, ex, ey, sweep] = CORNER[k](corner[0], corner[1], rr);
+        const rr = (cw * (a - 0.5)) / bands;
+        const [sx, sy, ex, ey, sweep] = CORNER[k](corner[0], corner[1], rr);
         s.node(
           'path',
           {

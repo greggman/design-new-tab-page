@@ -13,10 +13,10 @@ import {
   blendMode,
 } from '../utils.js';
 export default function diagonalField() {
-  const ang = choice([28, -28, 35, -35, 45, -45]),
-    cs = shuffle(ctx.POOL),
-    n = ri(3, 6),
-    span = Math.hypot(ctx.W, ctx.H);
+  const ang = choice([28, -28, 35, -35, 45, -45]);
+  const cs = shuffle(ctx.POOL);
+  const n = ri(3, 6);
+  const span = Math.hypot(ctx.W, ctx.H);
   let ws = Array.from({length: n}, () => rand(0.5, 1.5));
   const sum = ws.reduce((a, b) => a + b, 0);
   ws = ws.map(w => (w / sum) * span * 1.2);

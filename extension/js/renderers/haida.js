@@ -39,27 +39,29 @@ const mapPath = (d, f) =>
 
 export default function haida() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
-  const apart = c => Math.min(labDist(c, ground), labDist(c, ink)),
-    ranked = shuffle(fg).sort((p, q) => (apart(q) > 0.15) - (apart(p) > 0.15));
-  const red = ranked[0] ?? ink,
-    teal = ranked.find(c => c !== red && labDist(c, red) > 0.12) ?? ground;
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
+  const apart = c => Math.min(labDist(c, ground), labDist(c, ink));
+  const ranked = shuffle(fg).sort(
+    (p, q) => (apart(q) > 0.15) - (apart(p) > 0.15),
+  );
+  const red = ranked[0] ?? ink;
+  const teal = ranked.find(c => c !== red && labDist(c, red) > 0.12) ?? ground;
 
   // panels: a grid of symmetric designs filling the screen
-  const cols = W > H ? ri(2, 3) : ri(1, 2),
-    rows = H > W ? ri(2, 3) : ri(1, 2),
-    pw = W / cols,
-    ph = H / rows;
+  const cols = W > H ? ri(2, 3) : ri(1, 2);
+  const rows = H > W ? ri(2, 3) : ri(1, 2);
+  const pw = W / cols;
+  const ph = H / rows;
   const bw = S * rand(0.012, 0.018);
   grid(
     cols,
     rows,
     (c, r) => {
-      const x0 = c * pw,
-        y0 = r * ph,
-        cx = x0 + pw / 2,
-        inset = bw * 2.2;
+      const x0 = c * pw;
+      const y0 = r * ph;
+      const cx = x0 + pw / 2;
+      const inset = bw * 2.2;
       svg.node('rect', {
         x: f1(x0 + bw),
         y: f1(y0 + bw),
@@ -71,17 +73,17 @@ export default function haida() {
         'stroke-width': f1(bw * 1.6),
       });
       // compose the left half as a treemap of cells, then mirror every shape about the panel's centre line
-      const cells = [],
-        half = {
-          x: x0 + inset,
-          y: y0 + inset,
-          w: pw / 2 - inset,
-          h: ph - inset * 2,
-        },
-        min = Math.min(half.w, half.h) * rand(0.32, 0.44);
+      const cells = [];
+      const half = {
+        x: x0 + inset,
+        y: y0 + inset,
+        w: pw / 2 - inset,
+        h: ph - inset * 2,
+      };
+      const min = Math.min(half.w, half.h) * rand(0.32, 0.44);
       (function split(q) {
-        const wide = q.w > q.h * 1.1,
-          L = wide ? q.w : q.h;
+        const wide = q.w > q.h * 1.1;
+        const L = wide ? q.w : q.h;
         if (L < min * 1.9 || (L < min * 2.8 && chance(0.4))) {
           cells.push(q);
           return;
@@ -99,12 +101,12 @@ export default function haida() {
         0,
         cells.length,
         i => {
-          const q = cells[i],
-            pad = Math.min(q.w, q.h) * 0.035,
-            bx = q.x + pad,
-            by = q.y + pad,
-            w = q.w - pad * 2,
-            h = q.h - pad * 2;
+          const q = cells[i];
+          const pad = Math.min(q.w, q.h) * 0.035;
+          const bx = q.x + pad;
+          const by = q.y + pad;
+          const w = q.w - pad * 2;
+          const h = q.h - pad * 2;
           const draw = (d, fill) => {
             for (const m of [1, -1])
               svg.node('path', {
@@ -123,11 +125,16 @@ export default function haida() {
               for (let k = 0; k < rot; k++) [u, v] = [1 - v, u]; // turn the whole cell, so a U's hollow turns with it
               return [u, v];
             });
-          const primary = chance(0.7) ? ink : red,
-            hollow = pick([ground, ground, teal, primary === ink ? red : ink]);
+          const primary = chance(0.7) ? ink : red;
+          const hollow = pick([
+            ground,
+            ground,
+            teal,
+            primary === ink ? red : ink,
+          ]);
           // ovoids are squat — only cells of a similar shape get one; tall or very wide cells get a U, turned to fit
-          const asp = w / h,
-            squat = asp > 0.85 && asp < 2.4;
+          const asp = w / h;
+          const squat = asp > 0.85 && asp < 2.4;
           const kind = wpick([
             ['eye', squat && w > S * 0.08 ? 3 : 0],
             ['ovoid', squat ? 2 : 0],

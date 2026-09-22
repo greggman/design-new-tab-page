@@ -18,12 +18,12 @@ function seg(a, b, d, out, th) {
     out.push(a);
     return;
   }
-  const dx = (b[0] - a[0]) / 3,
-    dy = (b[1] - a[1]) / 3;
-  const p1 = [a[0] + dx, a[1] + dy],
-    p3 = [a[0] + 2 * dx, a[1] + 2 * dy];
-  const c = Math.cos(th),
-    s = Math.sin(th); // peak = p1 + rotate(middle-third vector, th)
+  const dx = (b[0] - a[0]) / 3;
+  const dy = (b[1] - a[1]) / 3;
+  const p1 = [a[0] + dx, a[1] + dy];
+  const p3 = [a[0] + 2 * dx, a[1] + 2 * dy];
+  const c = Math.cos(th);
+  const s = Math.sin(th); // peak = p1 + rotate(middle-third vector, th)
   const peak = [p1[0] + dx * c - dy * s, p1[1] + dx * s + dy * c];
   seg(a, p1, d - 1, out, th);
   seg(p1, peak, d - 1, out, th);
@@ -31,8 +31,8 @@ function seg(a, b, d, out, th) {
   seg(p3, b, d - 1, out, th);
 }
 function flake(cx, cy, R, rot, depth, sides, th) {
-  const v = [],
-    out = [];
+  const v = [];
+  const out = [];
   for (let i = 0; i < sides; i++) {
     const a = rot + (i * 2 * Math.PI) / sides - Math.PI / 2;
     v.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
@@ -55,10 +55,10 @@ export default function koch() {
   const n = wild ? 1 : ri(1, 3);
   times(n, () => {
     const R = ctx.S * (n === 1 ? rand(0.3, 0.44) : rand(0.16, 0.34));
-    const cx = (n === 1 ? 0.5 + rand(-0.05, 0.05) : rand(0.2, 0.8)) * ctx.W,
-      cy = (n === 1 ? 0.5 + rand(-0.05, 0.05) : rand(0.2, 0.8)) * ctx.H;
-    const rot = rand(0, Math.PI * 2),
-      col = pick(cs);
+    const cx = (n === 1 ? 0.5 + rand(-0.05, 0.05) : rand(0.2, 0.8)) * ctx.W;
+    const cy = (n === 1 ? 0.5 + rand(-0.05, 0.05) : rand(0.2, 0.8)) * ctx.H;
+    const rot = rand(0, Math.PI * 2);
+    const col = pick(cs);
     el(
       {
         left: '0px',

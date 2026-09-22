@@ -32,8 +32,8 @@ const area = p =>
 // Cut a polygon in two along a jagged line between points on two near-opposite edges.
 function splitPoly(poly) {
   const m = poly.length;
-  let i = ri(0, m - 1),
-    j = (i + Math.floor(m / 2) + ri(-1, 1) + m) % m;
+  let i = ri(0, m - 1);
+  let j = (i + Math.floor(m / 2) + ri(-1, 1) + m) % m;
   if (j === i) j = (i + 1) % m;
   if (i > j) [i, j] = [j, i];
   const lerp = (a, b, t) => [
@@ -42,17 +42,17 @@ function splitPoly(poly) {
   ];
   const A = lerp(poly[i], poly[(i + 1) % m], rand(0.25, 0.75));
   const B = lerp(poly[j], poly[(j + 1) % m], rand(0.25, 0.75));
-  const dx = B[0] - A[0],
-    dy = B[1] - A[1],
-    L = Math.hypot(dx, dy) || 1;
-  const nx = -dy / L,
-    ny = dx / L,
-    amp = L * rand(0.03, 0.09),
-    n = ri(3, 7);
+  const dx = B[0] - A[0];
+  const dy = B[1] - A[1];
+  const L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L;
+  const ny = dx / L;
+  const amp = L * rand(0.03, 0.09);
+  const n = ri(3, 7);
   const cut = [];
   for (let k = 1; k < n; k++) {
-    const t = k / n,
-      w = amp * Math.sin(Math.PI * t) * rand(-1, 1);
+    const t = k / n;
+    const w = amp * Math.sin(Math.PI * t) * rand(-1, 1);
     cut.push([A[0] + dx * t + nx * w, A[1] + dy * t + ny * w]);
   }
   return [
@@ -63,8 +63,8 @@ function splitPoly(poly) {
 
 export default function marble() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const svg = svgRoot(),
-    uid = `mb${((Math.random() * 1e9) | 0).toString(36)}`;
+  const svg = svgRoot();
+  const uid = `mb${((Math.random() * 1e9) | 0).toString(36)}`;
   const mk = (tag, attrs, parent) => {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -113,15 +113,15 @@ export default function marble() {
   let budget = 0;
   const drawVein = (x, y, a, w0, steps, depth, col) => {
     if (budget-- <= 0 || steps < 4) return;
-    const seg = ctx.S * rand(0.03, 0.07),
-      P = [],
-      Wd = [],
-      home = a,
-      peak = rand(0.25, 0.75);
+    const seg = ctx.S * rand(0.03, 0.07);
+    const P = [];
+    const Wd = [];
+    const home = a;
+    const peak = rand(0.25, 0.75);
     for (let k = 0; k <= steps; k++) {
       // Taper peaks somewhere along the vein rather than always dead centre, so they don't all bulge alike.
-      const u = k / steps,
-        sw = u < peak ? u / peak : (1 - u) / (1 - peak);
+      const u = k / steps;
+      const sw = u < peak ? u / peak : (1 - u) / (1 - peak);
       P.push([x, y]);
       Wd.push(
         w0 *
@@ -136,16 +136,16 @@ export default function marble() {
     }
     // Offset the centreline both ways by the local half-width for a tapered ribbon — a stroked path can only
     // be one constant width, and uniform-width veins are what make fake marble look drawn.
-    const L = [],
-      R = [];
+    const L = [];
+    const R = [];
     for (let k = 0; k < P.length; k++) {
-      const p0 = P[Math.max(0, k - 1)],
-        p1 = P[Math.min(P.length - 1, k + 1)];
-      const ux = p1[0] - p0[0],
-        uy = p1[1] - p0[1],
-        um = Math.hypot(ux, uy) || 1;
-      const ox = (-uy / um) * Wd[k],
-        oy = (ux / um) * Wd[k];
+      const p0 = P[Math.max(0, k - 1)];
+      const p1 = P[Math.min(P.length - 1, k + 1)];
+      const ux = p1[0] - p0[0];
+      const uy = p1[1] - p0[1];
+      const um = Math.hypot(ux, uy) || 1;
+      const ox = (-uy / um) * Wd[k];
+      const oy = (ux / um) * Wd[k];
       L.push([P[k][0] + ox, P[k][1] + oy]);
       R.push([P[k][0] - ox, P[k][1] - oy]);
     }
@@ -180,9 +180,9 @@ export default function marble() {
     );
     if (depth < 2)
       for (let b = 0, nb = ri(1, 3); b < nb; b++) {
-        const k = ri(2, Math.max(3, steps - 2)),
-          q0 = P[Math.max(0, k - 1)],
-          q1 = P[Math.min(P.length - 1, k + 1)];
+        const k = ri(2, Math.max(3, steps - 2));
+        const q0 = P[Math.max(0, k - 1)];
+        const q1 = P[Math.min(P.length - 1, k + 1)];
         drawVein(
           P[k][0],
           P[k][1],
@@ -197,11 +197,11 @@ export default function marble() {
   };
   // Roots on a jittered grid, each with its OWN branch budget. One shared budget gets eaten by the first few
   // subtrees and the rest of the slab comes out bare.
-  const c1 = veinOf(0),
-    c2 = chance(0.6) ? veinOf(1) : c1; // marble often carries two vein colours
-  const roots = ri(13, 20),
-    gc = Math.ceil(Math.sqrt(roots)),
-    gr = Math.ceil(roots / gc);
+  const c1 = veinOf(0);
+  const c2 = chance(0.6) ? veinOf(1) : c1; // marble often carries two vein colours
+  const roots = ri(13, 20);
+  const gc = Math.ceil(Math.sqrt(roots));
+  const gr = Math.ceil(roots / gc);
   for (let v = 0; v < roots; v++) {
     budget = ri(4, 8);
     // A quarter of the roots run across the bedding. All of them parallel and the field reads as blades of
@@ -236,8 +236,8 @@ export default function marble() {
   const seam = mix(c1, ctx.P.ink, 0.35);
   polys.forEach((p, i) => {
     const pts = p.map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
-    const cx = p.reduce((s, q) => s + q[0], 0) / p.length,
-      cy = p.reduce((s, q) => s + q[1], 0) / p.length;
+    const cx = p.reduce((s, q) => s + q[0], 0) / p.length;
+    const cy = p.reduce((s, q) => s + q[1], 0) / p.length;
     const cp = mk(
       'clipPath',
       {id: `${uid}c${i}`, clipPathUnits: 'userSpaceOnUse'},

@@ -19,15 +19,15 @@ function jack(cx, cy, R, nLines, lineCol, tips, thick) {
   const base = rand(0, 180);
   times(nLines, i => {
     const a = base + (i * 180) / nLines + rand(-7, 7); // even-ish angular spread, jittered
-    const d1 = R * rand(0.42, 1),
-      d2 = R * rand(0.42, 1); // the two arms are different lengths
-    const rad = (a * Math.PI) / 180,
-      dx = Math.cos(rad),
-      dy = Math.sin(rad);
-    const e1x = cx + dx * d1,
-      e1y = cy + dy * d1,
-      e2x = cx - dx * d2,
-      e2y = cy - dy * d2;
+    const d1 = R * rand(0.42, 1);
+    const d2 = R * rand(0.42, 1); // the two arms are different lengths
+    const rad = (a * Math.PI) / 180;
+    const dx = Math.cos(rad);
+    const dy = Math.sin(rad);
+    const e1x = cx + dx * d1;
+    const e1y = cy + dy * d1;
+    const e2x = cx - dx * d2;
+    const e2y = cy - dy * d2;
     line({
       x: (e1x + e2x) / 2,
       y: (e1y + e2y) / 2,
@@ -37,8 +37,8 @@ function jack(cx, cy, R, nLines, lineCol, tips, thick) {
       color: lineCol,
       z: 2,
     });
-    const t1 = R * rand(0.11, 0.18),
-      t2 = R * rand(0.11, 0.18);
+    const t1 = R * rand(0.11, 0.18);
+    const t2 = R * rand(0.11, 0.18);
     circle({x: e1x, y: e1y, w: t1 * 2, h: t1 * 2, color: pick(tips), z: 3});
     circle({x: e2x, y: e2y, w: t2 * 2, h: t2 * 2, color: pick(tips), z: 3});
   });
@@ -54,15 +54,15 @@ export default function asterisks() {
     lineOpts.length && chance(0.25)
       ? pick(lineOpts)
       : mix(ink, ground, rand(0.08, 0.22));
-  const cell = ctx.S * rand(0.15, 0.22),
-    thick = Math.max(1.5, cell * 0.034);
-  const cols = Math.ceil(ctx.W / cell) + 1,
-    rows = Math.ceil(ctx.H / cell) + 1;
+  const cell = ctx.S * rand(0.15, 0.22);
+  const thick = Math.max(1.5, cell * 0.034);
+  const cols = Math.ceil(ctx.W / cell) + 1;
+  const rows = Math.ceil(ctx.H / cell) + 1;
   times(rows, r =>
     times(cols, c => {
       const drop = (r % 2) * cell * 0.5; // half-drop every other row
-      const cx = c * cell + drop + rand(-0.12, 0.12) * cell,
-        cy = r * cell + rand(-0.12, 0.12) * cell;
+      const cx = c * cell + drop + rand(-0.12, 0.12) * cell;
+      const cy = r * cell + rand(-0.12, 0.12) * cell;
       if (chance(0.74))
         jack(cx, cy, cell * rand(0.36, 0.5), ri(2, 6), lineCol, tips, thick);
       else if (chance(0.5))

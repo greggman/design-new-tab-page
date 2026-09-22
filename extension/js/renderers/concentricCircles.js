@@ -11,8 +11,8 @@ import {
   chance,
 } from '../utils.js';
 export default function concentricCircles() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    [fx, fy] = thirds();
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const [fx, fy] = thirds();
   rings({x: fx, y: fy, r: ctx.S * rand(0.36, 0.58), colors: cs});
   times(ri(1, 3), () =>
     rings({

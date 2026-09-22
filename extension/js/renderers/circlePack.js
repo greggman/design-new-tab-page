@@ -1,13 +1,13 @@
 import {ctx, shuffle, ri, rand, circle, ring, chance, pick} from '../utils.js';
 export default function circlePack() {
-  const cs = shuffle([...ctx.POOL, ctx.P.accent]),
-    placed = [],
-    target = ri(14, 28);
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const placed = [];
+  const target = ri(14, 28);
   let tries = 0;
   while (placed.length < target && tries++ < 600) {
-    const r = ctx.S * (placed.length < 3 ? rand(0.12, 0.2) : rand(0.03, 0.11)),
-      x = rand(r, ctx.W - r),
-      y = rand(r, ctx.H - r);
+    const r = ctx.S * (placed.length < 3 ? rand(0.12, 0.2) : rand(0.03, 0.11));
+    const x = rand(r, ctx.W - r);
+    const y = rand(r, ctx.H - r);
     if (placed.every(p => Math.hypot(p.x - x, p.y - y) > (p.r + r) * 0.92)) {
       placed.push({x, y, r});
       chance(0.7)

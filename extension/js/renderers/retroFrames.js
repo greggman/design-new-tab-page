@@ -39,12 +39,12 @@ export default function retroFrames() {
   // "the lighter of bg and ink", so every Retro frames was a cream design.
   const {fg: cs} = groundScheme();
   times(ri(45, 95), () => {
-    const w = ctx.S * rand(0.09, 0.3),
-      h = w * rand(0.5, 1.5),
-      cx = rand(-0.05, 1.05) * ctx.W,
-      cy = rand(-0.05, 1.05) * ctx.H;
-    const rot = 0 /*chance(.55) ? rand(-24, 24) : 0*/,
-      col = pick(cs);
+    const w = ctx.S * rand(0.09, 0.3);
+    const h = w * rand(0.5, 1.5);
+    const cx = rand(-0.05, 1.05) * ctx.W;
+    const cy = rand(-0.05, 1.05) * ctx.H;
+    const rot = 0; /*chance(.55) ? rand(-24, 24) : 0*/
+    const col = pick(cs);
     if (chance(0.86))
       frame(cx, cy, w, h, rot, col, Math.min(w, h) * rand(0.06, 0.17));
     else

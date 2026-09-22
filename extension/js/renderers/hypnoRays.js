@@ -15,11 +15,11 @@ import {
 // Hypno rays: a fan of hard-edged alternating wedges — a spinning-disc sunburst. Crisp
 // high-frequency radial contrast is maximally eye-grabbing; the trance-poster centerpiece.
 export default function hypnoRays() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    [cx, cy] = chance(0.5) ? [ctx.W / 2, ctx.H / 2] : thirds();
-  const n = choice([16, 24, 32, 48]),
-    seg = (Math.PI * 2) / n,
-    a = cs[0];
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const [cx, cy] = chance(0.5) ? [ctx.W / 2, ctx.H / 2] : thirds();
+  const n = choice([16, 24, 32, 48]);
+  const seg = (Math.PI * 2) / n;
+  const a = cs[0];
   // The two ray colours must actually differ: accent often duplicates (or nearly matches) a pool colour, so
   // cs[1] alone can give one-colour rays. Take a random clearly-different colour, else the most different one,
   // and if even that is too close, push it toward whichever extreme is further from a.
@@ -34,9 +34,9 @@ export default function hypnoRays() {
       0.55,
     );
   // one SVG triangle per ray, reaching far enough past the canvas that its straight outer edge is never seen
-  const R = Math.hypot(ctx.W, ctx.H) * 1.1,
-    a0 = rand(0, Math.PI * 2),
-    svg = svgRoot();
+  const R = Math.hypot(ctx.W, ctx.H) * 1.1;
+  const a0 = rand(0, Math.PI * 2);
+  const svg = svgRoot();
   const pt = ang =>
     `${(cx + Math.cos(ang) * R).toFixed(1)},${(cy + Math.sin(ang) * R).toFixed(1)}`;
   rrange(0, n, i => {

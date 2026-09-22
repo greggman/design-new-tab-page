@@ -23,16 +23,16 @@ const f1 = v => v.toFixed(1);
 
 export default function dotsAndBars() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   const pool = [...fg, ink].filter(c => labDist(c, ground) > 0.22);
   const cs = shuffle(pool.length ? pool : [...fg, ink]);
 
   const g = S / ri(12, 30); // grid square
-  const cols = Math.ceil(W / g) + 1,
-    rows = Math.ceil(H / g) + 1;
-  const ox = (W - cols * g) / 2,
-    oy = (H - rows * g) / 2;
+  const cols = Math.ceil(W / g) + 1;
+  const rows = Math.ceil(H / g) + 1;
+  const ox = (W - cols * g) / 2;
+  const oy = (H - rows * g) / 2;
   const taken = new Uint8Array(cols * rows);
   const free = (c, r, w, h) => {
     if (c < 0 || r < 0 || c + w > cols || r + h > rows) return false;
@@ -51,8 +51,8 @@ export default function dotsAndBars() {
   for (let k = 0; k < bigs; k++) {
     const n = pick([2, 2, 2, 3, 3, 4]);
     for (let t = 0; t < 12; t++) {
-      const c = ri(0, cols - n),
-        r = ri(0, rows - n);
+      const c = ri(0, cols - n);
+      const r = ri(0, rows - n);
       if (!free(c, r, n, n)) continue;
       claim(c, r, n, n);
       items.push({
@@ -68,19 +68,19 @@ export default function dotsAndBars() {
   // 2. bars over 2–4 free squares, across or down
   const bars = Math.round(cols * rows * rand(0.05, 0.12));
   for (let k = 0, made = 0; k < bars * 8 && made < bars; k++) {
-    const n = ri(2, 4),
-      horiz = chance(0.5),
-      w = horiz ? n : 1,
-      h = horiz ? 1 : n;
-    const c = ri(0, cols - w),
-      r = ri(0, rows - h);
+    const n = ri(2, 4);
+    const horiz = chance(0.5);
+    const w = horiz ? n : 1;
+    const h = horiz ? 1 : n;
+    const c = ri(0, cols - w);
+    const r = ri(0, rows - h);
     if (!free(c, r, w, h)) continue;
     claim(c, r, w, h);
     // Centre of the first square to centre of the last, half a square thick, and a quarter square PAST the
     // centre at each end — so a bar's end is as far out as a dot's edge would be, and the two line up.
-    const x0 = ox + (c + 0.5) * g,
-      y0 = oy + (r + 0.5) * g,
-      long = (n - 1) * g + g / 2;
+    const x0 = ox + (c + 0.5) * g;
+    const y0 = oy + (r + 0.5) * g;
+    const long = (n - 1) * g + g / 2;
     items.push({
       kind: 'bar',
       x: x0 - g / 4,
@@ -103,9 +103,9 @@ export default function dotsAndBars() {
         });
 
   // one colour per item, or one for the big shapes and another for the field of dots
-  const twoTone = chance(0.66),
-    bigCol = cs[0],
-    dotCol = cs[1 % cs.length];
+  const twoTone = chance(0.66);
+  const bigCol = cs[0];
+  const dotCol = cs[1 % cs.length];
   const colors = {
     circle: bigCol,
     bar: bigCol,

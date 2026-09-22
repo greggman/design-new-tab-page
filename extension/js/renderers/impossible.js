@@ -13,8 +13,8 @@ function edge(a, b, th, col) {
   });
 }
 function cube(cx, cy, s, th, col) {
-  const px = 0.866 * s,
-    py = 0.5 * s;
+  const px = 0.866 * s;
+  const py = 0.5 * s;
   const B = [
     [cx, cy],
     [cx + px, cy - py],

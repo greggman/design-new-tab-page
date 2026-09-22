@@ -15,9 +15,9 @@ import {
 // Suprematism: Malevich / El Lissitzky — a few bold bars, a dominant square and a disc flung across
 // an open ground at dynamic angles, pinned by long thin lines. Asymmetry and diagonal tension.
 export default function suprematism() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    S = ctx.S,
-    ang = () => choice([0, 18, -18, 35, -35, 45, -45, 90]);
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const S = ctx.S;
+  const ang = () => choice([0, 18, -18, 35, -35, 45, -45, 90]);
   times(ri(1, 3), () =>
     line({
       x: rand(0.2, 0.8) * ctx.W,

@@ -12,14 +12,14 @@ import {
 // Bokeh: soft out-of-focus discs of varying size, blurred and blended so they glow and overlap like
 // defocused lights. Depth from blur + transparency rather than hard edges.
 export default function bokeh() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    n = ri(12, 24),
-    bl = blendMode();
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const n = ri(12, 24);
+  const bl = blendMode();
   times(n, () => {
-    const d = ctx.S * rand(0.05, 0.3),
-      x = rand(0, 1) * ctx.W,
-      y = rand(0, 1) * ctx.H,
-      col = pick(cs);
+    const d = ctx.S * rand(0.05, 0.3);
+    const x = rand(0, 1) * ctx.W;
+    const y = rand(0, 1) * ctx.H;
+    const col = pick(cs);
     el(
       {
         left: `${x}px`,

@@ -6,9 +6,9 @@ export default function geoBlocks() {
   // The ground is any palette hue at any lightness and the block tones are made to read against it. This
   // used to take the palette's darkest tone as the ground, so every Geo blocks was a dark design.
   const cols = groundScheme().fg;
-  const nc = ri(8, 12),
-    cell = ctx.W / nc,
-    nr = Math.ceil(ctx.H / cell);
+  const nc = ri(8, 12);
+  const cell = ctx.W / nc;
+  const nr = Math.ceil(ctx.H / cell);
   const used = Array.from({length: nr}, () => new Array(nc).fill(false));
   const corners = ['100% 0 0 0', '0 100% 0 0', '0 0 100% 0', '0 0 0 100%']; // which corner is the quarter-disc arc
   const col = () => pick(cols);
@@ -43,9 +43,9 @@ export default function geoBlocks() {
       ]);
     }
   grid(nc, nr, (c, r) => {
-    const kind = plan[r * nc + c],
-      cx = (c + 0.5) * cell,
-      cy = (r + 0.5) * cell;
+    const kind = plan[r * nc + c];
+    const cx = (c + 0.5) * cell;
+    const cy = (r + 0.5) * cell;
     if (kind === 'pillH')
       box({
         x: (c + 1) * cell,

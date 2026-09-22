@@ -5,19 +5,19 @@ import {ctx, ri, rand, shuffle, pick, svgRoot, mix} from '../utils.js';
 export default function groovy() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent, ctx.P.ink]);
   while (cs.length < 5) cs.push(mix(pick(cs), pick(cs), 0.5));
-  const s = svgRoot(),
-    f = v => (+v).toFixed(1);
-  const a1 = ctx.H * rand(0.25, 0.45),
-    a2 = a1 * rand(0.25, 0.55);
-  const k1 = (rand(1, 2) * 2 * Math.PI) / ctx.W,
-    k2 = (rand(2, 3.5) * 2 * Math.PI) / ctx.W,
-    p1 = rand(0, 6.28),
-    p2 = rand(0, 6.28);
-  const flow = x => a1 * Math.sin(k1 * x + p1) + a2 * Math.sin(k2 * x + p2),
-    maxFlow = a1 + a2;
-  const N = ri(7, 13),
-    total = ctx.H + 4 * maxFlow + ctx.H * 0.4,
-    bands = [];
+  const s = svgRoot();
+  const f = v => (+v).toFixed(1);
+  const a1 = ctx.H * rand(0.25, 0.45);
+  const a2 = a1 * rand(0.25, 0.55);
+  const k1 = (rand(1, 2) * 2 * Math.PI) / ctx.W;
+  const k2 = (rand(2, 3.5) * 2 * Math.PI) / ctx.W;
+  const p1 = rand(0, 6.28);
+  const p2 = rand(0, 6.28);
+  const flow = x => a1 * Math.sin(k1 * x + p1) + a2 * Math.sin(k2 * x + p2);
+  const maxFlow = a1 + a2;
+  const N = ri(7, 13);
+  const total = ctx.H + 4 * maxFlow + ctx.H * 0.4;
+  const bands = [];
   for (let i = 0; i < N; i++)
     bands.push({
       base: (total / N) * rand(0.55, 1.6),
@@ -30,8 +30,8 @@ export default function groovy() {
   bands.forEach(b => (b.base *= fac));
   const th = (b, x) =>
     Math.max(0, b.base * (1 + b.m * Math.sin(b.k * x + b.p)));
-  const SAMP = 110,
-    xs = [];
+  const SAMP = 110;
+  const xs = [];
   for (let j = 0; j <= SAMP; j++) xs.push((j / SAMP) * ctx.W);
   let topY = xs.map(x => flow(x) - 2 * maxFlow - ctx.H * 0.2);
   for (const b of bands) {

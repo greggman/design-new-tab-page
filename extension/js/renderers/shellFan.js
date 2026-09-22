@@ -11,21 +11,21 @@ import {
 // Shell fan: an Art-Deco sunray shell — concentric arc bands inside a wedge anchored at a corner or
 // the bottom edge, split by thin radial rules. The fan occupies one zone, leaving the rest open.
 export default function shellFan() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    atCorner = chance(0.6);
-  const corner = ri(0, 3),
-    pos = [
-      [0, 0],
-      [ctx.W, 0],
-      [ctx.W, ctx.H],
-      [0, ctx.H],
-    ][corner];
-  const px = atCorner ? pos[0] : ctx.W / 2,
-    py = atCorner ? pos[1] : ctx.H;
-  const a0 = atCorner ? [0, 90, 180, 270][corner] : 180,
-    spread = atCorner ? 90 : 180;
-  const n = ri(6, 12),
-    maxR = Math.hypot(ctx.W, ctx.H) * (atCorner ? 0.82 : 0.72);
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const atCorner = chance(0.6);
+  const corner = ri(0, 3);
+  const pos = [
+    [0, 0],
+    [ctx.W, 0],
+    [ctx.W, ctx.H],
+    [0, ctx.H],
+  ][corner];
+  const px = atCorner ? pos[0] : ctx.W / 2;
+  const py = atCorner ? pos[1] : ctx.H;
+  const a0 = atCorner ? [0, 90, 180, 270][corner] : 180;
+  const spread = atCorner ? 90 : 180;
+  const n = ri(6, 12);
+  const maxR = Math.hypot(ctx.W, ctx.H) * (atCorner ? 0.82 : 0.72);
   for (let k = n; k >= 1; k--)
     wedge({
       x: px,
@@ -36,8 +36,8 @@ export default function shellFan() {
       sweep: spread,
       z: n - k,
     });
-  const seg = ri(5, 9),
-    t = Math.max(1.5, ctx.S * 0.0035);
+  const seg = ri(5, 9);
+  const t = Math.max(1.5, ctx.S * 0.0035);
   times(seg + 1, i =>
     line({
       x: px,

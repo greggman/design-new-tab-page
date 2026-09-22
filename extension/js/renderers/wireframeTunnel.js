@@ -14,17 +14,17 @@ import {
 // rotated a touch more than the last, so the stack spirals into a vortex. Pure 90s demoscene depth.
 export default function wireframeTunnel() {
   const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
-  const cx = ctx.W / 2 + rand(-0.06, 0.06) * ctx.W,
-    cy = ctx.H / 2 + rand(-0.06, 0.06) * ctx.H;
-  const n = ri(14, 26),
-    poly = chance(0.5),
-    maxR = Math.hypot(ctx.W, ctx.H) * 0.62,
-    twist = rand(2, 11) * (chance(0.5) ? 1 : -1),
-    lw = Math.max(1.5, ctx.S * 0.004);
+  const cx = ctx.W / 2 + rand(-0.06, 0.06) * ctx.W;
+  const cy = ctx.H / 2 + rand(-0.06, 0.06) * ctx.H;
+  const n = ri(14, 26);
+  const poly = chance(0.5);
+  const maxR = Math.hypot(ctx.W, ctx.H) * 0.62;
+  const twist = rand(2, 11) * (chance(0.5) ? 1 : -1);
+  const lw = Math.max(1.5, ctx.S * 0.004);
   times(n, i => {
-    const t = i / n,
-      r = maxR * Math.pow(1 - t, 1.7),
-      col = mix(cs[0], cs[cs.length - 1], t);
+    const t = i / n;
+    const r = maxR * Math.pow(1 - t, 1.7);
+    const col = mix(cs[0], cs[cs.length - 1], t);
     if (poly)
       box({
         x: cx,

@@ -35,9 +35,9 @@ import {
 // piece of a plant carries a growth time — stem first, leaves as the stem reaches them, flowers last — and the
 // reveal fades those steps in in order, so plants appear to grow.
 
-const PI = Math.PI,
-  TAU = PI * 2,
-  NS = 'http://www.w3.org/2000/svg';
+const PI = Math.PI;
+const TAU = PI * 2;
+const NS = 'http://www.w3.org/2000/svg';
 const f = v => String(Math.round(v * 10) / 10);
 const P2 = p => `${f(p[0])} ${f(p[1])}`;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -51,9 +51,9 @@ const smooth01 = t => {
 // A centreline of n+1 points whose heading turns by `bend` over its length (plus an optional S-shaped wiggle).
 export function curve(x, y, ang, len, bend = 0, n = 16, wig = 0, power = 1) {
   const head = s => ang + bend * s ** power + wig * Math.sin(s * TAU);
-  const pts = [[x, y]],
-    angs = [head(0)],
-    ds = len / n;
+  const pts = [[x, y]];
+  const angs = [head(0)];
+  const ds = len / n;
   for (let i = 1; i <= n; i++) {
     const a = head((i - 0.5) / n);
     x += Math.cos(a) * ds;
@@ -65,11 +65,11 @@ export function curve(x, y, ang, len, bend = 0, n = 16, wig = 0, power = 1) {
 }
 // point and heading at fraction s along a centreline
 const at = (c, s) => {
-  const u = clamp(s, 0, 1) * (c.pts.length - 1),
-    i = Math.min(c.pts.length - 2, Math.floor(u)),
-    k = u - i,
-    p = c.pts[i],
-    q = c.pts[i + 1];
+  const u = clamp(s, 0, 1) * (c.pts.length - 1);
+  const i = Math.min(c.pts.length - 2, Math.floor(u));
+  const k = u - i;
+  const p = c.pts[i];
+  const q = c.pts[i + 1];
   return [
     lerp(p[0], q[0], k),
     lerp(p[1], q[1], k),
@@ -77,8 +77,8 @@ const at = (c, s) => {
   ];
 };
 const sub = (c, s0, s1, n = 6) => {
-  const pts = [],
-    angs = [];
+  const pts = [];
+  const angs = [];
   for (let i = 0; i <= n; i++) {
     const [x, y, a] = at(c, lerp(s0, s1, i / n));
     pts.push([x, y]);
@@ -129,8 +129,8 @@ const sampled = (r, prof, m) => {
 function leafShape(name) {
   if (name === 'lobed') {
     // oak-like: an ovate envelope pinched into rounded lobes, the sinuses cut in toward the midrib
-    const k = ri(3, 5),
-      e = t => (t ** 0.55 * (1 - t) ** 0.9) / 0.42;
+    const k = ri(3, 5);
+    const e = t => (t ** 0.55 * (1 - t) ** 0.9) / 0.42;
     return sampled(
       0.55,
       t =>
@@ -141,8 +141,8 @@ function leafShape(name) {
   }
   if (name === 'runcinate') {
     // dandelion: deep teeth that point back toward the base
-    const k = ri(4, 6),
-      e = t => (t ** 0.5 * (1 - t) ** 0.8) / 0.42;
+    const k = ri(4, 6);
+    const e = t => (t ** 0.5 * (1 - t) ** 0.8) / 0.42;
     return sampled(
       0.25,
       t => e(t) * (1 - 0.6 * ((t * k + 0.15) % 1) ** 1.5),
@@ -150,8 +150,8 @@ function leafShape(name) {
     );
   }
   if (name === 'serrate') {
-    const k = ri(9, 14),
-      e = t => (t ** 0.5 * (1 - t) ** 1.2) / 0.37;
+    const k = ri(9, 14);
+    const e = t => (t ** 0.5 * (1 - t) ** 1.2) / 0.37;
     return sampled(0.2, t => e(t) * (1 - 0.16 * ((t * k) % 1)), k * 3);
   }
   return SH[name];
@@ -159,8 +159,8 @@ function leafShape(name) {
 // s(t) along a shape's half outline, for placing veins safely inside it
 function profile(sh) {
   if (sh.prof) return sh.prof;
-  const tab = [[0, sh.s0 ?? 0]],
-    M = 40;
+  const tab = [[0, sh.s0 ?? 0]];
+  const M = 40;
   let p = tab[0];
   for (const [type, ...q] of sh.h) {
     const e = q[q.length - 1];
@@ -187,8 +187,8 @@ function profile(sh) {
   return (sh.prof = t => {
     let i = 0;
     while (i < tab.length - 2 && tab[i + 1][0] < t) i++;
-    const [t0, s0] = tab[i],
-      [t1, s1] = tab[i + 1];
+    const [t0, s0] = tab[i];
+    const [t1, s1] = tab[i + 1];
     return Math.max(
       0,
       t1 > t0
@@ -210,9 +210,9 @@ const line = (P, pts, t, role = 'flower', lw = 1) =>
 
 // uniform scale + rotation + translation of a plant (never a reflection — that would flip every winding)
 export function place(P, sc, rot, tx, ty) {
-  const c = Math.cos(rot),
-    s = Math.sin(rot),
-    T = ([x, y]) => [tx + (x * c - y * s) * sc, ty + (x * s + y * c) * sc];
+  const c = Math.cos(rot);
+  const s = Math.sin(rot);
+  const T = ([x, y]) => [tx + (x * c - y * s) * sc, ty + (x * s + y * c) * sc];
   return P.map(p => {
     if (p.k === 'stem')
       return {...p, pts: p.pts.map(T), w0: p.w0 * sc, w1: p.w1 * sc};
@@ -225,10 +225,10 @@ export function place(P, sc, rot, tx, ty) {
 }
 // conservative bounds: leaves by a circle that holds all of their control points
 export function bounds(P) {
-  let x0 = 1e9,
-    y0 = 1e9,
-    x1 = -1e9,
-    y1 = -1e9;
+  let x0 = 1e9;
+  let y0 = 1e9;
+  let x1 = -1e9;
+  let y1 = -1e9;
   const add = (x, y, r = 0) => {
     x0 = Math.min(x0, x - r);
     y0 = Math.min(y0, y - r);
@@ -259,10 +259,10 @@ const fitBox = (P, [bx, by, bw, bh], rot = 0) => {
     0,
     0,
   );
-  let x0 = 1e9,
-    y0 = 1e9,
-    x1 = -1e9,
-    y1 = -1e9;
+  let x0 = 1e9;
+  let y0 = 1e9;
+  let x1 = -1e9;
+  let y1 = -1e9;
   for (const p of R)
     emit(
       p,
@@ -318,8 +318,8 @@ const flowerHead = (
         ? [ri(24, 32), SH.petal, 0.13]
         : [ri(13, 21), SH.petal, 0.24];
   // petals start under the rim of the disc, not at the centre, so in a line drawing they don't all cross there
-  const r0 = rand(0, TAU),
-    dr = R * (kind === 'cosmos' ? 0.22 : 0.3);
+  const r0 = rand(0, TAU);
+  const dr = R * (kind === 'cosmos' ? 0.22 : 0.3);
   for (let k = 0; k < n; k++) {
     const a = r0 + (k * TAU) / n;
     leaf(
@@ -338,10 +338,10 @@ const flowerHead = (
 };
 const berries = (P, x, y, a, R, t) => {
   for (let k = ri(3, 6); k > 0; k--) {
-    const ba = a + rand(-1.1, 1.1),
-      bl = R * rand(1.2, 2.6),
-      ex = x + Math.cos(ba) * bl,
-      ey = y + Math.sin(ba) * bl;
+    const ba = a + rand(-1.1, 1.1);
+    const bl = R * rand(1.2, 2.6);
+    const ex = x + Math.cos(ba) * bl;
+    const ey = y + Math.sin(ba) * bl;
     line(
       P,
       [
@@ -377,14 +377,14 @@ const bud = (P, x, y, a, L, t) => {
 };
 // a feathery compound leaf: a little rachis with narrow leaflets in pairs
 const frond = (P, x, y, ang, len, t, sd) => {
-  const c = curve(x, y, ang, len, sd * rand(0.2, 0.5), 8),
-    n = ri(4, 6);
+  const c = curve(x, y, ang, len, sd * rand(0.2, 0.5), 8);
+  const n = ri(4, 6);
   stem(P, c, 0.006, 0.002, t, t + 0.08);
   for (let i = 0; i < n; i++)
     for (const k of [-1, 1]) {
-      const s = (i + 0.5) / n,
-        [px, py, pa] = at(c, s),
-        L = len * 0.34 * (1 - 0.55 * s);
+      const s = (i + 0.5) / n;
+      const [px, py, pa] = at(c, s);
+      const L = len * 0.34 * (1 - 0.55 * s);
       leaf(
         P,
         px,
@@ -407,18 +407,18 @@ const frond = (P, x, y, ang, len, t, sd) => {
    flowers. Seen alone, a specimen is about a unit tall. */
 export const GEN = {
   sprig({h = 1} = {}) {
-    const P = [],
-      sh = leafShape(
-        pick([
-          'ovate',
-          'elliptic',
-          'lanceolate',
-          'obovate',
-          'lobed',
-          'round',
-          'serrate',
-        ]),
-      );
+    const P = [];
+    const sh = leafShape(
+      pick([
+        'ovate',
+        'elliptic',
+        'lanceolate',
+        'obovate',
+        'lobed',
+        'round',
+        'serrate',
+      ]),
+    );
     const c = curve(
       0,
       0,
@@ -429,19 +429,19 @@ export const GEN = {
       rand(0, 0.1),
     );
     stem(P, c, 0.016, 0.005, 0, 0.75);
-    const opp = chance(0.4),
-      n = Math.round(ri(5, 9) * Math.max(1, h * 0.7)),
-      size0 = rand(0.2, 0.26) * (sh.r < 0.25 ? 1.3 : sh.r > 0.6 ? 0.58 : 1),
-      pet = chance(0.5) ? rand(0.1, 0.3) : 0;
+    const opp = chance(0.4);
+    const n = Math.round(ri(5, 9) * Math.max(1, h * 0.7));
+    const size0 = rand(0.2, 0.26) * (sh.r < 0.25 ? 1.3 : sh.r > 0.6 ? 0.58 : 1);
+    const pet = chance(0.5) ? rand(0.1, 0.3) : 0;
     for (let i = 0; i < n; i++) {
-      const s = 0.1 + (0.8 * i) / (n - 1),
-        [x, y, a] = at(c, s),
-        tt = 0.05 + s * 0.72;
+      const s = 0.1 + (0.8 * i) / (n - 1);
+      const [x, y, a] = at(c, s);
+      const tt = 0.05 + s * 0.72;
       const L = size0 * (1 - 0.55 * s * s) * rand(0.9, 1.08);
       for (const sd of opp ? [-1, 1] : [i % 2 ? 1 : -1]) {
         const la = a + sd * rand(0.55, 0.95);
-        let bx = x,
-          by = y;
+        let bx = x;
+        let by = y;
         if (pet) {
           const pl = L * pet;
           stem(P, curve(x, y, la, pl, 0, 3), 0.005, 0.004, tt, tt + 0.04);
@@ -462,8 +462,8 @@ export const GEN = {
         );
       }
     }
-    const [x, y, a] = at(c, 1),
-      tip = pick(['bud', 'blossom', 'berries']);
+    const [x, y, a] = at(c, 1);
+    const tip = pick(['bud', 'blossom', 'berries']);
     if (tip === 'bud') bud(P, x, y, a, 0.07, 0.85);
     else if (tip === 'blossom') blossom(P, x, y, 0.07, 0.85);
     else berries(P, x, y, a, 0.022, 0.85);
@@ -471,29 +471,29 @@ export const GEN = {
   },
 
   fern(o = {}) {
-    const P = [],
-      lean = o.lean ?? rand(-0.2, 0.2),
-      arch = o.arch ?? rand(0.2, 0.7) * (chance(0.5) ? 1 : -1),
-      len = o.len ?? o.h ?? 1;
-    const c = curve(0, 0, -PI / 2 + lean, len, arch, 40),
-      stipe = rand(0.08, 0.18);
+    const P = [];
+    const lean = o.lean ?? rand(-0.2, 0.2);
+    const arch = o.arch ?? rand(0.2, 0.7) * (chance(0.5) ? 1 : -1);
+    const len = o.len ?? o.h ?? 1;
+    const c = curve(0, 0, -PI / 2 + lean, len, arch, 40);
+    const stipe = rand(0.08, 0.18);
     stem(P, c, 0.013 * len, 0.002 * len, 0, 0.8);
-    const bip = o.bip ?? chance(0.6),
-      pairs = bip ? ri(11, 18) : ri(16, 26),
-      alt = chance(0.6) ? 0.5 : 0;
-    const psh = leafShape(pick(['lanceolate', 'serrate'])),
-      maxL = len * (bip ? rand(0.24, 0.32) : rand(0.2, 0.28));
+    const bip = o.bip ?? chance(0.6);
+    const pairs = bip ? ri(11, 18) : ri(16, 26);
+    const alt = chance(0.6) ? 0.5 : 0;
+    const psh = leafShape(pick(['lanceolate', 'serrate']));
+    const maxL = len * (bip ? rand(0.24, 0.32) : rand(0.2, 0.28));
     for (let i = 0; i < pairs; i++)
       for (const sd of [-1, 1]) {
-        const u = (i + (sd > 0 ? alt : 0)) / pairs,
-          s = stipe + (1 - stipe) * u,
-          [x, y, a] = at(c, s),
-          tt = 0.05 + s * 0.8;
+        const u = (i + (sd > 0 ? alt : 0)) / pairs;
+        const s = stipe + (1 - stipe) * u;
+        const [x, y, a] = at(c, s);
+        const tt = 0.05 + s * 0.8;
         // pinnae longest a third of the way up, tapering to the tip
         const Lp =
-            maxL * (1 - u) ** 0.8 * (0.5 + 0.5 * smooth01(u / 0.35)) +
-            0.012 * len,
-          pa = a + sd * lerp(1.2, 0.7, u);
+          maxL * (1 - u) ** 0.8 * (0.5 + 0.5 * smooth01(u / 0.35)) +
+          0.012 * len;
+        const pa = a + sd * lerp(1.2, 0.7, u);
         if (!bip) {
           leaf(
             P,
@@ -509,15 +509,15 @@ export const GEN = {
           );
           continue;
         }
-        const pc = curve(x, y, pa, Lp, -sd * rand(0.15, 0.35), 8),
-          m = Math.max(3, Math.round(Lp / (0.03 * len)));
+        const pc = curve(x, y, pa, Lp, -sd * rand(0.15, 0.35), 8);
+        const m = Math.max(3, Math.round(Lp / (0.03 * len)));
         stem(P, pc, 0.0035 * len, 0.0012 * len, tt, tt + 0.08);
         const pl0 = Math.min(Lp * 0.45, 0.055 * len);
         for (let j = 0; j < m; j++)
           for (const ps of [-1, 1]) {
-            const v = (j + 0.3 + (ps > 0 ? 0.35 : 0)) / m,
-              [qx, qy, qa] = at(pc, v),
-              pl = pl0 * (1 - 0.6 * v);
+            const v = (j + 0.3 + (ps > 0 ? 0.35 : 0)) / m;
+            const [qx, qy, qa] = at(pc, v);
+            const pl = pl0 * (1 - 0.6 * v);
             leaf(
               P,
               qx,
@@ -540,13 +540,13 @@ export const GEN = {
   },
 
   fernClump() {
-    const P = [],
-      n = ri(3, 6),
-      bip = chance(0.6);
+    const P = [];
+    const n = ri(3, 6);
+    const bip = chance(0.6);
     for (let i = 0; i < n; i++) {
       // fronds fan out from the crown, each arching away from the middle
-      const u = (i / (n - 1)) * 2 - 1,
-        lean = u * rand(0.45, 0.75);
+      const u = (i / (n - 1)) * 2 - 1;
+      const lean = u * rand(0.45, 0.75);
       P.push(
         ...GEN.fern({
           lean,
@@ -558,17 +558,17 @@ export const GEN = {
     }
     // a fiddlehead or two: a young frond still coiled, its heading turning faster and faster toward the tip
     for (let k = ri(0, 2); k > 0; k--) {
-      const sd = pick([-1, 1]),
-        c = curve(
-          sd * rand(0.02, 0.06),
-          0,
-          -PI / 2 + sd * rand(0.35, 0.6),
-          rand(0.2, 0.28),
-          sd * rand(7, 9),
-          40,
-          0,
-          3,
-        );
+      const sd = pick([-1, 1]);
+      const c = curve(
+        sd * rand(0.02, 0.06),
+        0,
+        -PI / 2 + sd * rand(0.35, 0.6),
+        rand(0.2, 0.28),
+        sd * rand(7, 9),
+        40,
+        0,
+        3,
+      );
       stem(P, c, 0.011, 0.004, 0.3, 0.9);
     }
     return P;
@@ -577,15 +577,15 @@ export const GEN = {
   grass({h = 1, heads} = {}) {
     const P = [];
     for (let b = ri(6, 12); b > 0; b--) {
-      const sd = rand(-1, 1),
-        c = curve(
-          sd * 0.04,
-          0,
-          -PI / 2 + sd * rand(0.05, 0.55),
-          rand(0.45, 1) * (1 - 0.35 * Math.abs(sd)) * (h > 1 ? h * 0.75 : 1),
-          (sd * rand(0.1, 1.1) + rand(-0.15, 0.15)) / Math.max(1, h ** 0.5),
-          14,
-        );
+      const sd = rand(-1, 1);
+      const c = curve(
+        sd * 0.04,
+        0,
+        -PI / 2 + sd * rand(0.05, 0.55),
+        rand(0.45, 1) * (1 - 0.35 * Math.abs(sd)) * (h > 1 ? h * 0.75 : 1),
+        (sd * rand(0.1, 1.1) + rand(-0.15, 0.15)) / Math.max(1, h ** 0.5),
+        14,
+      );
       stem(P, c, rand(0.016, 0.028), 0, rand(0, 0.1), 0.75);
     }
     const kind = pick(['spike', 'awned', 'panicle', 'cattail']);
@@ -602,26 +602,26 @@ export const GEN = {
 
   // a grass stalk with its seed head (its parts in plant units whatever the stalk's length)
   stalk(P, x, lean, len, kind) {
-    const c = curve(x, 0, -PI / 2 + lean, len, rand(-0.3, 0.3), 24),
-      frac = l => Math.min(0.6, l / len);
+    const c = curve(x, 0, -PI / 2 + lean, len, rand(-0.3, 0.3), 24);
+    const frac = l => Math.min(0.6, l / len);
     stem(P, c, 0.008, 0.003, 0, 0.7, 'leaf');
     if (kind === 'spike' || kind === 'awned') {
       // wheat and barley ears: grains paired up the top of the stalk, barley with long awns
-      const n = ri(7, 12),
-        s0 = 1 - frac(0.28);
+      const n = ri(7, 12);
+      const s0 = 1 - frac(0.28);
       for (let i = 0; i < n; i++)
         for (const sd of [-1, 1]) {
-          const s = s0 + ((1 - s0) * (i + (sd > 0 ? 0.5 : 0))) / n,
-            [gx, gy, a] = at(c, s),
-            ga = a + sd * 0.42,
-            gl = 0.055 * (1 - (0.4 * i) / n),
-            tt = 0.72 + (0.2 * i) / n;
+          const s = s0 + ((1 - s0) * (i + (sd > 0 ? 0.5 : 0))) / n;
+          const [gx, gy, a] = at(c, s);
+          const ga = a + sd * 0.42;
+          const gl = 0.055 * (1 - (0.4 * i) / n);
+          const tt = 0.72 + (0.2 * i) / n;
           leaf(P, gx, gy, ga, gl, gl * 0.42, SH.grain, tt, 'head');
           if (kind === 'awned') {
-            const ex = gx + Math.cos(ga) * gl,
-              ey = gy + Math.sin(ga) * gl,
-              aa = a + sd * 0.14,
-              al = 0.16;
+            const ex = gx + Math.cos(ga) * gl;
+            const ey = gy + Math.sin(ga) * gl;
+            const aa = a + sd * 0.14;
+            const al = 0.16;
             line(
               P,
               [
@@ -644,13 +644,13 @@ export const GEN = {
       // loose branching head: whorls of fine branches carrying tiny seeds
       const s0 = 1 - frac(0.45);
       for (let i = 0, n = ri(4, 6); i < n; i++) {
-        const v = i / (n - 1),
-          s = s0 + (0.99 - s0) * v,
-          [bx, by, a] = at(c, s);
+        const v = i / (n - 1);
+        const s = s0 + (0.99 - s0) * v;
+        const [bx, by, a] = at(c, s);
         for (const sd of [-1, 1]) {
-          const ba = a + sd * rand(0.35, 0.8),
-            bl = 0.17 * (1 - 0.7 * v) + 0.03,
-            bc = curve(bx, by, ba, bl, -sd * 0.25, 4);
+          const ba = a + sd * rand(0.35, 0.8);
+          const bl = 0.17 * (1 - 0.7 * v) + 0.03;
+          const bc = curve(bx, by, ba, bl, -sd * 0.25, 4);
           line(
             P,
             [bc.pts[0], bc.pts[2], bc.pts[4]],
@@ -676,9 +676,9 @@ export const GEN = {
       }
     } else {
       // bulrush: a velvety cylinder with a bare spike above it
-      const s1 = 1 - frac(0.12),
-        s0 = s1 - frac(0.22),
-        cs = sub(c, s0, s1, 6);
+      const s1 = 1 - frac(0.12);
+      const s0 = s1 - frac(0.22);
+      const cs = sub(c, s0, s1, 6);
       stem(P, cs, 0.042, 0.04, 0.75, 0.85, 'head');
       for (const s of [s0, s1]) {
         const [ex, ey] = at(c, s);
@@ -688,26 +688,26 @@ export const GEN = {
   },
 
   daisy({h = 1, cluster = false} = {}) {
-    const P = [],
-      kind = pick(['daisy', 'cosmos', 'aster']);
+    const P = [];
+    const kind = pick(['daisy', 'cosmos', 'aster']);
     for (let st = cluster ? ri(2, 4) : 1, i = 0; i < st; i++) {
-      const u = st === 1 ? 0 : (i / (st - 1)) * 2 - 1,
-        c = curve(
-          u * 0.03,
-          0,
-          -PI / 2 + (u * 0.35 + rand(-0.1, 0.1)) / h,
-          rand(0.7, 1) * (1 - 0.15 * Math.abs(u)) * h,
-          rand(-0.35, 0.35) / Math.sqrt(h),
-          24,
-        );
+      const u = st === 1 ? 0 : (i / (st - 1)) * 2 - 1;
+      const c = curve(
+        u * 0.03,
+        0,
+        -PI / 2 + (u * 0.35 + rand(-0.1, 0.1)) / h,
+        rand(0.7, 1) * (1 - 0.15 * Math.abs(u)) * h,
+        rand(-0.35, 0.35) / Math.sqrt(h),
+        24,
+      );
       stem(P, c, 0.012, 0.006, 0, 0.7);
       const sh = leafShape(pick(['lanceolate', 'elliptic', 'lobed']));
       for (let k = 0, n = ri(2, 4); k < n; k++) {
         const s =
-            (0.12 + (0.45 * k) / Math.max(1, n - 1)) / Math.max(1, h * 0.8),
-          [x, y, a] = at(c, s),
-          sd = k % 2 ? 1 : -1,
-          L = rand(0.15, 0.22) * (sh.r > 0.4 ? 0.7 : 1);
+          (0.12 + (0.45 * k) / Math.max(1, n - 1)) / Math.max(1, h * 0.8);
+        const [x, y, a] = at(c, s);
+        const sd = k % 2 ? 1 : -1;
+        const L = rand(0.15, 0.22) * (sh.r > 0.4 ? 0.7 : 1);
         leaf(
           P,
           x,
@@ -728,19 +728,19 @@ export const GEN = {
   },
 
   tulip({h = 1} = {}) {
-    const P = [],
-      c = curve(
-        0,
-        0,
-        -PI / 2 + rand(-0.12, 0.12),
-        rand(0.72, 0.9) * h,
-        rand(-0.25, 0.25),
-        20,
-      );
+    const P = [];
+    const c = curve(
+      0,
+      0,
+      -PI / 2 + rand(-0.12, 0.12),
+      rand(0.72, 0.9) * h,
+      rand(-0.25, 0.25),
+      20,
+    );
     stem(P, c, 0.016, 0.012, 0, 0.6);
     for (let k = ri(2, 3), i = 0; i < k; i++) {
-      const sd = i % 2 ? 1 : -1,
-        s0 = i < 2 ? 0 : 0.12;
+      const sd = i % 2 ? 1 : -1;
+      const s0 = i < 2 ? 0 : 0.12;
       const [x, y] = at(c, s0);
       leaf(
         P,
@@ -756,9 +756,9 @@ export const GEN = {
       );
     }
     // the cup: three pointed petals, the outer two splayed a little, so the rim shows three tips
-    const [x, y, a] = at(c, 1),
-      open = rand(0.22, 0.38),
-      L = rand(0.17, 0.21);
+    const [x, y, a] = at(c, 1);
+    const open = rand(0.22, 0.38);
+    const L = rand(0.17, 0.21);
     for (const sd of [-1, 1])
       leaf(
         P,
@@ -777,16 +777,16 @@ export const GEN = {
   },
 
   bells({h = 1} = {}) {
-    const P = [],
-      sd = pick([-1, 1]),
-      c = curve(
-        0,
-        0,
-        -PI / 2 + sd * rand(0.05, 0.25),
-        h,
-        sd * rand(1.1, 1.6),
-        30,
-      );
+    const P = [];
+    const sd = pick([-1, 1]);
+    const c = curve(
+      0,
+      0,
+      -PI / 2 + sd * rand(0.05, 0.25),
+      h,
+      sd * rand(1.1, 1.6),
+      30,
+    );
     stem(P, c, 0.011, 0.004, 0, 0.75);
     if (chance(0.5))
       for (const k of [-1, 1])
@@ -804,9 +804,9 @@ export const GEN = {
         );
     else
       for (let i = 0; i < 4; i++) {
-        const s = 0.12 + 0.1 * i,
-          [x, y, a] = at(c, s),
-          k = i % 2 ? 1 : -1;
+        const s = 0.12 + 0.1 * i;
+        const [x, y, a] = at(c, s);
+        const k = i % 2 ? 1 : -1;
         leaf(
           P,
           x,
@@ -822,14 +822,14 @@ export const GEN = {
       }
     const n = ri(5, 9);
     for (let i = 0; i < n; i++) {
-      const s = 0.45 + (0.52 * i) / (n - 1),
-        [x, y, a] = at(c, s),
-        r = 0.065 * (1 - (0.45 * i) / n),
-        tt = 0.45 + 0.45 * s;
+      const s = 0.45 + (0.52 * i) / (n - 1);
+      const [x, y, a] = at(c, s);
+      const r = 0.065 * (1 - (0.45 * i) / n);
+      const tt = 0.45 + 0.45 * s;
       // each bell on its own short stalk that curls over to hang straight down
-      const pa = lerp(a, PI / 2, 0.45),
-        pc = curve(x, y, pa, r * 0.9, (PI / 2 - pa) * 0.9, 5),
-        [ex, ey, ea] = at(pc, 1);
+      const pa = lerp(a, PI / 2, 0.45);
+      const pc = curve(x, y, pa, r * 0.9, (PI / 2 - pa) * 0.9, 5);
+      const [ex, ey, ea] = at(pc, 1);
       stem(P, pc, 0.004, 0.003, tt, tt + 0.04);
       leaf(P, ex, ey, ea, r * 1.15, r * 0.55, SH.bell, tt + 0.05, 'flower');
     }
@@ -837,19 +837,19 @@ export const GEN = {
   },
 
   umbel({h = 1} = {}) {
-    const P = [],
-      c = curve(
-        0,
-        0,
-        -PI / 2 + rand(-0.1, 0.1) / h,
-        rand(0.62, 0.75) * h,
-        rand(-0.25, 0.25) / Math.sqrt(h),
-        20,
-      );
+    const P = [];
+    const c = curve(
+      0,
+      0,
+      -PI / 2 + rand(-0.1, 0.1) / h,
+      rand(0.62, 0.75) * h,
+      rand(-0.25, 0.25) / Math.sqrt(h),
+      20,
+    );
     stem(P, c, 0.012, 0.006, 0, 0.55);
     for (let k = 0; k < 2; k++) {
-      const [x, y, a] = at(c, (0.12 + 0.18 * k) / Math.max(1, h * 0.8)),
-        sd = k ? 1 : -1;
+      const [x, y, a] = at(c, (0.12 + 0.18 * k) / Math.max(1, h * 0.8));
+      const sd = k ? 1 : -1;
       frond(
         P,
         x,
@@ -862,39 +862,36 @@ export const GEN = {
     }
     // Umbrella of rays whose ends lie on a shallow dome — flat-topped, the way Queen Anne's lace is — each ending in
     // a small dome of florets. Built in a frame turned to the stem's heading at the top.
-    const [x, y, a] = at(c, 1),
-      up = a + PI / 2,
-      cu = Math.cos(up),
-      su = Math.sin(up),
-      L = (u, v) => [x + u * cu - v * su, y + u * su + v * cu];
-    const nr = ri(9, 14),
-      wd = rand(0.2, 0.27),
-      rise = rand(0.13, 0.19),
-      dome = rand(0.02, 0.06);
+    const [x, y, a] = at(c, 1);
+    const up = a + PI / 2;
+    const cu = Math.cos(up);
+    const su = Math.sin(up);
+    const L = (u, v) => [x + u * cu - v * su, y + u * su + v * cu];
+    const nr = ri(9, 14);
+    const wd = rand(0.2, 0.27);
+    const rise = rand(0.13, 0.19);
+    const dome = rand(0.02, 0.06);
     for (let i = 0; i < nr; i++) {
-      const u = ((i / (nr - 1)) * 2 - 1) * rand(0.92, 1),
-        [ex, ey] = L(u * wd, -rise - dome * (1 - u * u)),
-        rl = Math.hypot(ex - x, ey - y);
+      const u = ((i / (nr - 1)) * 2 - 1) * rand(0.92, 1);
+      const [ex, ey] = L(u * wd, -rise - dome * (1 - u * u));
+      const rl = Math.hypot(ex - x, ey - y);
       const rc = curve(
-          x,
-          y,
-          Math.atan2(ey - y, ex - x) + u * 0.15,
-          rl,
-          -u * 0.3,
-          6,
-        ),
-        [rx, ry] = at(rc, 1);
+        x,
+        y,
+        Math.atan2(ey - y, ex - x) + u * 0.15,
+        rl,
+        -u * 0.3,
+        6,
+      );
+      const [rx, ry] = at(rc, 1);
       stem(P, rc, 0.003, 0.002, 0.55, 0.65);
       // umbellet: florets packed sunflower-fashion into a small half-dome above the ray's end
       for (let j = 0, m = ri(10, 14); j < m; j++) {
-        const q = Math.sqrt((j + 0.5) / m) * 0.048,
-          th = j * 2.39996,
-          fu = u * wd + Math.cos(th) * q,
-          fv =
-            -rise -
-            dome * (1 - u * u) -
-            0.008 -
-            Math.abs(Math.sin(th)) * q * 0.8;
+        const q = Math.sqrt((j + 0.5) / m) * 0.048;
+        const th = j * 2.39996;
+        const fu = u * wd + Math.cos(th) * q;
+        const fv =
+          -rise - dome * (1 - u * u) - 0.008 - Math.abs(Math.sin(th)) * q * 0.8;
         const [fx, fy] = L(fu, fv);
         if (j % 2 === 0)
           line(
@@ -914,8 +911,8 @@ export const GEN = {
   },
 
   dandelion({h = 1} = {}) {
-    const P = [],
-      lsh = leafShape('runcinate');
+    const P = [];
+    const lsh = leafShape('runcinate');
     for (let k = ri(3, 5); k > 0; k--) {
       const sd = pick([-1, 1]);
       leaf(
@@ -946,21 +943,21 @@ export const GEN = {
       return P;
     }
     // seed clock: a Fibonacci sphere of seeds seen in projection, each a stalk ending in a tuft
-    const N = ri(60, 95),
-      R = rand(0.12, 0.16),
-      tilt = rand(0.2, 0.5);
+    const N = ri(60, 95);
+    const R = rand(0.12, 0.16);
+    const tilt = rand(0.2, 0.5);
     for (let k = 0; k < N; k++) {
-      const z = 1 - (2 * (k + 0.5)) / N,
-        rr = Math.sqrt(1 - z * z),
-        ph = k * 2.39996;
-      const dx = rr * Math.cos(ph),
-        dy = rr * Math.sin(ph) * Math.cos(tilt) + z * Math.sin(tilt),
-        dl = Math.hypot(dx, dy);
+      const z = 1 - (2 * (k + 0.5)) / N;
+      const rr = Math.sqrt(1 - z * z);
+      const ph = k * 2.39996;
+      const dx = rr * Math.cos(ph);
+      const dy = rr * Math.sin(ph) * Math.cos(tilt) + z * Math.sin(tilt);
+      const dl = Math.hypot(dx, dy);
       if (dl < 0.25) continue; // pointing at the viewer: too short to read
-      const ex = x + dx * R,
-        ey = y + dy * R,
-        ta = Math.atan2(dy, dx),
-        tt = 0.7 + (0.2 * k) / N;
+      const ex = x + dx * R;
+      const ey = y + dy * R;
+      const ta = Math.atan2(dy, dx);
+      const tt = 0.7 + (0.2 * k) / N;
       line(
         P,
         [
@@ -992,23 +989,23 @@ export const GEN = {
 
   twig({depth = 3} = {}) {
     // sympodial branching: side shoots from alternate nodes, each shorter and splayed wider than its parent
-    const P = [],
-      sh = leafShape(
-        pick(['elliptic', 'ovate', 'lanceolate', 'obovate', 'round']),
-      ),
-      tip = pick(['berries', 'blossom', 'bud', 'leaf']);
+    const P = [];
+    const sh = leafShape(
+      pick(['elliptic', 'ovate', 'lanceolate', 'obovate', 'round']),
+    );
+    const tip = pick(['berries', 'blossom', 'bud', 'leaf']);
     const Ls = 0.1 * (sh.r > 0.6 ? 0.75 : sh.r < 0.25 ? 1.3 : 1);
     const grow = (x, y, ang, len, d, t0, w0) => {
-      const c = curve(x, y, ang, len, rand(-0.45, 0.45), 14, rand(0, 0.06)),
-        span = (0.3 * len) / 0.5;
+      const c = curve(x, y, ang, len, rand(-0.45, 0.45), 14, rand(0, 0.06));
+      const span = (0.3 * len) / 0.5;
       stem(P, c, w0, w0 * 0.5, t0, t0 + span);
       const nodes = Math.max(2, Math.round(len / 0.075));
       for (let i = 0; i < nodes; i++) {
         const s = (i + 0.6) / nodes;
         if (s > 0.94) break;
-        const [px, py, a] = at(c, s),
-          sd = i % 2 ? 1 : -1,
-          tt = t0 + span * s;
+        const [px, py, a] = at(c, s);
+        const sd = i % 2 ? 1 : -1;
+        const tt = t0 + span * s;
         if (d > 0 && i % 2 === 1 && s < 0.8 && chance(0.75))
           grow(
             px,
@@ -1035,8 +1032,8 @@ export const GEN = {
           );
         }
       }
-      const [ex, ey, ea] = at(c, 1),
-        tt = Math.min(0.95, t0 + span);
+      const [ex, ey, ea] = at(c, 1);
+      const tt = Math.min(0.95, t0 + span);
       if (tip === 'berries') berries(P, ex, ey, ea, 0.018, tt);
       else if (tip === 'blossom') blossom(P, ex, ey, 0.05, tt);
       else if (tip === 'bud') bud(P, ex, ey, ea, 0.05, tt);
@@ -1047,13 +1044,13 @@ export const GEN = {
   },
 
   bigLeaf() {
-    const P = [],
-      sh = leafShape(
-        pick(['ovate', 'elliptic', 'obovate', 'lobed', 'round', 'serrate']),
-      ),
-      pl = rand(0.12, 0.25);
-    const c = curve(0, 0, -PI / 2 + rand(-0.3, 0.3), pl, rand(-0.3, 0.3), 5),
-      [x, y, a] = at(c, 1);
+    const P = [];
+    const sh = leafShape(
+      pick(['ovate', 'elliptic', 'obovate', 'lobed', 'round', 'serrate']),
+    );
+    const pl = rand(0.12, 0.25);
+    const c = curve(0, 0, -PI / 2 + rand(-0.3, 0.3), pl, rand(-0.3, 0.3), 5);
+    const [x, y, a] = at(c, 1);
     stem(P, c, 0.018, 0.014, 0, 0.3);
     const L = 1 - pl;
     leaf(
@@ -1104,21 +1101,21 @@ const MEADOW = {
 };
 
 export function scene(W, H, comp) {
-  const S = Math.min(W, H),
-    items = [];
+  const S = Math.min(W, H);
+  const items = [];
   if (comp === 'grid') {
     // herbarium plate: rows and columns both from one cell size, so neither orientation stretches the cells
-    const cell = S / rand(2.1, 3),
-      cols = Math.max(1, Math.round(W / (cell * 0.8))),
-      rows = Math.max(1, Math.round(H / cell));
-    const cw = W / cols,
-      ch = H / rows,
-      fam = chance(0.35) ? pick(FAMILIES) : null,
-      pad = Math.min(cw, ch) * 0.1;
+    const cell = S / rand(2.1, 3);
+    const cols = Math.max(1, Math.round(W / (cell * 0.8)));
+    const rows = Math.max(1, Math.round(H / cell));
+    const cw = W / cols;
+    const ch = H / rows;
+    const fam = chance(0.35) ? pick(FAMILIES) : null;
+    const pad = Math.min(cw, ch) * 0.1;
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
-        const type = fam ? pick(fam) : wpick(GRID_TYPES),
-          box = [c * cw, r * ch, cw, ch];
+        const type = fam ? pick(fam) : wpick(GRID_TYPES);
+        const box = [c * cw, r * ch, cw, ch];
         items.push({
           P: fitBox(GEN[type]({depth: 2}), [
             box[0] + pad,
@@ -1135,12 +1132,12 @@ export function scene(W, H, comp) {
       }
   } else if (comp === 'pressed') {
     // pressed flat, so each lies at any angle; placed by dart throwing so they touch but rarely overlap
-    const R = S * rand(0.1, 0.15),
-      placed = [];
+    const R = S * rand(0.1, 0.15);
+    const placed = [];
     for (let tries = 0; tries < 1500 && placed.length < 60; tries++) {
-      const r = R * rand(0.65, 1.3),
-        x = rand(-r * 0.3, W + r * 0.3),
-        y = rand(-r * 0.3, H + r * 0.3);
+      const r = R * rand(0.65, 1.3);
+      const x = rand(-r * 0.3, W + r * 0.3);
+      const y = rand(-r * 0.3, H + r * 0.3);
       if (placed.every(q => Math.hypot(q[0] - x, q[1] - y) > (q[2] + r) * 0.72))
         placed.push([x, y, r]);
     }
@@ -1174,22 +1171,22 @@ export function scene(W, H, comp) {
     // with flowering stems and seed stalks rising out of it; a fringe of short blades across the very front.
     // Flower and seed-head parts are sized off the canvas, not the plant, so a tall stem doesn't bring a giant
     // flower with it.
-    const hmax = Math.min(H * 0.88, S * 1.25),
-      tall = [
-        [0.55, 1],
-        [0.4, 0.78],
-        [0.22, 0.55],
-      ];
+    const hmax = Math.min(H * 0.88, S * 1.25);
+    const tall = [
+      [0.55, 1],
+      [0.4, 0.78],
+      [0.22, 0.55],
+    ];
     const weights = Object.entries(MEADOW).map(([k, v]) => [k, v[0]]);
     for (let L = 0; L < 3; L++) {
-      const u = S * rand(0.13, 0.16) * [0.72, 0.86, 1][L],
-        [lo, hi] = tall[L],
-        P = [];
+      const u = S * rand(0.13, 0.16) * [0.72, 0.86, 1][L];
+      const [lo, hi] = tall[L];
+      const P = [];
       // the sward: mostly short blades, a few long ones, arching outward as they get longer
       for (let i = Math.round(W / (S * 0.0055)); i > 0; i--) {
-        const x = rand(-S * 0.03, W + S * 0.03),
-          bh = hmax * hi * (0.1 + 0.75 * Math.random() ** 2.4),
-          sd = rand(-1, 1);
+        const x = rand(-S * 0.03, W + S * 0.03);
+        const bh = hmax * hi * (0.1 + 0.75 * Math.random() ** 2.4);
+        const sd = rand(-1, 1);
         const c = curve(
           x,
           H,
@@ -1215,11 +1212,11 @@ export function scene(W, H, comp) {
         i < n;
         i++
       ) {
-        const type = wpick(weights),
-          h = Math.min(
-            (hmax * rand(lo, hi)) / u,
-            MEADOW[type][1] * rand(0.6, 1),
-          );
+        const type = wpick(weights);
+        const h = Math.min(
+          (hmax * rand(lo, hi)) / u,
+          MEADOW[type][1] * rand(0.6, 1),
+        );
         let Q;
         if (type === 'wheat') {
           Q = [];
@@ -1244,18 +1241,18 @@ export function scene(W, H, comp) {
         });
       }
     }
-    const F = [],
-      fh = S * rand(0.03, 0.06);
+    const F = [];
+    const fh = S * rand(0.03, 0.06);
     for (let i = Math.round(W / (S * 0.006)); i > 0; i--) {
-      const sd = rand(-1, 1),
-        c = curve(
-          rand(-S * 0.02, W + S * 0.02),
-          H,
-          -PI / 2 + sd * 0.45,
-          fh * rand(0.35, 1),
-          sd * rand(0.2, 0.9),
-          8,
-        );
+      const sd = rand(-1, 1);
+      const c = curve(
+        rand(-S * 0.02, W + S * 0.02),
+        H,
+        -PI / 2 + sd * 0.45,
+        fh * rand(0.35, 1),
+        sd * rand(0.2, 0.9),
+        8,
+      );
       stem(F, c, S * rand(0.005, 0.01), 0, rand(0, 0.3), 0.9);
     }
     items.push({P: F, group: 3, start: 0, dur: 0.6, type: 'fringe'});
@@ -1303,8 +1300,8 @@ export function scene(W, H, comp) {
 /* ---------- path emission ---------- */
 // A closed outline as absolute segments, oriented to the requested winding (+1 / −1) whatever the transform did.
 function closed(start, segs, want) {
-  let a = 0,
-    prev = start;
+  let a = 0;
+  let prev = start;
   for (const sg of segs)
     for (let i = 1; i < sg.length; i++) {
       a += prev[0] * sg[i][1] - sg[i][0] * prev[1];
@@ -1314,8 +1311,8 @@ function closed(start, segs, want) {
   if (Math.sign(a) !== want && a !== 0) {
     const rev = [];
     for (let i = segs.length - 1; i >= 0; i--) {
-      const from = i ? segs[i - 1][segs[i - 1].length - 1] : start,
-        sg = segs[i];
+      const from = i ? segs[i - 1][segs[i - 1].length - 1] : start;
+      const sg = segs[i];
       rev.push([sg[0], ...sg.slice(1, -1).reverse(), from]);
     }
     segs = rev;
@@ -1335,9 +1332,9 @@ export function pathPoints(d, cb) {
       continue;
     }
     if (cmd === 'A') {
-      const r = +tk[i],
-        x = +tk[i + 5],
-        y = +tk[i + 6];
+      const r = +tk[i];
+      const x = +tk[i + 5];
+      const y = +tk[i + 6];
       cb(x - r, y - r);
       cb(x + r, y + r);
       i += 7;
@@ -1352,25 +1349,25 @@ export function pathPoints(d, cb) {
 export function emit(p, style, put, px) {
   const drawn = style === 'ink' || style === 'wash';
   if (p.k === 'stem') {
-    const n = p.pts.length - 1,
-      pieces = Math.max(1, Math.round(n / 6));
-    const Ls = [],
-      Rs = [];
+    const n = p.pts.length - 1;
+    const pieces = Math.max(1, Math.round(n / 6));
+    const Ls = [];
+    const Rs = [];
     p.pts.forEach((q, i) => {
-      const a = p.pts[Math.max(0, i - 1)],
-        b = p.pts[Math.min(n, i + 1)],
-        len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const a = p.pts[Math.max(0, i - 1)];
+      const b = p.pts[Math.min(n, i + 1)];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       // a blade (tapering to nothing) holds its width and narrows late; a stem tapers evenly
-      const u = i / n,
-        hw =
-          p.w1 === 0 && i === n
-            ? 0
-            : Math.max(
-                px.minW,
-                (p.w1 === 0
-                  ? p.w0 * (1 - u ** 2.2)
-                  : lerp(p.w0, p.w1, u ** 0.9)) / 2,
-              );
+      const u = i / n;
+      const hw =
+        p.w1 === 0 && i === n
+          ? 0
+          : Math.max(
+              px.minW,
+              (p.w1 === 0
+                ? p.w0 * (1 - u ** 2.2)
+                : lerp(p.w0, p.w1, u ** 0.9)) / 2,
+            );
       // a rooted stem is cut level with the ground rather than square to its lean, so no corner dips below it
       const [nx, ny] =
         p.root && i === 0
@@ -1387,15 +1384,15 @@ export function emit(p, style, put, px) {
         : j <= 0
           ? A[0]
           : [(A[j][0] + A[j + 1][0]) / 2, (A[j][1] + A[j + 1][1]) / 2];
-    const segStart = (A, j) => (j === 1 ? A[0] : mid(A, j - 1)),
-      segEnd = (A, j) => (j === n - 1 ? A[n] : mid(A, j));
+    const segStart = (A, j) => (j === 1 ? A[0] : mid(A, j - 1));
+    const segEnd = (A, j) => (j === n - 1 ? A[n] : mid(A, j));
     const nseg = Math.max(1, n - 1);
     for (let k = 0; k < pieces; k++) {
-      const j0 = 1 + Math.floor((nseg * k) / pieces),
-        j1 = Math.min(
-          nseg,
-          Math.floor((nseg * (k + 1)) / pieces) + (k < pieces - 1 ? 1 : 0),
-        );
+      const j0 = 1 + Math.floor((nseg * k) / pieces);
+      const j1 = Math.min(
+        nseg,
+        Math.floor((nseg * (k + 1)) / pieces) + (k < pieces - 1 ? 1 : 0),
+      );
       let d;
       if (n < 2)
         d = closed(
@@ -1426,15 +1423,15 @@ export function emit(p, style, put, px) {
     return;
   }
   if (p.k === 'line') {
-    const [a, b, c] = p.pts,
-      d = c ? `M${P2(a)}Q${P2(b)} ${P2(c)}` : `M${P2(a)}L${P2(b)}`;
+    const [a, b, c] = p.pts;
+    const d = c ? `M${P2(a)}Q${P2(b)} ${P2(c)}` : `M${P2(a)}L${P2(b)}`;
     put(drawn ? 'ink' : 'line', p.role, p.t, d, p.lw);
     return;
   }
   if (p.k === 'disc') {
-    const {x, y} = p,
-      r = Math.max(p.r, px.minW),
-      d = circle(x, y, r);
+    const {x, y} = p;
+    const r = Math.max(p.r, px.minW);
+    const d = circle(x, y, r);
     if (!drawn) put('fill', p.role, p.t, d);
     else if (r < 2.5) {
       // too small to outline: a dot, drawn smaller than the disc so a cluster of florets stays a cluster of dots
@@ -1447,17 +1444,17 @@ export function emit(p, style, put, px) {
   }
   // leaf
   if (p.L < 0.8) return;
-  const ca = Math.cos(p.ang),
-    sa = Math.sin(p.ang),
-    sh = p.sh;
+  const ca = Math.cos(p.ang);
+  const sa = Math.sin(p.ang);
+  const sh = p.sh;
   const pt = (t, s) => {
-    const al = t * p.L,
-      ac = s * p.w + p.bend * p.L * t * t;
+    const al = t * p.L;
+    const ac = s * p.w + p.bend * p.L * t * t;
     return [p.x + ca * al - sa * ac, p.y + sa * al + ca * ac];
   };
-  const s0 = sh.s0 ?? 0,
-    up = [],
-    down = [];
+  const s0 = sh.s0 ?? 0;
+  const up = [];
+  const down = [];
   let prev = [0, s0];
   for (const [type, ...q] of sh.h) {
     up.push([type, ...q.map(([t, s]) => pt(t, s))]);
@@ -1484,21 +1481,21 @@ export function emit(p, style, put, px) {
     let d = outline;
     // cut veins: a thin lens down the midrib and slivers out toward the margin, wound against the leaf
     if (style === 'veined' && veins && p.L > 16 && p.w > 4.5) {
-      const prof = profile(sh),
-        lens = (a, b, hw) => {
-          const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
-            l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
-            nx = (-(b[1] - a[1]) / l) * hw * 2,
-            ny = ((b[0] - a[0]) / l) * hw * 2;
-          return closed(
-            a,
-            [
-              ['Q', [m[0] + nx, m[1] + ny], b],
-              ['Q', [m[0] - nx, m[1] - ny], a],
-            ],
-            -1,
-          );
-        };
+      const prof = profile(sh);
+      const lens = (a, b, hw) => {
+        const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        const nx = (-(b[1] - a[1]) / l) * hw * 2;
+        const ny = ((b[0] - a[0]) / l) * hw * 2;
+        return closed(
+          a,
+          [
+            ['Q', [m[0] + nx, m[1] + ny], b],
+            ['Q', [m[0] - nx, m[1] - ny], a],
+          ],
+          -1,
+        );
+      };
       const hw = clamp(p.w * 0.05, 0.45, 2.2);
       d += lens(pt(0.04, 0), pt(0.9, 0), hw);
       const nv = clamp(Math.round(p.L / (p.w * 1.1)), 2, 7);
@@ -1508,9 +1505,9 @@ export function emit(p, style, put, px) {
         for (let j = 0; j < nv; j++)
           for (const sd of [-1, 1]) {
             // a sliver only where the leaf is wide enough to hold it: near a narrow tip it would cut through the margin
-            const t0 = 0.12 + (0.7 * (j + 0.5)) / nv,
-              t1 = Math.min(0.92, t0 + 0.16),
-              room = prof((t0 + t1) / 2) * p.w;
+            const t0 = 0.12 + (0.7 * (j + 0.5)) / nv;
+            const t1 = Math.min(0.92, t0 + 0.16);
+            const room = prof((t0 + t1) / 2) * p.w;
             if (prof(t1) * p.w * 0.5 < 2.5) continue;
             d += lens(
               pt(t0, 0),
@@ -1537,12 +1534,12 @@ export function emit(p, style, put, px) {
   if (veins && p.L > 12) {
     d += `M${P2(pt(0.02, 0))}Q${P2(pt(0.5, 0))} ${P2(pt(0.92, 0))}`;
     if (p.L > 30 && Math.abs(p.bend) < 0.2) {
-      const prof = profile(sh),
-        nv = clamp(Math.round(p.L / (p.w * 1.1)), 2, 7);
+      const prof = profile(sh);
+      const nv = clamp(Math.round(p.L / (p.w * 1.1)), 2, 7);
       for (let j = 0; j < nv; j++)
         for (const sd of [-1, 1]) {
-          const t0 = 0.1 + (0.72 * (j + 0.5)) / nv,
-            t1 = Math.min(0.94, t0 + 0.16);
+          const t0 = 0.1 + (0.72 * (j + 0.5)) / nv;
+          const t1 = Math.min(0.94, t0 + 0.16);
           d += `M${P2(pt(t0, 0))}Q${P2(pt(t0 + 0.1, sd * 0.45 * prof(t0 + 0.1)))} ${P2(pt(t1, sd * 0.72 * prof(t1)))}`;
         }
     }
@@ -1552,9 +1549,9 @@ export function emit(p, style, put, px) {
 
 export default function botanical() {
   const {ground, fg, ink} = groundScheme();
-  const W = ctx.W,
-    H = ctx.H,
-    S = ctx.S;
+  const W = ctx.W;
+  const H = ctx.H;
+  const S = ctx.S;
   const comp = wpick([
     ['grid', 3],
     ['pressed', 2.5],
@@ -1644,12 +1641,12 @@ export default function botanical() {
   };
 
   // ---- pour everything into buckets: one per (group, kind, role, reveal step, line weight)
-  const NB = 10,
-    WINDOW = 1.2,
-    buckets = new Map();
+  const NB = 10;
+  const WINDOW = 1.2;
+  const buckets = new Map();
   const px = {minW: Math.max(0.35, S / 3000)};
-  const RANK = {wash: 0, fill: 1, line: 2, inkfill: 3, ink: 4},
-    ROLE = {leaf: 0, head: 1, flower: 2, centre: 3};
+  const RANK = {wash: 0, fill: 1, line: 2, inkfill: 3, ink: 4};
+  const ROLE = {leaf: 0, head: 1, flower: 2, centre: 3};
   for (const it of items) {
     const put = (kind, role, t, d, lw = 0) => {
       const bin = clamp(
@@ -1669,11 +1666,11 @@ export default function botanical() {
   // ---- draw. Groups back to front; within a group washes, fills, lines, ink.
   const svg = svgRoot();
   const inkW = clamp(
-      (S / 900) * (comp === 'single' ? 1.5 : comp === 'meadow' ? 0.8 : 1),
-      0.6,
-      2.2,
-    ),
-    lineW = clamp((S / 1000) * (comp === 'single' ? 1.4 : 1), 0.45, 1.6);
+    (S / 900) * (comp === 'single' ? 1.5 : comp === 'meadow' ? 0.8 : 1),
+    0.6,
+    2.2,
+  );
+  const lineW = clamp((S / 1000) * (comp === 'single' ? 1.4 : 1), 0.45, 1.6);
   const sorted = [...buckets.values()].sort(
     (a, b) =>
       a.group - b.group ||
@@ -1682,9 +1679,9 @@ export default function botanical() {
       a.bin - b.bin,
   );
   for (const b of sorted) {
-    const e = document.createElementNS(NS, 'path'),
-      c = colourFor(b.group, b.kind, b.role),
-      stroked = b.kind === 'ink' || b.kind === 'line';
+    const e = document.createElementNS(NS, 'path');
+    const c = colourFor(b.group, b.kind, b.role);
+    const stroked = b.kind === 'ink' || b.kind === 'line';
     e.setAttribute('d', b.d.join(''));
     if (stroked) {
       e.setAttribute('fill', 'none');

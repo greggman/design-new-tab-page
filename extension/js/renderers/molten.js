@@ -5,11 +5,11 @@ import {ctx, ri, rand, shuffle, chance, svgRoot} from '../utils.js';
 let uid = 0;
 export default function molten() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent, ctx.P.ink]);
-  const s = svgRoot(),
-    f = v => (+v).toFixed(1);
-  const scale = Math.min(ctx.W, ctx.H) * rand(0.3, 0.6),
-    bf = rand(0.006, 0.018),
-    id = `mt${uid++}`;
+  const s = svgRoot();
+  const f = v => (+v).toFixed(1);
+  const scale = Math.min(ctx.W, ctx.H) * rand(0.3, 0.6);
+  const bf = rand(0.006, 0.018);
+  const id = `mt${uid++}`;
   const filt = s.node('filter', {
     id,
     x: '-30%',
@@ -41,10 +41,10 @@ export default function molten() {
     filt,
   );
   const g = s.node('g', {filter: `url(#${id})`});
-  const N = ri(8, 16),
-    bh = (ctx.H + 2 * scale) / N;
-  let y = -scale,
-    i = 0;
+  const N = ri(8, 16);
+  const bh = (ctx.H + 2 * scale) / N;
+  let y = -scale;
+  let i = 0;
   while (y < ctx.H + scale) {
     const h = bh * rand(0.6, 1.5);
     s.node(

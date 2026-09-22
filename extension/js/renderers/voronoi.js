@@ -30,17 +30,17 @@ const poly = pts => `M${pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L')}Z`;
 
 // Sutherland–Hodgman clip by the half-plane of points nearer `a` than `b`.
 function clipHalf(pts, a, b) {
-  const mx = (a[0] + b[0]) / 2,
-    my = (a[1] + b[1]) / 2,
-    dx = b[0] - a[0],
-    dy = b[1] - a[1];
+  const mx = (a[0] + b[0]) / 2;
+  const my = (a[1] + b[1]) / 2;
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
   const f = p => (p[0] - mx) * dx + (p[1] - my) * dy; // <= 0 → nearer a
   const out = [];
   for (let i = 0; i < pts.length; i++) {
-    const p = pts[i],
-      q = pts[(i + 1) % pts.length],
-      fp = f(p),
-      fq = f(q);
+    const p = pts[i];
+    const q = pts[(i + 1) % pts.length];
+    const fp = f(p);
+    const fq = f(q);
     if (fp <= 0) out.push(p);
     if (fp <= 0 !== fq <= 0) {
       const t = fp / (fp - fq);
@@ -59,13 +59,13 @@ function cellOf(seed, seeds, box) {
   return p;
 }
 function centroid(pts) {
-  let a = 0,
-    cx = 0,
-    cy = 0;
+  let a = 0;
+  let cx = 0;
+  let cy = 0;
   for (let i = 0; i < pts.length; i++) {
-    const [x0, y0] = pts[i],
-      [x1, y1] = pts[(i + 1) % pts.length],
-      c = x0 * y1 - x1 * y0;
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[(i + 1) % pts.length];
+    const c = x0 * y1 - x1 * y0;
     a += c;
     cx += (x0 + x1) * c;
     cy += (y0 + y1) * c;
@@ -79,9 +79,9 @@ const shrink = (pts, c, k) =>
 
 export default function voronoi() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot(),
-    defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
   svg.appendChild(defs);
   const cs = shuffle([...fg, ink]);
   const box = [
@@ -101,8 +101,8 @@ export default function voronoi() {
   const n = ri(14, dist === 'even' ? 70 : 45);
   let seeds = [];
   if (dist === 'drift') {
-    const cols = Math.max(2, Math.round(Math.sqrt((n * W) / H))),
-      rows = Math.max(2, Math.round(n / cols));
+    const cols = Math.max(2, Math.round(Math.sqrt((n * W) / H)));
+    const rows = Math.max(2, Math.round(n / cols));
     for (let i = 0; i < cols; i++)
       for (let j = 0; j < rows; j++)
         seeds.push([
@@ -115,9 +115,9 @@ export default function voronoi() {
       rand(0.15, 0.85) * H,
     ]);
     for (let i = 0; i < n; i++) {
-      const f = pick(foci),
-        r = S * rand(0, 0.3),
-        a = rand(0, 6.28);
+      const f = pick(foci);
+      const r = S * rand(0, 0.3);
+      const a = rand(0, 6.28);
       seeds.push([f[0] + Math.cos(a) * r, f[1] + Math.sin(a) * r]);
     }
     // plus a scatter over the rest, or everything away from the clumps becomes two or three enormous plates
@@ -138,9 +138,9 @@ export default function voronoi() {
       return {p, ...centroid(p)};
     })
     .filter(c => c.p.length >= 3 && c.area > 1);
-  const maxA = Math.max(...cells.map(c => c.area)),
-    focus = [rand(0.2, 0.8) * W, rand(0.2, 0.8) * H],
-    maxD = Math.hypot(W, H) * 0.6;
+  const maxA = Math.max(...cells.map(c => c.area));
+  const focus = [rand(0.2, 0.8) * W, rand(0.2, 0.8) * H];
+  const maxD = Math.hypot(W, H) * 0.6;
 
   // --- colour ---
   const scheme = pick(['area', 'radial', 'random', 'random']);
@@ -176,12 +176,12 @@ export default function voronoi() {
     0,
     cells.length,
     i => {
-      const cell = cells[i],
-        col = colOf(cell) ?? cs[0],
-        k = cs.reduce(
-          (b, q) => (labDist(q, col) > labDist(b, col) ? q : b),
-          cs[0],
-        );
+      const cell = cells[i];
+      const col = colOf(cell) ?? cs[0];
+      const k = cs.reduce(
+        (b, q) => (labDist(q, col) > labDist(b, col) ? q : b),
+        cs[0],
+      );
       if (style === 'glass') {
         svg.node('path', {
           d: poly(cell.p),
@@ -192,8 +192,8 @@ export default function voronoi() {
         });
       } else if (style === 'shards') {
         // each cell pulled in from its own centre, and nudged away from the focus, as if the plate were struck there
-        const d = Math.hypot(cell.c[0] - focus[0], cell.c[1] - focus[1]),
-          push = Math.min(S * 0.02, d * 0.06);
+        const d = Math.hypot(cell.c[0] - focus[0], cell.c[1] - focus[1]);
+        const push = Math.min(S * 0.02, d * 0.06);
         const off = [
           ((cell.c[0] - focus[0]) / (d || 1)) * push,
           ((cell.c[1] - focus[1]) / (d || 1)) * push,
@@ -226,11 +226,11 @@ export default function voronoi() {
           'stroke-width': f1(lead * 0.6),
           'stroke-linejoin': 'round',
         });
-        const id = `${uid}-${i}`,
-          cp = document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'clipPath',
-          );
+        const id = `${uid}-${i}`;
+        const cp = document.createElementNS(
+          'http://www.w3.org/2000/svg',
+          'clipPath',
+        );
         cp.setAttribute('id', id);
         const shape = document.createElementNS(
           'http://www.w3.org/2000/svg',
@@ -242,11 +242,11 @@ export default function voronoi() {
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('clip-path', `url(#${id})`);
         svg.appendChild(g);
-        const a = rand(0, Math.PI),
-          ca = Math.cos(a),
-          sa = Math.sin(a),
-          R = Math.sqrt(cell.area),
-          sp = Math.max(3, S * rand(0.008, 0.016));
+        const a = rand(0, Math.PI);
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        const R = Math.sqrt(cell.area);
+        const sp = Math.max(3, S * rand(0.008, 0.016));
         let d = '';
         for (let o = -R * 1.5; o <= R * 1.5; o += sp)
           d += `M${f1(cell.c[0] + ca * -R * 1.6 - sa * o)} ${f1(cell.c[1] + sa * -R * 1.6 + ca * o)}L${f1(cell.c[0] + ca * R * 1.6 - sa * o)} ${f1(cell.c[1] + sa * R * 1.6 + ca * o)}`;

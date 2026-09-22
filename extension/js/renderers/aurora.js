@@ -2,14 +2,14 @@ import {ctx, rand, ri, times, shuffle, el} from '../utils.js';
 // Aurora: large soft radial-gradient blobs blended together. The lone soft-edged system among the
 // hard-edged ones — relies on color harmony and luminosity gradients for a calm, atmospheric depth.
 export default function aurora() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    n = ri(3, 6),
-    blend = ctx.P.dark ? 'screen' : 'multiply';
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const n = ri(3, 6);
+  const blend = ctx.P.dark ? 'screen' : 'multiply';
   times(n, i => {
-    const d = ctx.S * rand(0.42, 0.92),
-      x = rand(0, 1) * ctx.W,
-      y = rand(0, 1) * ctx.H,
-      col = cs[i % cs.length];
+    const d = ctx.S * rand(0.42, 0.92);
+    const x = rand(0, 1) * ctx.W;
+    const y = rand(0, 1) * ctx.H;
+    const col = cs[i % cs.length];
     el(
       {
         left: `${x}px`,

@@ -2,16 +2,16 @@ import {ctx, ri, times, shuffle, box, chance, rawCornerArc} from '../utils.js';
 // Arc tiles: the curved Truchet — each cell carries nested quarter-arcs in two opposite corners,
 // randomly oriented. The arcs chain across cells into flowing rainbow ribbons.
 export default function arcTiles() {
-  const cols = ri(4, 9),
-    cw = ctx.W / cols,
-    rows = Math.ceil(ctx.H / cw),
-    cs = shuffle([...ctx.POOL, ctx.P.accent]),
-    bands = ri(2, 4);
+  const cols = ri(4, 9);
+  const cw = ctx.W / cols;
+  const rows = Math.ceil(ctx.H / cw);
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const bands = ri(2, 4);
   times(rows, r =>
     times(cols, c => {
-      const X = c * cw,
-        Y = r * cw,
-        t = cw;
+      const X = c * cw;
+      const Y = r * cw;
+      const t = cw;
       box({x: X + t / 2, y: Y + t / 2, w: t + 1, h: t + 1, color: cs[0]});
       const corners = chance(0.5)
         ? [

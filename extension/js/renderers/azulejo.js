@@ -147,8 +147,8 @@ const MOTIFS = {
     const w = 0.055;
     for (let row = 0; row <= 2; row++)
       for (let k = -1; k <= 2; k++) {
-        const cx = k * 0.5 + (row % 2 ? 0.25 : 0),
-          cy = row * 0.5;
+        const cx = k * 0.5 + (row % 2 ? 0.25 : 0);
+        const cy = row * 0.5;
         K.arc(cx, cy, 0.25, row % 2 ? c[2] : c[1], w);
       }
   },
@@ -220,8 +220,8 @@ const NAMES = Object.keys(MOTIFS);
 
 export default function azulejo() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   const defs = document.createElementNS(SVGNS, 'defs');
   svg.appendChild(defs);
   const uid = `az${Math.random().toString(36).slice(2)}`;
@@ -236,20 +236,20 @@ export default function azulejo() {
       mix(ground, '#000000', 0.5),
     ]),
   ].sort((a, b) => hexToOklch(b)[0] - hexToOklch(a)[0]);
-  const glaze = tones[0],
-    deep = tones[tones.length - 1];
+  const glaze = tones[0];
+  const deep = tones[tones.length - 1];
   const accent = shuffle(tones.slice(1, -1))[0] ?? mix(glaze, deep, 0.5);
   const grout = mix(glaze, deep, 0.25);
 
-  const cell = S / ri(2, 5),
-    cols = Math.ceil(W / cell) + 1,
-    rows = Math.ceil(H / cell) + 1;
-  const ox = (W - cols * cell) / 2,
-    oy = (H - rows * cell) / 2,
-    gap = cell * rand(0.012, 0.03);
+  const cell = S / ri(2, 5);
+  const cols = Math.ceil(W / cell) + 1;
+  const rows = Math.ceil(H / cell) + 1;
+  const ox = (W - cols * cell) / 2;
+  const oy = (H - rows * cell) / 2;
+  const gap = cell * rand(0.012, 0.03);
   // one motif for the whole wall, or a panel of mixed tiles drawn from a handful of them
-  const mixed = chance(0.15),
-    vocab = shuffle(NAMES).slice(0, mixed ? ri(3, 5) : 1);
+  const mixed = chance(0.15);
+  const vocab = shuffle(NAMES).slice(0, mixed ? ri(3, 5) : 1);
   // how the tile is turned: all one way, or a quarter turn per row/column, which is how these are hung
   const spin = pick(['none', 'checker', 'rows', 'random']);
   const framed = chance(0.4); // a thin painted rule just inside each tile's edge, as many of these carry
@@ -259,9 +259,9 @@ export default function azulejo() {
     cols,
     rows,
     (i, j) => {
-      const x0 = ox + i * cell + gap / 2,
-        y0 = oy + j * cell + gap / 2,
-        s = cell - gap;
+      const x0 = ox + i * cell + gap / 2;
+      const y0 = oy + j * cell + gap / 2;
+      const s = cell - gap;
       const turn =
         spin === 'none'
           ? 0
@@ -278,8 +278,8 @@ export default function azulejo() {
         gh + rand(-4, 4),
       );
 
-      const id = `${uid}-${i}-${j}`,
-        cp = document.createElementNS(SVGNS, 'clipPath');
+      const id = `${uid}-${i}-${j}`;
+      const cp = document.createElementNS(SVGNS, 'clipPath');
       cp.setAttribute('id', id);
       const cr = document.createElementNS(SVGNS, 'rect');
       for (const [k, v] of [
@@ -302,8 +302,8 @@ export default function azulejo() {
 
       // unit → canvas, turned in quarters so the motif can be hung four ways
       const P = (u, v) => {
-        let a = u,
-          b = v;
+        let a = u;
+        let b = v;
         for (let t = 0; t < turn; t++) [a, b] = [1 - b, a];
         return [x0 + a * s, y0 + b * s];
       };
@@ -392,8 +392,8 @@ export default function azulejo() {
           );
         },
         petals: (u, v, r, n, col) => {
-          const q = P(u, v),
-            rr = r * 0.62 * s;
+          const q = P(u, v);
+          const rr = r * 0.62 * s;
           svg.node(
             'circle',
             {
@@ -410,8 +410,8 @@ export default function azulejo() {
           );
         },
         petalHalf: (u, v, r, deg, col) => {
-          const q = P(u, v),
-            wrap = document.createElementNS(SVGNS, 'g');
+          const q = P(u, v);
+          const wrap = document.createElementNS(SVGNS, 'g');
           wrap.setAttribute(
             'transform',
             `rotate(${deg + turn * 90} ${f1(q[0])} ${f1(q[1])})`,
@@ -461,8 +461,8 @@ export default function azulejo() {
   );
 
   // the fired surface: a fine speckle over everything
-  const fid = `${uid}-grain`,
-    f = document.createElementNS(SVGNS, 'filter');
+  const fid = `${uid}-grain`;
+  const f = document.createElementNS(SVGNS, 'filter');
   f.setAttribute('id', fid);
   f.setAttribute('x', 0);
   f.setAttribute('y', 0);

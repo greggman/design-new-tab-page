@@ -32,19 +32,19 @@ export default function spirograph() {
   const n = ri(2, 4);
   // Distinct weights per curve rather than one width for all: a heavy outline over fine lacework is most of
   // what makes these read as drawn rather than plotted.
-  const w0 = ctx.S * rand(0.0012, 0.0022),
-    mults = shuffle([0.55, 1, 1.7, 2.6]);
+  const w0 = ctx.S * rand(0.0012, 0.0022);
+  const mults = shuffle([0.55, 1, 1.7, 2.6]);
   const spin = rand(0, Math.PI * 2);
   // One budget for the whole reveal. Accumulating a per-curve delay instead ran to over 3s on four curves,
   // where the rest of the system settles inside ~1s. Later curves start later, but everything lands by `total`.
   const total = rand(1.1, 1.7);
   for (let c = 0; c < n; c++) {
-    let R,
-      r,
-      g,
-      petals,
-      revs,
-      tries = 0;
+    let R;
+    let r;
+    let g;
+    let petals;
+    let revs;
+    let tries = 0;
     do {
       R = ri(40, 110);
       r = ri(18, R - 12);
@@ -54,8 +54,8 @@ export default function spirograph() {
     } while (++tries < 60 && (petals < 16 || revs < 7));
     const d = r * rand(0.45, 1); // pen offset in the wheel; near r spikes the lobes
     const k = (ctx.S * (0.46 - c * 0.055) * rand(0.94, 1.04)) / (R - r + d);
-    const f = (R - r) / r,
-      period = Math.PI * 2 * revs;
+    const f = (R - r) / r;
+    const period = Math.PI * 2 * revs;
     const pts = Math.min(6000, Math.max(1600, petals * 60));
     const P = [];
     for (let i = 0; i <= pts; i++) {
@@ -66,14 +66,14 @@ export default function spirograph() {
       ]);
     }
     const arcs = clamp(Math.round(pts / 260), 8, 26);
-    const start = (c / n) * total * 0.5,
-      span = total - start;
-    const stroke = cs[c % cs.length],
-      width = Math.max(0.7, w0 * mults[c % mults.length]);
+    const start = (c / n) * total * 0.5;
+    const span = total - start;
+    const stroke = cs[c % cs.length];
+    const width = Math.max(0.7, w0 * mults[c % mults.length]);
     const op = rand(0.72, 0.95);
     for (let j = 0; j < arcs; j++) {
-      const a = Math.floor((j * pts) / arcs),
-        b = Math.floor(((j + 1) * pts) / arcs);
+      const a = Math.floor((j * pts) / arcs);
+      const b = Math.floor(((j + 1) * pts) / arcs);
       let path = '';
       for (let i = a; i <= b; i++)
         path += `${i === a ? 'M' : 'L'}${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)}`;

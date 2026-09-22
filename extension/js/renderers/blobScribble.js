@@ -16,8 +16,8 @@ import {
 function blob(cx, cy, r, wob, n) {
   const p = [];
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * 2 * Math.PI,
-      rr = r * (1 + rand(-wob, wob));
+    const a = (i / n) * 2 * Math.PI;
+    const rr = r * (1 + rand(-wob, wob));
     p.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
   }
   const mid = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
@@ -36,10 +36,10 @@ export default function blobScribble() {
   box({x: ctx.W / 2, y: ctx.H / 2, w: ctx.W, h: ctx.H, color: bg, z: -2});
   const s = svgRoot();
   times(ri(6, 14), () => {
-    const cx = rand(0.1, 0.9) * ctx.W,
-      cy = rand(0.1, 0.9) * ctx.H,
-      r = ctx.S * rand(0.06, 0.16),
-      col = pick(cs);
+    const cx = rand(0.1, 0.9) * ctx.W;
+    const cy = rand(0.1, 0.9) * ctx.H;
+    const r = ctx.S * rand(0.06, 0.16);
+    const col = pick(cs);
     s.node('path', {
       d: blob(cx, cy, r, rand(0.12, 0.28), ri(6, 9)),
       fill: col,
@@ -54,19 +54,19 @@ export default function blobScribble() {
   });
   times(ri(3, 7), () => {
     // spiral scribbles
-    const cx = rand(0.1, 0.9) * ctx.W,
-      cy = rand(0.1, 0.9) * ctx.H,
-      r = ctx.S * rand(0.04, 0.1),
-      turns = rand(1.5, 3);
+    const cx = rand(0.1, 0.9) * ctx.W;
+    const cy = rand(0.1, 0.9) * ctx.H;
+    const r = ctx.S * rand(0.04, 0.1);
+    const turns = rand(1.5, 3);
     // Sample the spiral, then smooth it. Forty straight L segments across up to three turns is barely
     // thirteen a turn, which draws a polygon; a path costs the same whatever it carries, so sample densely
     // and curve through the points.
-    const n = Math.max(64, Math.round(turns * 56)),
-      P = [[cx, cy]];
+    const n = Math.max(64, Math.round(turns * 56));
+    const P = [[cx, cy]];
     for (let i = 1; i <= n; i++) {
-      const t = i / n,
-        a = t * turns * 2 * Math.PI,
-        rr = r * t;
+      const t = i / n;
+      const a = t * turns * 2 * Math.PI;
+      const rr = r * t;
       P.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
     }
     s.node('path', {
@@ -81,13 +81,13 @@ export default function blobScribble() {
   if (chance(0.6))
     times(ri(1, 3), () => {
       // dash clusters
-      const cx = rand(0.1, 0.9) * ctx.W,
-        cy = rand(0.1, 0.9) * ctx.H;
+      const cx = rand(0.1, 0.9) * ctx.W;
+      const cy = rand(0.1, 0.9) * ctx.H;
       times(ri(6, 14), () => {
-        const a = rand(0, 6.28),
-          rr = ctx.S * rand(0, 0.06),
-          x = cx + Math.cos(a) * rr,
-          y = cy + Math.sin(a) * rr;
+        const a = rand(0, 6.28);
+        const rr = ctx.S * rand(0, 0.06);
+        const x = cx + Math.cos(a) * rr;
+        const y = cy + Math.sin(a) * rr;
         s.node('line', {
           x1: x.toFixed(1),
           y1: y.toFixed(1),

@@ -13,17 +13,17 @@ import {
 // Hatch cells: a grid of patches, each filled with parallel hatching at its own angle — engraving /
 // pen-and-ink shading. Per-cell direction changes catch the light differently, like brushed metal.
 export default function hatchCells() {
-  const cols = ri(4, 9),
-    rows = clamp(Math.round((cols * ctx.H) / ctx.W), 3, 8),
-    cw = ctx.W / cols,
-    ch = ctx.H / rows,
-    cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const cols = ri(4, 9);
+  const rows = clamp(Math.round((cols * ctx.H) / ctx.W), 3, 8);
+  const cw = ctx.W / cols;
+  const ch = ctx.H / rows;
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
   const mode = pick(['incremental', 'alternate', 'random']);
   times(rows, r =>
     times(cols, c => {
-      const x = (c + 0.5) * cw,
-        y = (r + 0.5) * ch,
-        col = pick(cs);
+      const x = (c + 0.5) * cw;
+      const y = (r + 0.5) * ch;
+      const col = pick(cs);
       const ang =
         mode === 'incremental'
           ? (c + r) * 22.5

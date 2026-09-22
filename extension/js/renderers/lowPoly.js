@@ -2,22 +2,22 @@ import {ctx, ri, clamp, rand, shuffle, box, mix, chance} from '../utils.js';
 // Low-poly: a jittered point grid triangulated into facets, each shaded by a bilinear color gradient
 // (with occasional light/dark facet variation). The crystalline gradient-mesh look of 2010s wallpaper.
 export default function lowPoly() {
-  const cols = ri(5, 9),
-    rows = clamp(Math.round((cols * ctx.H) / ctx.W), 4, 8),
-    cw = ctx.W / cols,
-    ch = ctx.H / rows,
-    cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const c00 = cs[0],
-    c10 = cs[1 % cs.length],
-    c01 = cs[2 % cs.length] || cs[0],
-    c11 = cs[3 % cs.length] || cs[1 % cs.length];
+  const cols = ri(5, 9);
+  const rows = clamp(Math.round((cols * ctx.H) / ctx.W), 4, 8);
+  const cw = ctx.W / cols;
+  const ch = ctx.H / rows;
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const c00 = cs[0];
+  const c10 = cs[1 % cs.length];
+  const c01 = cs[2 % cs.length] || cs[0];
+  const c11 = cs[3 % cs.length] || cs[1 % cs.length];
   const colAt = (u, v) => mix(mix(c00, c10, u), mix(c01, c11, u), v);
   const P = [];
   for (let r = 0; r <= rows; r++) {
     P[r] = [];
     for (let c = 0; c <= cols; c++) {
-      let x = c * cw,
-        y = r * ch;
+      let x = c * cw;
+      let y = r * ch;
       if (c > 0 && c < cols) x += rand(-0.38, 0.38) * cw;
       if (r > 0 && r < rows) y += rand(-0.38, 0.38) * ch;
       P[r][c] = [x, y];
@@ -40,12 +40,12 @@ export default function lowPoly() {
     });
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
-      const u = (c + 0.5) / cols,
-        v = (r + 0.5) / rows,
-        A = P[r][c],
-        B = P[r][c + 1],
-        C = P[r + 1][c + 1],
-        D = P[r + 1][c];
+      const u = (c + 0.5) / cols;
+      const v = (r + 0.5) / rows;
+      const A = P[r][c];
+      const B = P[r][c + 1];
+      const C = P[r + 1][c + 1];
+      const D = P[r + 1][c];
       if (chance(0.5)) {
         tri(A, B, C, u, v);
         tri(A, C, D, u, v);

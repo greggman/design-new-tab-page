@@ -11,15 +11,15 @@ import {ctx, rand, pick, chance, box} from '../utils.js';
 //   • ~10% of the time the vertical rule is broken with a BOTTOM quarter-circle: its bottom (not top)
 //     equals the colour above, a new colour sits on top, and a bottom-left's left colour ≠ the left tile's
 //     right colour.
-const NL = '100% 0 0 0',
-  NR = '0 100% 0 0'; // TOP quarter-circles: curve at the top (notch top-left / top-right)
-const BL = '0 0 0 100%',
-  BR = '0 0 100% 0'; // BOTTOM quarter-circles: curve at the bottom (notch bottom-left / -right)
+const NL = '100% 0 0 0';
+const NR = '0 100% 0 0'; // TOP quarter-circles: curve at the top (notch top-left / top-right)
+const BL = '0 0 0 100%';
+const BR = '0 0 100% 0'; // BOTTOM quarter-circles: curve at the bottom (notch bottom-left / -right)
 export default function arches() {
   const cs = [...new Set([ctx.P.bg, ctx.P.ink, ctx.P.accent, ...ctx.P.colors])];
   const cell = Math.max(20, Math.round(ctx.S * rand(0.075, 0.12)));
-  const cols = Math.ceil(ctx.W / cell) + 1,
-    rows = Math.ceil(ctx.H / cell) + 1;
+  const cols = Math.ceil(ctx.W / cell) + 1;
+  const rows = Math.ceil(ctx.H / cell) + 1;
   const other = a => {
     let c;
     do {
@@ -49,10 +49,10 @@ export default function arches() {
   const above = Array.from({length: cols}, () => pick(cs));
   const qcAbove = new Array(cols).fill(false); // was the tile directly above a quarter-circle?
   for (let R = 0; R < rows; R++) {
-    let arch = null,
-      runColor = null,
-      runLen = 0,
-      prevRight = null; // arch: top-left's right colour to my left; run: horizontal same-colour solids; prevRight: left tile's right colour
+    let arch = null;
+    let runColor = null;
+    let runLen = 0;
+    let prevRight = null; // arch: top-left's right colour to my left; run: horizontal same-colour solids; prevRight: left tile's right colour
     for (let C = 0; C < cols; C++) {
       const top = above[C]; // colour above me
       if (chance(0.1)) {
@@ -86,8 +86,8 @@ export default function arches() {
         prevRight = top;
       } else {
         // top-right completes an arch; else a fresh top-left
-        const bot = other(top),
-          tr = arch !== null;
+        const bot = other(top);
+        const tr = arch !== null;
         qc(C, R, bot, top, tr ? NR : NL);
         above[C] = bot;
         qcAbove[C] = true;

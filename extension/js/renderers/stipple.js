@@ -14,15 +14,15 @@ import {
 // Stipple: pointillist dots scattered with a density-and-size gradient (denser/larger toward one
 // region, sparser away), rendered by rejection sampling. Tone built from countless small marks.
 export default function stipple() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    N = ri(600, 1100);
-  const mode = pick(['linear', 'radial']),
-    dir = rand(0, 6.28),
-    [fx, fy] = thirds(),
-    diag = Math.hypot(ctx.W, ctx.H);
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const N = ri(600, 1100);
+  const mode = pick(['linear', 'radial']);
+  const dir = rand(0, 6.28);
+  const [fx, fy] = thirds();
+  const diag = Math.hypot(ctx.W, ctx.H);
   times(N, () => {
-    const x = rand(0, 1) * ctx.W,
-      y = rand(0, 1) * ctx.H;
+    const x = rand(0, 1) * ctx.W;
+    const y = rand(0, 1) * ctx.H;
     const t =
       mode === 'linear'
         ? clamp((Math.cos(dir) * x + Math.sin(dir) * y) / diag + 0.3, 0, 1)

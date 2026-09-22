@@ -8,11 +8,11 @@ import {ctx, rand, ri, shuffle, svgRoot, mix, clamp} from '../utils.js';
 // costs the same whether it carries one circle or fifty.
 export default function interference() {
   const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
-  const a = cs[0],
-    b = cs[1] || mix(a, ctx.P.bg, 0.55);
-  const cols = ri(34, 54),
-    cw = ctx.W / cols,
-    rows = Math.ceil(ctx.H / cw) + 1;
+  const a = cs[0];
+  const b = cs[1] || mix(a, ctx.P.bg, 0.55);
+  const cols = ri(34, 54);
+  const cw = ctx.W / cols;
+  const rows = Math.ceil(ctx.H / cw) + 1;
   const k = rand(0.045, 0.09);
   const srcs = Array.from({length: ri(2, 3)}, () => [
     rand(0.1, 0.9) * ctx.W,
@@ -25,22 +25,22 @@ export default function interference() {
   // independently lets the radius land a hair over half the chord, and then each "half" arc is more than a
   // semicircle — dots came out up to 1.2px out of round.
   const dot = (x, y, r) => {
-    const cx = +f(x),
-      cy = f(y),
-      rr = +f(r);
+    const cx = +f(x);
+    const cy = f(y);
+    const rr = +f(r);
     return `M ${(cx - rr).toFixed(1)} ${cy} A ${rr} ${rr} 0 1 0 ${(cx + rr).toFixed(1)} ${cy} A ${rr} ${rr} 0 1 0 ${(cx - rr).toFixed(1)} ${cy} Z`;
   };
   for (let r = 0; r < rows; r++) {
-    let dA = '',
-      dB = '';
+    let dA = '';
+    let dB = '';
     for (let c = 0; c <= cols; c++) {
-      const x = c * cw,
-        y = (r + 0.5) * cw;
+      const x = c * cw;
+      const y = (r + 0.5) * cw;
       let v = 0;
       for (const [sx, sy] of srcs)
         v += Math.cos(Math.hypot(x - sx, y - sy) * k);
-      const t = v / srcs.length,
-        sz = cw * (0.12 + 0.52 * clamp(Math.abs(t), 0, 1));
+      const t = v / srcs.length;
+      const sz = cw * (0.12 + 0.52 * clamp(Math.abs(t), 0, 1));
       if (sz < 1) continue;
       if (t >= 0) dA += dot(x, y, sz / 2);
       else dB += dot(x, y, sz / 2);

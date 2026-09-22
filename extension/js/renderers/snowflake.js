@@ -26,18 +26,18 @@ const f1 = v => v.toFixed(1);
 
 // Grow one arm: returns { lines: [[x1,y1,x2,y2]], hexes: [[x,y,r]] } in local coordinates, the spine along +y.
 function arm(P) {
-  const lines = [],
-    hexes = [];
+  const lines = [];
+  const hexes = [];
   const grow = (x, y, ang, len, depth) => {
-    const ex = x + Math.cos(ang) * len,
-      ey = y + Math.sin(ang) * len;
+    const ex = x + Math.cos(ang) * len;
+    const ey = y + Math.sin(ang) * len;
     lines.push([x, y, ex, ey]);
     if (depth <= 0) return [ex, ey];
     const n = depth === P.depth ? P.branches : ri(1, 3);
     for (let i = 1; i <= n; i++) {
       const t = P.from + (P.to - P.from) * (n === 1 ? 0.6 : (i - 1) / (n - 1));
-      const bx = x + Math.cos(ang) * len * t,
-        by = y + Math.sin(ang) * len * t;
+      const bx = x + Math.cos(ang) * len * t;
+      const by = y + Math.sin(ang) * len * t;
       const bl = len * P.side * (1 - t * 0.55);
       grow(bx, by, ang - P.spread, bl, depth - 1); // one side only — the mirror supplies the other
       if (P.nodePlates) hexes.push([bx, by, bl * 0.12]);
@@ -52,17 +52,17 @@ function arm(P) {
 function drawFlake(svg, x, y, R, P, col, op) {
   const {lines, hexes} = arm(P);
   const rot0 = rand(0, Math.PI / 3);
-  let d = '',
-    hd = '';
+  let d = '';
+  let hd = '';
   for (let k = 0; k < 6; k++)
     for (const m of [1, -1]) {
-      const a = rot0 + (k * Math.PI) / 3,
-        ca = Math.cos(a),
-        sa = Math.sin(a);
+      const a = rot0 + (k * Math.PI) / 3;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
       // local (u,v) → canvas, with `m` mirroring the arm about its own spine
       const p = (u, v) => {
-        const ux = u * m * R,
-          uy = -v * R;
+        const ux = u * m * R;
+        const uy = -v * R;
         return `${f1(x + ux * ca - uy * sa)} ${f1(y + ux * sa + uy * ca)}`;
       };
       for (const [x1, y1, x2, y2] of lines) d += `M${p(x1, y1)}L${p(x2, y2)}`;
@@ -88,8 +88,8 @@ function drawFlake(svg, x, y, R, P, col, op) {
   });
   if (hd) svg.node('path', {d: hd, fill: col, opacity: op});
   // the hub: a hexagonal plate, sometimes ringed
-  const hub = R * P.hub,
-    pts = [];
+  const hub = R * P.hub;
+  const pts = [];
   for (let i = 0; i < 6; i++) {
     const t = rot0 + (i * Math.PI) / 3;
     pts.push(`${f1(x + Math.cos(t) * hub)} ${f1(y + Math.sin(t) * hub)}`);
@@ -120,8 +120,8 @@ const ORNAMENTS = [
 ];
 
 function mandalaArm(cs) {
-  const els = [],
-    n = ri(5, 9);
+  const els = [];
+  const n = ri(5, 9);
   for (let i = 0; i < n; i++) {
     const t = 0.1 + ((i + rand(0.1, 0.9)) / n) * 0.95;
     const e = {
@@ -145,19 +145,19 @@ function mandalaArm(cs) {
 }
 
 function drawMandala(svg, x, y, R, els, cs, hubCol) {
-  const rot0 = rand(0, Math.PI / 3),
-    fills = new Map(),
-    strokes = new Map();
+  const rot0 = rand(0, Math.PI / 3);
+  const fills = new Map();
+  const strokes = new Map();
   const put = (map, col, d) => map.set(col, (map.get(col) ?? '') + d);
   const lw = R * 0.012;
   for (let k = 0; k < 6; k++)
     for (const m of [1, -1]) {
-      const a = rot0 + (k * Math.PI) / 3,
-        ca = Math.cos(a),
-        sa = Math.sin(a);
+      const a = rot0 + (k * Math.PI) / 3;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
       const p = (u, v) => {
-        const ux = u * m * R,
-          uy = -v * R;
+        const ux = u * m * R;
+        const uy = -v * R;
         return [x + ux * ca - uy * sa, y + ux * sa + uy * ca];
       };
       const ps = (u, v) => {
@@ -207,8 +207,8 @@ function drawMandala(svg, x, y, R, els, cs, hubCol) {
     });
   const pts = [];
   for (let i = 0; i < 6; i++) {
-    const th = rot0 + (i * Math.PI) / 3,
-      r = R * 0.13;
+    const th = rot0 + (i * Math.PI) / 3;
+    const r = R * 0.13;
     pts.push(`${f1(x + Math.cos(th) * r)} ${f1(y + Math.sin(th) * r)}`);
   }
   svg.node('path', {d: `M${pts.join('L')}Z`, fill: hubCol});
@@ -216,8 +216,8 @@ function drawMandala(svg, x, y, R, els, cs, hubCol) {
 
 export default function snowflake() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   // ice reads as the palette colours that stand clearest of the ground, plus the line colour
   const cs = shuffle([...fg, ink])
     .sort((p, q) => labDist(q, ground) - labDist(p, ground))
@@ -227,12 +227,12 @@ export default function snowflake() {
   // of solid, many-coloured mandala flakes, every one its own design — the way a plate of crystal photographs
   // is laid out.
   if (chance(0.5)) {
-    const cols = ri(4, 7),
-      rows = Math.max(2, Math.round((cols * H) / W)),
-      cw = W / cols,
-      ch = H / rows;
-    const R = Math.min(cw, ch) * rand(0.42, 0.5),
-      rich = shuffle([...fg, ink, mix(ink, ground, 0.35)]);
+    const cols = ri(4, 7);
+    const rows = Math.max(2, Math.round((cols * H) / W));
+    const cw = W / cols;
+    const ch = H / rows;
+    const R = Math.min(cw, ch) * rand(0.42, 0.5);
+    const rich = shuffle([...fg, ink, mix(ink, ground, 0.35)]);
     grid(
       cols,
       rows,
@@ -314,8 +314,8 @@ export default function snowflake() {
   const flakes = [];
   const place = (R, op) => {
     for (let t = 0; t < 40; t++) {
-      const x = rand(-0.05, 1.05) * W,
-        y = rand(-0.05, 1.05) * H;
+      const x = rand(-0.05, 1.05) * W;
+      const y = rand(-0.05, 1.05) * H;
       if (flakes.every(f => Math.hypot(f.x - x, f.y - y) > (f.R + R) * 0.78)) {
         flakes.push({x, y, R, op});
         return;

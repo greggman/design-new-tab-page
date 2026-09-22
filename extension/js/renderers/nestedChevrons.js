@@ -15,9 +15,9 @@ import {
 export default function nestedChevrons() {
   const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
   const [cx, cy] = chance(0.5) ? [ctx.W / 2, ctx.H / 2] : thirds();
-  const layers = ri(5, 10),
-    base = ctx.S * rand(0.5, 0.85),
-    rot = choice([0, 90, 180, 270]);
+  const layers = ri(5, 10);
+  const base = ctx.S * rand(0.5, 0.85);
+  const rot = choice([0, 90, 180, 270]);
   times(layers, i =>
     box({
       x: cx,

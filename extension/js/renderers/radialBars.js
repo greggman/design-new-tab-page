@@ -16,14 +16,14 @@ export default function radialBars() {
   const cx = rand(-0.05, 1.05) * ctx.W;
   const cy = rand(-0.05, 1.05) * ctx.H;
   const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
-  const n = ri(18, 44),
-    inner = ctx.S * rand(0.05, 0.12),
-    maxLen = ctx.S * rand(0.26, 0.42),
-    bw = ctx.S * rand(0.012, 0.026);
+  const n = ri(18, 44);
+  const inner = ctx.S * rand(0.05, 0.12);
+  const maxLen = ctx.S * rand(0.26, 0.42);
+  const bw = ctx.S * rand(0.012, 0.026);
   rrange(0, n, i => {
-    const ang = (i / n) * 360,
-      len = maxLen * rand(0.32, 1),
-      rr = inner + len / 2;
+    const ang = (i / n) * 360;
+    const len = maxLen * rand(0.32, 1);
+    const rr = inner + len / 2;
     box({
       x: cx + Math.cos((ang * Math.PI) / 180) * rr,
       y: cy + Math.sin((ang * Math.PI) / 180) * rr,

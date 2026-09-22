@@ -18,13 +18,13 @@ export default function ogee() {
   // The ground is any palette hue at any lightness, and the cell colours are made to read against it — see
   // groundScheme(). Taking P.bg here meant every ogee was either a light design or a dark one.
   const {ground: bg, fg: cs} = groundScheme();
-  const s = svgRoot(),
-    f = v => (+v).toFixed(1);
+  const s = svgRoot();
+  const f = v => (+v).toFixed(1);
   const stype = pick(['oval', 'oval', 'tear', 'diamond', 'hex']);
-  const cols = ri(4, 9),
-    sw = ctx.W / cols,
-    sh = sw * rand(1.4, 2.0),
-    hh = sh / 2;
+  const cols = ri(4, 9);
+  const sw = ctx.W / cols;
+  const sh = sw * rand(1.4, 2.0);
+  const hh = sh / 2;
   const hw = sw * (stype === 'diamond' || stype === 'hex' ? 0.62 : 0.55);
   const mode = pick([
     'solid',
@@ -42,8 +42,8 @@ export default function ogee() {
   ].slice(0, 4);
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const roundPoly = pts => {
-    const n = pts.length,
-      s0 = mid(pts[n - 1], pts[0]);
+    const n = pts.length;
+    const s0 = mid(pts[n - 1], pts[0]);
     let d = `M ${f(s0[0])} ${f(s0[1])}`;
     for (let i = 0; i < n; i++) {
       const m = mid(pts[i], pts[(i + 1) % n]);
@@ -52,10 +52,10 @@ export default function ogee() {
     return `${d} Z`;
   };
   const path = (cx, cy, W, H) => {
-    const t = cy - H,
-      b = cy + H,
-      l = cx - W,
-      r = cx + W;
+    const t = cy - H;
+    const b = cy + H;
+    const l = cx - W;
+    const r = cx + W;
     if (stype === 'oval' || stype === 'tear') {
       const k = stype === 'tear' ? H * 0.03 : H * 0.2;
       return `M ${f(cx)} ${f(t)} C ${f(cx + W)} ${f(t + k)} ${f(cx + W)} ${f(b - k)} ${f(cx)} ${f(b)} C ${f(cx - W)} ${f(b - k)} ${f(cx - W)} ${f(t + k)} ${f(cx)} ${f(t)} Z`;
@@ -102,9 +102,9 @@ export default function ogee() {
     }
   };
   for (let i = -1; i <= cols; i++) {
-    const cx = (i + 0.5) * sw,
-      colColor = cs[((i % cs.length) + cs.length) % cs.length],
-      off = i % 2 ? sh / 2 : 0;
+    const cx = (i + 0.5) * sw;
+    const colColor = cs[((i % cs.length) + cs.length) % cs.length];
+    const off = i % 2 ? sh / 2 : 0;
     for (let cy = off - sh; cy < ctx.H + sh; cy += sh) shape(cx, cy, colColor);
   }
 }

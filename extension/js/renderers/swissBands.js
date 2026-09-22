@@ -12,9 +12,9 @@ import {
   blendMode,
 } from '../utils.js';
 export default function swissBands() {
-  const horiz = chance(0.4),
-    n = ri(4, 8),
-    cs = shuffle([...ctx.POOL, ctx.POOL[0]]);
+  const horiz = chance(0.4);
+  const n = ri(4, 8);
+  const cs = shuffle([...ctx.POOL, ctx.POOL[0]]);
   let ws = Array.from({length: n}, () => rand(0.6, 1.7));
   const sum = ws.reduce((a, b) => a + b, 0);
   ws = ws.map(w => (w / sum) * (horiz ? ctx.H : ctx.W));

@@ -16,23 +16,23 @@ import {
 export default function subwayMap() {
   // A thin rail line vanishes completely if its colour matches the ground, so force EVERY route colour to
   // clearly contrast with bg — nudge any near-bg one hard toward ink (accent included; it skips the pool nudge).
-  const bg = ctx.P.bg,
-    legible = c =>
-      Math.abs(lum(c) - lum(bg)) >= 0.22 ? c : mix(c, ctx.P.ink, 0.55);
+  const bg = ctx.P.bg;
+  const legible = c =>
+    Math.abs(lum(c) - lum(bg)) >= 0.22 ? c : mix(c, ctx.P.ink, 0.55);
   const cs = shuffle([...ctx.POOL, ctx.P.accent].map(legible));
-  const th = ctx.S * rand(0.012, 0.02),
-    dirs = [0, 45, 90, 135, 180, 225, 270, 315];
+  const th = ctx.S * rand(0.012, 0.02);
+  const dirs = [0, 45, 90, 135, 180, 225, 270, 315];
   const routes = ri(3, 6);
   times(routes, ri_ => {
     const col = cs[ri_ % cs.length];
-    let x = rand(0.05, 0.95) * ctx.W,
-      y = rand(0.05, 0.95) * ctx.H;
+    let x = rand(0.05, 0.95) * ctx.W;
+    let y = rand(0.05, 0.95) * ctx.H;
     const joints = [[x, y]];
     times(ri(4, 8), () => {
-      const a = (pick(dirs) * Math.PI) / 180,
-        len = ctx.S * rand(0.12, 0.28);
-      const nx = x + Math.cos(a) * len,
-        ny = y + Math.sin(a) * len;
+      const a = (pick(dirs) * Math.PI) / 180;
+      const len = ctx.S * rand(0.12, 0.28);
+      const nx = x + Math.cos(a) * len;
+      const ny = y + Math.sin(a) * len;
       line({
         x: (x + nx) / 2,
         y: (y + ny) / 2,

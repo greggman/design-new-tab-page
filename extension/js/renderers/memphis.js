@@ -60,13 +60,13 @@ export default function memphis() {
       z: 4,
     });
   });
-  let px = rand(0.1, 0.4) * ctx.W,
-    py = rand(0.3, 0.7) * ctx.H;
-  const step = ctx.S * rand(0.04, 0.07),
-    zc = ctx.P.accent;
+  let px = rand(0.1, 0.4) * ctx.W;
+  let py = rand(0.3, 0.7) * ctx.H;
+  const step = ctx.S * rand(0.04, 0.07);
+  const zc = ctx.P.accent;
   times(ri(4, 8), k => {
-    const x = px + step,
-      y = py + (k % 2 ? step : -step);
+    const x = px + step;
+    const y = py + (k % 2 ? step : -step);
     line({
       x: (px + x) / 2,
       y: (py + y) / 2,

@@ -11,13 +11,13 @@ import {
   rrange,
 } from '../utils.js';
 export default function sunburst() {
-  const [fx, fy] = thirds(),
-    cs = shuffle(ctx.POOL),
-    span = Math.hypot(ctx.W, ctx.H);
-  const full = chance(0.6),
-    arc = full ? 360 : ri(70, 220),
-    off = full ? 0 : rand(0, 360),
-    rays = ri(22, 50);
+  const [fx, fy] = thirds();
+  const cs = shuffle(ctx.POOL);
+  const span = Math.hypot(ctx.W, ctx.H);
+  const full = chance(0.6);
+  const arc = full ? 360 : ri(70, 220);
+  const off = full ? 0 : rand(0, 360);
+  const rays = ri(22, 50);
   rrange(0, rays, i =>
     line({
       x: fx,

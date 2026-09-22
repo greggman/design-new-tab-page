@@ -30,9 +30,9 @@ import {
 // in the blend's neutral colour (white under multiply, black under screen), which leave that one ink thin
 // without touching the others.
 
-const TAU = Math.PI * 2,
-  f = v => v.toFixed(1),
-  NS = 'http://www.w3.org/2000/svg';
+const TAU = Math.PI * 2;
+const f = v => v.toFixed(1);
+const NS = 'http://www.w3.org/2000/svg';
 // Riso ink families as [OKLCH hue, lightness].
 const FAMILIES = [
   [0, 0.7],
@@ -49,13 +49,13 @@ const hueGap = (a, b) => {
   return d > 180 ? 360 - d : d;
 };
 const blendRGB = (a, b, mode) => {
-  const x = hexToRgb(a),
-    y = hexToRgb(b);
+  const x = hexToRgb(a);
+  const y = hexToRgb(b);
   return `#${x
     .map((v, i) => {
-      const p = v / 255,
-        q = y[i] / 255,
-        r = mode === 'multiply' ? p * q : p + q - p * q;
+      const p = v / 255;
+      const q = y[i] / 255;
+      const r = mode === 'multiply' ? p * q : p + q - p * q;
       return Math.round(r * 255)
         .toString(16)
         .padStart(2, '0');
@@ -72,8 +72,8 @@ const circ = (x, y, r, hole = false) => {
 const polyArea = P => {
   let s = 0;
   for (let i = 0; i < P.length; i++) {
-    const p = P[i],
-      q = P[(i + 1) % P.length];
+    const p = P[i];
+    const q = P[(i + 1) % P.length];
     s += p[0] * q[1] - q[0] * p[1];
   }
   return s;
@@ -84,9 +84,9 @@ const poly = (P, hole = false) => {
 };
 // Pie sector from angle a0 to a1 (a1 > a0, screen angles, so increasing = clockwise).
 const sector = (cx, cy, r, a0, a1) => {
-  const p = a => [cx + r * Math.cos(a), cy + r * Math.sin(a)],
-    [x0, y0] = p(a0),
-    [x1, y1] = p(a1);
+  const p = a => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const [x0, y0] = p(a0);
+  const [x1, y1] = p(a1);
   return `M${f(cx)} ${f(cy)}L${f(x0)} ${f(y0)}A${f(r)} ${f(r)} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${f(x1)} ${f(y1)}Z`;
 };
 const rectP = (cx, cy, w, h, a = 0) =>
@@ -102,8 +102,8 @@ const rectP = (cx, cy, w, h, a = 0) =>
 const inPoly = (x, y, P) => {
   let c = false;
   for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-    const [xi, yi] = P[i],
-      [xj, yj] = P[j];
+    const [xi, yi] = P[i];
+    const [xj, yj] = P[j];
     if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
       c = !c;
   }
@@ -114,8 +114,8 @@ export default function risoMisprint() {
   const {ground, fg, gL} = groundScheme();
   // Riso stock is paper, not a painted colour: keep the ground's hue and light/dark side, but bring it to what
   // paper actually comes in — white to cream, a pale tinted stock, or black stock for the screen-printed look.
-  const [, gC, gH] = hexToOklch(ground),
-    dark = gL < 0.3;
+  const [, gC, gH] = hexToOklch(ground);
+  const dark = gL < 0.3;
   const paper = dark
     ? oklchToHex(rand(0.17, 0.25), Math.min(gC, 0.025), gH)
     : wpick([
@@ -123,10 +123,10 @@ export default function risoMisprint() {
         [oklchToHex(rand(0.86, 0.91), Math.min(gC, 0.06), gH), 1],
       ]);
   ctx.root.style.background = paper;
-  const W = ctx.W,
-    H = ctx.H,
-    S = ctx.S,
-    mode = dark ? 'screen' : 'multiply';
+  const W = ctx.W;
+  const H = ctx.H;
+  const S = ctx.S;
+  const mode = dark ? 'screen' : 'multiply';
   const print = c => blendRGB(c, paper, mode);
 
   /* ---- inks ---- */
@@ -144,8 +144,8 @@ export default function risoMisprint() {
     const [fh, fl] = FAMILIES.reduce((b, fam) =>
       hueGap(fam[0], H0) < hueGap(b[0], H0) ? fam : b,
     );
-    const d = ((fh - H0 + 540) % 360) - 180,
-      Hh = (H0 + d * pull + 360) % 360;
+    const d = ((fh - H0 + 540) % 360) - 180;
+    const Hh = (H0 + d * pull + 360) % 360;
     let L = clamp(fl + rand(-0.04, 0.04), 0.3, 0.92);
     // Move lightness until the printed ink clears the paper — darker under multiply, lighter under screen.
     const C = rand(0.16, 0.22);
@@ -201,17 +201,17 @@ export default function risoMisprint() {
 
   /* ---- composition: per ink, a list of solid path data and halftone fields. ---- */
   const L = inks.map(() => ({solid: [], tone: []}));
-  const cx = W / 2,
-    cy = H / 2,
-    long = Math.max(W, H),
-    landscape = W >= H;
+  const cx = W / 2;
+  const cy = H / 2;
+  const long = Math.max(W, H);
+  const landscape = W >= H;
   const I = () => ri(0, N - 1);
   // A halftone field: `inside(x,y)` bounds it, `dens(x,y)` in 0..1 sets dot area.
   const lin = (a, lo = 0, hi = 1, span) => {
-    const ux = Math.cos(a),
-      uy = Math.sin(a),
-      ext = Math.abs(ux) * W + Math.abs(uy) * H,
-      o = -ext / 2;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    const ext = Math.abs(ux) * W + Math.abs(uy) * H;
+    const o = -ext / 2;
     span = span || ext;
     return (x, y) =>
       clamp(
@@ -237,15 +237,15 @@ export default function risoMisprint() {
   const halftone = kind === 'gradient' || chance(0.7);
 
   if (kind === 'orbs') {
-    const order = shuffle([...inks.keys()]),
-      rr = S * rand(0.26, 0.38),
-      spread = rand(0.35, 0.6) * rr,
-      a0 = rand(0, TAU);
+    const order = shuffle([...inks.keys()]);
+    const rr = S * rand(0.26, 0.38);
+    const spread = rand(0.35, 0.6) * rr;
+    const a0 = rand(0, TAU);
     order.forEach((i, k) => {
-      const a = a0 + (k * TAU) / N,
-        x = cx + Math.cos(a) * spread * (landscape ? 1.5 : 1),
-        y = cy + Math.sin(a) * spread * (landscape ? 1 : 1.5),
-        r = rr * rand(0.85, 1.15);
+      const a = a0 + (k * TAU) / N;
+      const x = cx + Math.cos(a) * spread * (landscape ? 1.5 : 1);
+      const y = cy + Math.sin(a) * spread * (landscape ? 1 : 1.5);
+      const r = rr * rand(0.85, 1.15);
       if (halftone && k === 0)
         tone(
           i,
@@ -255,17 +255,17 @@ export default function risoMisprint() {
             : lin(rand(0, TAU), -0.1, 1.1, r * 2),
         );
       else if (k === 1 && chance(0.6)) {
-        const j = order[(k + 1) % N],
-          ir = r * rand(0.35, 0.55);
+        const j = order[(k + 1) % N];
+        const ir = r * rand(0.35, 0.55);
         L[i].solid.push(circ(x, y, r) + circ(x, y, ir, true));
         L[j].solid.push(circ(x, y, ir));
       } // registered knockout
       else L[i].solid.push(circ(x, y, r));
     });
     // A row of small dots or a crossing bar keeps the big discs from floating.
-    const i = I(),
-      bar = chance(0.5),
-      ang = pick([0, Math.PI / 2, rand(-0.5, 0.5)]);
+    const i = I();
+    const bar = chance(0.5);
+    const ang = pick([0, Math.PI / 2, rand(-0.5, 0.5)]);
     if (bar)
       L[i].solid.push(
         poly(
@@ -279,9 +279,9 @@ export default function risoMisprint() {
         ),
       );
     else {
-      const n = ri(5, 9),
-        gap = (long * 0.8) / n,
-        y = rand(0.15, 0.85) * H;
+      const n = ri(5, 9);
+      const gap = (long * 0.8) / n;
+      const y = rand(0.15, 0.85) * H;
       for (let k = 0; k < n; k++)
         L[i].solid.push(
           landscape
@@ -291,26 +291,26 @@ export default function risoMisprint() {
     }
   } else if (kind === 'bars') {
     const ang = pick([
-        0,
-        Math.PI / 2,
-        Math.PI / 4,
-        -Math.PI / 4,
-        rand(-1.4, 1.4),
-      ]),
-      bw = S * rand(0.04, 0.1),
-      pitch = bw * rand(1.7, 2.6);
-    const i0 = I(),
-      half = chance(0.4),
-      R = Math.hypot(W, H) / 2 + pitch,
-      ux = Math.cos(ang + Math.PI / 2),
-      uy = Math.sin(ang + Math.PI / 2);
-    const i1 = (i0 + 1) % N,
-      r = S * rand(0.25, 0.42),
-      x = pick([0.33, 0.5, 0.67]) * W,
-      y = pick([0.38, 0.5, 0.62]) * H;
+      0,
+      Math.PI / 2,
+      Math.PI / 4,
+      -Math.PI / 4,
+      rand(-1.4, 1.4),
+    ]);
+    const bw = S * rand(0.04, 0.1);
+    const pitch = bw * rand(1.7, 2.6);
+    const i0 = I();
+    const half = chance(0.4);
+    const R = Math.hypot(W, H) / 2 + pitch;
+    const ux = Math.cos(ang + Math.PI / 2);
+    const uy = Math.sin(ang + Math.PI / 2);
+    const i1 = (i0 + 1) % N;
+    const r = S * rand(0.25, 0.42);
+    const x = pick([0.33, 0.5, 0.67]) * W;
+    const y = pick([0.38, 0.5, 0.62]) * H;
     // Half-field bars stop partway across the disc, so the two inks always cross.
-    const cut = (x - cx) * ux + (y - cy) * uy + rand(-0.3, 0.3) * r,
-      side = pick([1, -1]);
+    const cut = (x - cx) * ux + (y - cy) * uy + rand(-0.3, 0.3) * r;
+    const side = pick([1, -1]);
     for (let t = -R; t <= R; t += pitch) {
       if (half && (t - cut) * side < 0) continue;
       L[i0].solid.push(poly(rectP(cx + ux * t, cy + uy * t, R * 2.2, bw, ang)));
@@ -333,12 +333,12 @@ export default function risoMisprint() {
         ),
       );
   } else if (kind === 'grid') {
-    const cell = S / rand(2.6, 4.2),
-      cols = Math.max(2, Math.round(W / cell)),
-      rows = Math.max(2, Math.round(H / cell)),
-      cw = W / cols,
-      ch = H / rows,
-      m = Math.min(cw, ch);
+    const cell = S / rand(2.6, 4.2);
+    const cols = Math.max(2, Math.round(W / cell));
+    const rows = Math.max(2, Math.round(H / cell));
+    const cw = W / cols;
+    const ch = H / rows;
+    const m = Math.min(cw, ch);
     const motifs = wpick([
       [['disc', 'half', 'quarter', 'ring', 'bar'], 3],
       [['quarter', 'half'], 2],
@@ -346,12 +346,12 @@ export default function risoMisprint() {
     ]);
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
-        const x = (c + 0.5) * cw,
-          y = (r + 0.5) * ch,
-          i = I(),
-          j = (i + ri(1, N - 1)) % N,
-          mo = pick(halftone ? [...motifs, 'tone'] : motifs),
-          rot = (ri(0, 3) * Math.PI) / 2;
+        const x = (c + 0.5) * cw;
+        const y = (r + 0.5) * ch;
+        const i = I();
+        const j = (i + ri(1, N - 1)) % N;
+        const mo = pick(halftone ? [...motifs, 'tone'] : motifs);
+        const rot = (ri(0, 3) * Math.PI) / 2;
         if (chance(0.45)) L[j].solid.push(poly(rectP(x, y, cw + 1, ch + 1))); // a flood cell behind
         if (mo === 'disc') L[i].solid.push(circ(x, y, m * rand(0.36, 0.46)));
         else if (mo === 'half') {
@@ -366,9 +366,9 @@ export default function risoMisprint() {
             ),
           );
         } else if (mo === 'quarter') {
-          const sx = pick([-1, 1]),
-            sy = pick([-1, 1]),
-            a = Math.atan2(-sy, -sx);
+          const sx = pick([-1, 1]);
+          const sy = pick([-1, 1]);
+          const a = Math.atan2(-sy, -sx);
           L[i].solid.push(
             sector(
               x + (sx * cw) / 2,
@@ -380,8 +380,8 @@ export default function risoMisprint() {
           );
         } // from a cell corner
         else if (mo === 'ring') {
-          const R0 = m * 0.44,
-            ir = R0 * rand(0.4, 0.6);
+          const R0 = m * 0.44;
+          const ir = R0 * rand(0.4, 0.6);
           L[i].solid.push(circ(x, y, R0) + circ(x, y, ir, true));
           if (chance(0.6)) L[j].solid.push(circ(x, y, ir));
         } else if (mo === 'bar')
@@ -392,12 +392,12 @@ export default function risoMisprint() {
           tone(i, disc(x, y, m * 0.46), rad(x, y, m * 0.46, 1, 0.1));
       }
   } else if (kind === 'arcs') {
-    const px = pick([0, 0.5, 1, rand(0.2, 0.8)]) * W,
-      py = pick([H, H, 0, rand(0.6, 1) * H]),
-      bw = S * rand(0.05, 0.1),
-      far = Math.hypot(Math.max(px, W - px), Math.max(py, H - py));
-    const reach = far * rand(0.55, 1.05),
-      order = shuffle([...inks.keys()]);
+    const px = pick([0, 0.5, 1, rand(0.2, 0.8)]) * W;
+    const py = pick([H, H, 0, rand(0.6, 1) * H]);
+    const bw = S * rand(0.05, 0.1);
+    const far = Math.hypot(Math.max(px, W - px), Math.max(py, H - py));
+    const reach = far * rand(0.55, 1.05);
+    const order = shuffle([...inks.keys()]);
     let k = 0;
     // Each band is a little wider than the step, so neighbouring inks overlap in a thin overprinted seam.
     const wide = rand(1.15, 1.45);
@@ -412,14 +412,14 @@ export default function risoMisprint() {
               true,
             ),
         );
-    const i = order[k % N],
-      sr = S * rand(0.18, 0.3),
-      sx = clamp(px + rand(-0.3, 0.3) * W, sr, W - sr),
-      sy = clamp(
-        py === 0 ? rand(0.55, 0.8) * H : rand(0.2, 0.45) * H,
-        sr,
-        H - sr,
-      );
+    const i = order[k % N];
+    const sr = S * rand(0.18, 0.3);
+    const sx = clamp(px + rand(-0.3, 0.3) * W, sr, W - sr);
+    const sy = clamp(
+      py === 0 ? rand(0.55, 0.8) * H : rand(0.2, 0.45) * H,
+      sr,
+      H - sr,
+    );
     if (halftone)
       tone(i, disc(sx, sy, sr * 1.5), rad(sx, sy, sr * 1.5, 1.1, 0));
     else L[i].solid.push(circ(sx, sy, sr));
@@ -430,8 +430,8 @@ export default function risoMisprint() {
         lin(Math.atan2(py - cy, px - cx), -0.15, 0.7),
       );
   } else if (kind === 'gradient') {
-    const a = rand(0, TAU),
-      order = shuffle([...inks.keys()]);
+    const a = rand(0, TAU);
+    const order = shuffle([...inks.keys()]);
     // Two screens fading in from opposite sides: pure ink at each end, an overprinted blend through the middle.
     tone(order[0], () => true, lin(a, rand(-0.7, -0.4), rand(0.95, 1.1)));
     tone(
@@ -439,8 +439,8 @@ export default function risoMisprint() {
       () => true,
       lin(a + Math.PI + rand(-0.6, 0.6), rand(-0.7, -0.4), rand(0.95, 1.1)),
     );
-    const i = N > 2 ? order[2] : order[0],
-      sh = pick(['disc', 'block', 'bars']);
+    const i = N > 2 ? order[2] : order[0];
+    const sh = pick(['disc', 'block', 'bars']);
     if (sh === 'disc') {
       const r = S * rand(0.22, 0.34);
       L[i].solid.push(circ(rand(0.35, 0.65) * W, rand(0.35, 0.65) * H, r));
@@ -457,8 +457,8 @@ export default function risoMisprint() {
         ),
       );
     else {
-      const n = ri(3, 6),
-        bw = S * rand(0.03, 0.06);
+      const n = ri(3, 6);
+      const bw = S * rand(0.03, 0.06);
       for (let k = 0; k < n; k++)
         L[i].solid.push(
           poly(
@@ -468,21 +468,21 @@ export default function risoMisprint() {
     }
   } else {
     // blocks
-    const n = ri(3, 5),
-      order = shuffle([...inks.keys()]);
+    const n = ri(3, 5);
+    const order = shuffle([...inks.keys()]);
     for (let k = 0; k < n; k++) {
       // Stratified along the long side so the blocks span the sheet and each overlaps its neighbour.
-      const t = (k + 0.5 + rand(-0.25, 0.25)) / n,
-        along = (long / n) * rand(1.3, 2),
-        across = Math.min(W, H) * rand(0.35, 0.75),
-        off = rand(0.28, 0.72);
-      const i = order[k % N],
-        x = landscape ? t * W : off * W,
-        y = landscape ? off * H : t * H,
-        w = landscape ? along : across,
-        h = landscape ? across : along,
-        a = rand(-0.14, 0.14),
-        P = rectP(x, y, w, h, a);
+      const t = (k + 0.5 + rand(-0.25, 0.25)) / n;
+      const along = (long / n) * rand(1.3, 2);
+      const across = Math.min(W, H) * rand(0.35, 0.75);
+      const off = rand(0.28, 0.72);
+      const i = order[k % N];
+      const x = landscape ? t * W : off * W;
+      const y = landscape ? off * H : t * H;
+      const w = landscape ? along : across;
+      const h = landscape ? across : along;
+      const a = rand(-0.14, 0.14);
+      const P = rectP(x, y, w, h, a);
       if (halftone && k === n - 1)
         tone(
           i,
@@ -490,8 +490,8 @@ export default function risoMisprint() {
           lin(a + pick([0, Math.PI / 2]), -0.1, 1.1, Math.max(w, h)),
         );
       else if (k === 0 && chance(0.6)) {
-        const r = Math.min(w, h) * rand(0.25, 0.38),
-          j = order[(k + 1) % N];
+        const r = Math.min(w, h) * rand(0.25, 0.38);
+        const j = order[(k + 1) % N];
         L[i].solid.push(poly(P) + circ(x, y, r, true));
         L[j].solid.push(circ(x, y, r));
       } else L[i].solid.push(poly(P));
@@ -528,8 +528,8 @@ export default function risoMisprint() {
     return e;
   };
   el('rect', {x: -20, y: -20, width: W + 40, height: H + 40, fill: paper}, svg); // the sheet, so blending has something to land on
-  const hole = mode === 'multiply' ? '#ffffff' : '#000000',
-    pad = S * 0.04;
+  const hole = mode === 'multiply' ? '#ffffff' : '#000000';
+  const pad = S * 0.04;
   const screenAngles = shuffle([15, 45, 75, 0]).map(d => (d * Math.PI) / 180);
   const pitch = Math.max(5, S / rand(55, 90), Math.sqrt((W * H) / 7000)); // caps a full-bleed screen near 7000 dots
   const feedV = chance(0.5); // paper feed direction, for streaks
@@ -537,9 +537,9 @@ export default function risoMisprint() {
   inks.forEach((ink, i) => {
     // Misregistration: a few px of offset and a fraction of a degree, about the sheet's centre. It lives on this
     // outer group, which is never animated (a CSS animation would override the transform attribute).
-    const dx = i === 0 ? 0 : rand(-1, 1) * S * 0.006 * mis,
-      dy = i === 0 ? 0 : rand(-1, 1) * S * 0.006 * mis,
-      rot = i === 0 ? 0 : rand(-0.45, 0.45) * mis;
+    const dx = i === 0 ? 0 : rand(-1, 1) * S * 0.006 * mis;
+    const dy = i === 0 ? 0 : rand(-1, 1) * S * 0.006 * mis;
+    const rot = i === 0 ? 0 : rand(-0.45, 0.45) * mis;
     const outer = el(
       'g',
       {
@@ -559,15 +559,15 @@ export default function risoMisprint() {
     g.style.animation = `fin .5s cubic-bezier(.2,.7,.25,1) ${(0.05 + i * 0.38).toFixed(2)}s both`;
     if (L[i].solid.length) el('path', {d: L[i].solid.join(''), fill: ink}, g);
     if (L[i].tone.length) {
-      const sa = screenAngles[i],
-        ca = Math.cos(sa),
-        sn = Math.sin(sa),
-        R = Math.hypot(W, H) / 2 + pad;
+      const sa = screenAngles[i];
+      const ca = Math.cos(sa);
+      const sn = Math.sin(sa);
+      const R = Math.hypot(W, H) / 2 + pad;
       let d = '';
       for (let v = -R; v <= R; v += pitch)
         for (let u = -R; u <= R; u += pitch) {
-          const x = cx + u * ca - v * sn,
-            y = cy + u * sn + v * ca;
+          const x = cx + u * ca - v * sn;
+          const y = cy + u * sn + v * ca;
           if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;
           let dens = 0;
           for (const t of L[i].tone)
@@ -588,8 +588,8 @@ export default function risoMisprint() {
     let sp = '';
     const nS = Math.round((W * H) / rand(250, 600));
     for (let k = 0; k < nS; k++) {
-      const x = rand(0, W),
-        y = rand(0, H);
+      const x = rand(0, W);
+      const y = rand(0, H);
       if (Math.random() * 1.6 > streak(feedV ? x / W : y / H)) continue;
       sp += circ(x, y, rand(0.35, 1.1));
     }
@@ -602,9 +602,9 @@ export default function risoMisprint() {
     let st = '';
     for (const [c, w] of bands)
       if (chance(0.7)) {
-        const at = c * (feedV ? W : H),
-          th = S * w * rand(0.1, 0.4),
-          t2 = th * rand(0.3, 1);
+        const at = c * (feedV ? W : H);
+        const th = S * w * rand(0.1, 0.4);
+        const t2 = th * rand(0.3, 1);
         st += poly(
           feedV
             ? [

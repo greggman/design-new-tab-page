@@ -66,13 +66,13 @@ const MOTIFS = {
   },
   stars(p, t, C) {
     // eight-point star of triangles, rust heart
-    const c = t / 2,
-      R = t * 0.46,
-      r = t * 0.19,
-      pts = [];
+    const c = t / 2;
+    const R = t * 0.46;
+    const r = t * 0.19;
+    const pts = [];
     for (let i = 0; i < 16; i++) {
-      const a = (i * Math.PI) / 8 - Math.PI / 2,
-        rr = i % 2 ? r : R;
+      const a = (i * Math.PI) / 8 - Math.PI / 2;
+      const rr = i % 2 ? r : R;
       pts.push(`${f1(c + Math.cos(a) * rr)} ${f1(c + Math.sin(a) * rr)}`);
     }
     add(p, 'path', {d: `M${pts.join('L')}Z`, fill: C.ink});
@@ -168,12 +168,12 @@ const MOTIFS = {
 };
 
 function pattern(defs, motif, t, C, rot = 0) {
-  const id = uid(),
-    p = add(defs, 'pattern', {
-      id,
-      patternUnits: 'userSpaceOnUse',
-      patternTransform: rot ? `rotate(${rot})` : null,
-    });
+  const id = uid();
+  const p = add(defs, 'pattern', {
+    id,
+    patternUnits: 'userSpaceOnUse',
+    patternTransform: rot ? `rotate(${rot})` : null,
+  });
   const [w, h] = MOTIFS[motif](p, t, C);
   p.setAttribute('width', f1(w));
   p.setAttribute('height', f1(h));
@@ -185,12 +185,12 @@ function layout(W, H, S) {
   const panels = [];
   let y = 0;
   while (y < H - 1) {
-    const h = Math.min(H - y, S * rand(0.16, 0.42)),
-      rest = H - y - h;
+    const h = Math.min(H - y, S * rand(0.16, 0.42));
+    const rest = H - y - h;
     const bh = rest < S * 0.12 ? H - y : h; // don't leave a sliver at the bottom
     const n = chance(0.35) ? 1 : ri(2, 4);
-    const ws = Array.from({length: n}, () => rand(0.6, 1.4)),
-      sum = ws.reduce((a, b) => a + b, 0);
+    const ws = Array.from({length: n}, () => rand(0.6, 1.4));
+    const sum = ws.reduce((a, b) => a + b, 0);
     let x = 0;
     for (const w of ws) {
       panels.push({x, y, w: (W * w) / sum, h: bh});
@@ -203,13 +203,13 @@ function layout(W, H, S) {
 
 export default function tapa() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot(),
-    defs = add(svg, 'defs', {});
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
+  const defs = add(svg, 'defs', {});
   // bark = the scheme's ground (any palette hue, any lightness); the printed colours are its line colour and
   // a palette colour that reads against the ground and stands apart from that line colour
-  const apart = c => Math.min(labDist(c, ground), labDist(c, ink)),
-    ok = fg.filter(c => apart(c) > 0.15);
+  const apart = c => Math.min(labDist(c, ground), labDist(c, ink));
+  const ok = fg.filter(c => apart(c) > 0.15);
   const accent = ok.length
     ? ok[Math.floor(Math.random() * ok.length)]
     : [...fg].sort((p, q) => apart(q) - apart(p))[0];
@@ -217,14 +217,14 @@ export default function tapa() {
   svg.node('rect', {x: 0, y: 0, width: W, height: H, fill: C.bark});
 
   // stencil edges are cut by hand: a slight wobble on everything printed
-  const wob = uid(),
-    fw = add(defs, 'filter', {
-      id: wob,
-      x: '-2%',
-      y: '-2%',
-      width: '104%',
-      height: '104%',
-    });
+  const wob = uid();
+  const fw = add(defs, 'filter', {
+    id: wob,
+    x: '-2%',
+    y: '-2%',
+    width: '104%',
+    height: '104%',
+  });
   add(fw, 'feTurbulence', {
     type: 'fractalNoise',
     baseFrequency: '.035',
@@ -238,11 +238,11 @@ export default function tapa() {
   });
   const printed = add(svg, 'g', {filter: `url(#${wob})`});
 
-  const panels = layout(W, H, S),
-    b = S * rand(0.03, 0.045),
-    motifs = shuffle(Object.keys(MOTIFS));
-  const tooth = pattern(defs, 'teeth', b * 0.42, C),
-    toothV = pattern(defs, 'teeth', b * 0.42, C, 90);
+  const panels = layout(W, H, S);
+  const b = S * rand(0.03, 0.045);
+  const motifs = shuffle(Object.keys(MOTIFS));
+  const tooth = pattern(defs, 'teeth', b * 0.42, C);
+  const toothV = pattern(defs, 'teeth', b * 0.42, C, 90);
   const lw = Math.max(1, S * 0.003);
   grid(
     panels.length,
@@ -287,8 +287,8 @@ export default function tapa() {
         printed,
       );
       // the field
-      const m = motifs[i % motifs.length],
-        t = S * rand(0.035, 0.07);
+      const m = motifs[i % motifs.length];
+      const t = S * rand(0.035, 0.07);
       svg.node(
         'rect',
         {
@@ -312,15 +312,15 @@ export default function tapa() {
   );
 
   // bark fibre: turbulence stretched along the grain, and the seams where sheets were pasted together
-  const fib = uid(),
-    [r, g, bb] = hexToRgb(C.ink).map(v => (v / 255).toFixed(3)),
-    ff = add(defs, 'filter', {
-      id: fib,
-      x: 0,
-      y: 0,
-      width: '100%',
-      height: '100%',
-    });
+  const fib = uid();
+  const [r, g, bb] = hexToRgb(C.ink).map(v => (v / 255).toFixed(3));
+  const ff = add(defs, 'filter', {
+    id: fib,
+    x: 0,
+    y: 0,
+    width: '100%',
+    height: '100%',
+  });
   add(ff, 'feTurbulence', {
     type: 'fractalNoise',
     baseFrequency: `${(0.25 / S).toFixed(5)} ${(60 / S).toFixed(5)}`,

@@ -3,17 +3,17 @@ import {ctx, ri, rand, times, shuffle, el, mix} from '../utils.js';
 // rings, the classic swirl.
 export default function tieDye() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const fx = rand(0.35, 0.65) * ctx.W,
-    fy = rand(0.35, 0.65) * ctx.H,
-    span = Math.hypot(ctx.W, ctx.H) * 1.3;
-  const arms = ri(5, 9),
-    turns = ri(2, 4);
+  const fx = rand(0.35, 0.65) * ctx.W;
+  const fy = rand(0.35, 0.65) * ctx.H;
+  const span = Math.hypot(ctx.W, ctx.H) * 1.3;
+  const arms = ri(5, 9);
+  const turns = ri(2, 4);
   // conic sweep repeated a few times to make the pinwheel of colour
   const stops = [];
   const seg = 360 / arms;
   times(arms, i => {
-    const a = i * seg,
-      c = cs[i % cs.length];
+    const a = i * seg;
+    const c = cs[i % cs.length];
     stops.push(`${c} ${a}deg ${a + seg}deg`);
   });
   el(

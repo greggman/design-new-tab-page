@@ -22,18 +22,18 @@ import {
 export default function flowField() {
   const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
   const svg = svgRoot();
-  const lines = ri(70, 150),
-    steps = ri(40, 90); // far more, and longer, than the div version could afford
+  const lines = ri(70, 150);
+  const steps = ri(40, 90); // far more, and longer, than the div version could afford
   const stepLen = ctx.S * rand(0.006, 0.013);
-  const sc = rand(2, 5) / Math.max(ctx.W, ctx.H),
-    ph = rand(0, 6.28),
-    swirl = rand(0.5, 1.8);
-  const w0 = ctx.S * rand(0.0016, 0.0032),
-    vary = chance(0.6);
+  const sc = rand(2, 5) / Math.max(ctx.W, ctx.H);
+  const ph = rand(0, 6.28);
+  const swirl = rand(0.5, 1.8);
+  const w0 = ctx.S * rand(0.0016, 0.0032);
+  const vary = chance(0.6);
   const grad = t => {
-    const n = cs.length - 1,
-      f = clamp(t, 0, 0.999) * n,
-      i = Math.floor(f);
+    const n = cs.length - 1;
+    const f = clamp(t, 0, 0.999) * n;
+    const i = Math.floor(f);
     return mix(cs[i], cs[i + 1], f - i);
   };
   const angAt = (x, y) =>
@@ -41,8 +41,8 @@ export default function flowField() {
     Math.PI *
     swirl;
   for (let l = 0; l < lines; l++) {
-    let x = rand(-0.08, 1.08) * ctx.W,
-      y = rand(-0.08, 1.08) * ctx.H;
+    let x = rand(-0.08, 1.08) * ctx.W;
+    let y = rand(-0.08, 1.08) * ctx.H;
     const P = [[x, y]];
     for (let s = 0; s < steps; s++) {
       const a = angAt(x, y);

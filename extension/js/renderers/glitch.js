@@ -14,8 +14,8 @@ import {
 // Glitch: datamosh — displaced horizontal slices, channel-shifted blocks on a blend, and scanlines.
 // Controlled corruption; the offsets read as a signal breaking up, a staple of IDM / breakcore art.
 export default function glitch() {
-  const cs = shuffle([...ctx.POOL, ctx.P.accent]),
-    bl = blendMode();
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const bl = blendMode();
   times(ri(2, 4), () =>
     box({
       x: ctx.W / 2,

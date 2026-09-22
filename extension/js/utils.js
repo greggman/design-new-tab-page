@@ -86,18 +86,18 @@ export function grid(
   fn,
   {dur = 0.8, order = wpick(GRID_ORDER_WEIGHTS), jitter = 0.12} = {},
 ) {
-  const key = GRID_ORDERS[order],
-    W = ctx.W || 1,
-    H = ctx.H || 1;
+  const key = GRID_ORDERS[order];
+  const W = ctx.W || 1;
+  const H = ctx.H || 1;
   const cells = [];
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
-      const x = (c + 0.5) / cols,
-        y = (r + 0.5) / rows;
+      const x = (c + 0.5) / cols;
+      const y = (r + 0.5) / rows;
       cells.push({c, r, k: key((x - 0.5) * W, (y - 0.5) * H, W, H)});
     }
-  let lo = Infinity,
-    hi = -Infinity;
+  let lo = Infinity;
+  let hi = -Infinity;
   for (const e of cells) {
     lo = Math.min(lo, e.k);
     hi = Math.max(hi, e.k);
@@ -106,8 +106,8 @@ export function grid(
   for (const e of cells)
     e.t = ((e.k - lo) / span) * (1 - jitter) + Math.random() * jitter;
   cells.sort((a, b) => a.k - b.k); // create (= paint) in key order; jitter moves only the timing
-  const outer = ctx.cellDelay,
-    base = outer ?? 0; // nested inside another grid()/rrange(): start at the outer cell's delay
+  const outer = ctx.cellDelay;
+  const base = outer ?? 0; // nested inside another grid()/rrange(): start at the outer cell's delay
   try {
     cells.forEach((e, rank) => {
       ctx.cellDelay = base + e.t * dur;
@@ -141,13 +141,13 @@ export function rrange(
   fn,
   {dur = 0.8, order = wpick(RANGE_ORDER_WEIGHTS), jitter = 0.12} = {},
 ) {
-  const key = RANGE_ORDERS[order],
-    n = end - start,
-    items = [];
+  const key = RANGE_ORDERS[order];
+  const n = end - start;
+  const items = [];
   for (let i = start; i < end; i++)
     items.push({i, k: key(n > 1 ? (i - start) / (n - 1) : 0.5)});
-  let lo = Infinity,
-    hi = -Infinity;
+  let lo = Infinity;
+  let hi = -Infinity;
   for (const e of items) {
     lo = Math.min(lo, e.k);
     hi = Math.max(hi, e.k);
@@ -156,8 +156,8 @@ export function rrange(
   for (const e of items)
     e.t = ((e.k - lo) / span) * (1 - jitter) + Math.random() * jitter;
   items.sort((a, b) => a.k - b.k); // create (= paint) in key order; jitter moves only the timing
-  const outer = ctx.cellDelay,
-    base = outer ?? 0; // nested inside another grid()/rrange(): start at the outer cell's delay
+  const outer = ctx.cellDelay;
+  const base = outer ?? 0; // nested inside another grid()/rrange(): start at the outer cell's delay
   try {
     items.forEach((e, rank) => {
       ctx.cellDelay = base + e.t * dur;
@@ -183,8 +183,8 @@ export function hslToHex(h, s, l) {
   l /= 100;
   l = clamp(l, 0, 1);
   s = clamp(s, 0, 1);
-  const k = n => (n + h / 30) % 12,
-    a = s * Math.min(l, 1 - l);
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
   const f = n =>
     l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
   const to = x =>
@@ -215,10 +215,10 @@ export const lum = hex => {
 // If the random pair is too close in value, push them apart so two-tone patterns stay legible.
 export function contrastPair(colors) {
   const s = shuffle(colors);
-  const c1 = s[0],
-    c2 = s[1] || s[0];
-  let a = lum(c1) >= lum(c2) ? c1 : c2,
-    b = a === c1 ? c2 : c1;
+  const c1 = s[0];
+  const c2 = s[1] || s[0];
+  let a = lum(c1) >= lum(c2) ? c1 : c2;
+  let b = a === c1 ? c2 : c1;
   if (lum(a) - lum(b) < 0.3) {
     a = mix(a, '#ffffff', 0.4);
     b = mix(b, '#000000', 0.4);
@@ -257,13 +257,13 @@ export function smoothPath(pts) {
 // so contrast can come from either — a mid-grey ground can carry a colour of the same lightness if the hue
 // is different enough, and a muted ground can carry its own hue if the lightness is.
 const _lab = hex => {
-  const [L, C, H] = hexToOklch(hex),
-    h = (H * Math.PI) / 180;
+  const [L, C, H] = hexToOklch(hex);
+  const h = (H * Math.PI) / 180;
   return [L, C * Math.cos(h), C * Math.sin(h)];
 };
 export const labDist = (x, y) => {
-  const a = _lab(x),
-    b = _lab(y);
+  const a = _lab(x);
+  const b = _lab(y);
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 };
 
@@ -310,8 +310,8 @@ export function readable(colors, base, minDist = 0.2) {
 // exactly: pushing everything into a fixed band crushed whole palettes to near-black on a mid ground.
 // Nothing is dropped: the result is index-for-index with the input.
 export function oneSide(colors, base, minL = 0.2) {
-  const [bL] = hexToOklch(base),
-    lch = colors.map(hexToOklch);
+  const [bL] = hexToOklch(base);
+  const lch = colors.map(hexToOklch);
   const sides = [
     [1, 0.97 - bL],
     [-1, bL - 0.06],
@@ -486,8 +486,8 @@ export const prefersDark = () =>
 const DARK_LEAN = 0.78; // share of dark grounds for dark-mode users
 
 export function generatedPalette() {
-  const baseH = ri(0, 359),
-    scheme = pick(['analog', 'comp', 'triad', 'split', 'tetrad']);
+  const baseH = ri(0, 359);
+  const scheme = pick(['analog', 'comp', 'triad', 'split', 'tetrad']);
   const hues = {
     analog: [baseH, baseH + 30, baseH - 30, baseH + 60],
     comp: [baseH, baseH + 180, baseH + 20, baseH + 200],
@@ -517,9 +517,9 @@ export function generatedPalette() {
       [34, 46],
     ],
   };
-  const mood = pick(Object.keys(cfg)),
-    m = cfg[mood],
-    dark = chance(prefersDark() ? DARK_LEAN : 0.45);
+  const mood = pick(Object.keys(cfg));
+  const m = cfg[mood];
+  const dark = chance(prefersDark() ? DARK_LEAN : 0.45);
   return {
     name: `${scheme.toUpperCase()}·${mood.toUpperCase()}`,
     bg: dark
@@ -567,9 +567,9 @@ function _linearToOklab(r, g, b) {
   ];
 }
 function _oklabToLinear(L, a, b) {
-  const l_ = (L + 0.3963377773761749 * a + 0.2158037573099136 * b) ** 3,
-    m_ = (L - 0.1055613458156586 * a - 0.0638541728258133 * b) ** 3,
-    s_ = (L - 0.0894841775298119 * a - 1.2914855480194092 * b) ** 3;
+  const l_ = (L + 0.3963377773761749 * a + 0.2158037573099136 * b) ** 3;
+  const m_ = (L - 0.1055613458156586 * a - 0.0638541728258133 * b) ** 3;
+  const s_ = (L - 0.0894841775298119 * a - 1.2914855480194092 * b) ** 3;
   return [
     4.0767416360759574 * l_ - 3.3077115392580616 * m_ + 0.2309699031821044 * s_,
     -1.2684379732850317 * l_ +
@@ -597,10 +597,10 @@ const _inGamut = ([r, g, b]) =>
 // [L, C, H] → sRGB hex, reducing chroma (keeping L and H) until the color fits the sRGB gamut.
 export function oklchToHex(L, C, H) {
   L = clamp(L, 0, 1);
-  const hr = (H * Math.PI) / 180,
-    lin = c => _oklabToLinear(L, c * Math.cos(hr), c * Math.sin(hr));
-  let lo = 0,
-    hi = Math.max(0, C);
+  const hr = (H * Math.PI) / 180;
+  const lin = c => _oklabToLinear(L, c * Math.cos(hr), c * Math.sin(hr));
+  let lo = 0;
+  let hi = Math.max(0, C);
   if (!_inGamut(lin(hi))) {
     for (let i = 0; i < 18; i++) {
       const mid = (lo + hi) / 2;
@@ -619,12 +619,12 @@ export function oklchToHex(L, C, H) {
 // Inverse of hslToHex: returns [h(0-360), s(0-100), l(0-100)] for a hex color.
 export function hexToHsl(hex) {
   const [r, g, b] = hexToRgb(hex).map(v => v / 255);
-  const max = Math.max(r, g, b),
-    min = Math.min(r, g, b),
-    d = max - min;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
   const l = (max + min) / 2;
-  let h = 0,
-    s = 0;
+  let h = 0;
+  let s = 0;
   if (d) {
     s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
     h =
@@ -664,8 +664,8 @@ export function paletteFromBase(hex) {
       [
         'SWEEP',
         () => {
-          const s = d() * rand(70, 150),
-            o = rand(0, 1);
+          const s = d() * rand(70, 150);
+          const o = rand(0, 1);
           return fan(-o * s, (1 - o) * s, ri(3, 5));
         },
       ],
@@ -990,18 +990,18 @@ export const stripe = ({x, y, w, h, rot, color, lw, gap}) =>
 export function rings({x, y, r, colors, rw = null, square = false}) {
   const inner = Math.max(6, Math.round(r * rand(0.08, 0.16)));
   const bands = [];
-  let cur = inner,
-    i = 0,
-    g = 0;
+  let cur = inner;
+  let i = 0;
+  let g = 0;
   while (cur < r && g++ < 80) {
     const w = Math.max(3, rw || Math.round(r * rand(0.04, 0.1)));
     bands.push({mid: cur + w / 2, w, color: colors[i % colors.length]});
     cur += w;
     i++;
   }
-  const R = cur,
-    rot = square ? choice([0, 45]) : 0,
-    svg = svgRoot();
+  const R = cur;
+  const rot = square ? choice([0, 45]) : 0;
+  const svg = svgRoot();
   // shrink the full-canvas svg down to the rings' bounding square (√2 larger when a square is turned 45°)
   const B = rot ? R * Math.SQRT2 : R;
   svg.setAttribute('viewBox', `${x - B} ${y - B} ${B * 2} ${B * 2}`);
@@ -1051,9 +1051,9 @@ export function nested({x, y, r, clip, colors, layers = 4, rot = 0}) {
 }
 
 export function shape(x, y, size, pool, opts = {}) {
-  const col = opts.color || pick(pool),
-    rot = opts.rot ?? choice([0, 15, 30, 45, 60, 90, 120, 180, 270]),
-    r = size / 2;
+  const col = opts.color || pick(pool);
+  const rot = opts.rot ?? choice([0, 15, 30, 45, 60, 90, 120, 180, 270]);
+  const r = size / 2;
   const k =
     opts.kind ||
     pick([
@@ -1188,9 +1188,9 @@ export function setBg(forceSolid = false) {
     return 0.25;
   }
   if (kind === 'bands') {
-    const horiz = chance(0.5),
-      n = ri(3, 7),
-      cs = shuffle([...ctx.POOL, ctx.POOL[0]]).map(mute);
+    const horiz = chance(0.5);
+    const n = ri(3, 7);
+    const cs = shuffle([...ctx.POOL, ctx.POOL[0]]).map(mute);
     const st = [];
     let p = 0;
     times(n, i => {
@@ -1220,11 +1220,11 @@ export function setBg(forceSolid = false) {
     });
     return 0.2;
   }
-  const c = ri(2, 3),
-    r = ri(2, 3),
-    cw = ctx.W / c,
-    ch = ctx.H / r,
-    cs = shuffle([...ctx.POOL, ctx.P.accent]).map(mute);
+  const c = ri(2, 3);
+  const r = ri(2, 3);
+  const cw = ctx.W / c;
+  const ch = ctx.H / r;
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]).map(mute);
   let k = 0;
   times(r, ry =>
     times(c, cx =>
@@ -1246,9 +1246,9 @@ export function overlay() {
 }
 
 export const coverScale = deg => {
-  const r = (Math.abs(deg) * Math.PI) / 180,
-    c = Math.cos(r),
-    s = Math.sin(r);
+  const r = (Math.abs(deg) * Math.PI) / 180;
+  const c = Math.cos(r);
+  const s = Math.sin(r);
   return (
     Math.max((ctx.W * c + ctx.H * s) / ctx.W, (ctx.W * s + ctx.H * c) / ctx.H) *
     1.02

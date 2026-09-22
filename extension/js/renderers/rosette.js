@@ -18,17 +18,17 @@ export default function rosette() {
     const cx = rand(-0.04, 1.04) * ctx.W;
     const cy = rand(-0.04, 1.04) * ctx.H;
     const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
-    const layers = ri(1, 3),
-      bl = chance(0.4) ? blendMode() : null;
+    const layers = ri(1, 3);
+    const bl = chance(0.4) ? blendMode() : null;
     times(layers, L => {
-      const petals = pick([6, 8, 10, 12]),
-        pr = ctx.S * (0.15 + L * 0.1),
-        pw = pr * rand(0.42, 0.72),
-        ph = pr * rand(1.4, 1.8);
+      const petals = pick([6, 8, 10, 12]);
+      const pr = ctx.S * (0.15 + L * 0.1);
+      const pw = pr * rand(0.42, 0.72);
+      const ph = pr * rand(1.4, 1.8);
       times(petals, i => {
-        const ang = (i / petals) * 360 + L * 15,
-          x = cx + Math.cos((ang * Math.PI) / 180) * pr * 0.5,
-          y = cy + Math.sin((ang * Math.PI) / 180) * pr * 0.5;
+        const ang = (i / petals) * 360 + L * 15;
+        const x = cx + Math.cos((ang * Math.PI) / 180) * pr * 0.5;
+        const y = cy + Math.sin((ang * Math.PI) / 180) * pr * 0.5;
         box({
           x,
           y,

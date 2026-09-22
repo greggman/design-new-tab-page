@@ -14,9 +14,9 @@ import {
 // by a sine. The regular pattern bending over an invisible bulge is the core op-art illusion.
 const NS = 'http://www.w3.org/2000/svg';
 export default function checkerWarp() {
-  const cols = ri(8, 16),
-    rows = ri(6, 12),
-    grad = chance(0.4);
+  const cols = ri(8, 16);
+  const rows = ri(6, 12);
+  const grad = chance(0.4);
   // The two colours have to be genuinely far apart, or the whole canvas reads as one flat colour. Picking any two
   // palette members didn't guarantee that — accent can duplicate a POOL colour outright, and near-neighbours in
   // lightness and hue are common — so 17 in 80 renders came out near-solid. The gradient needs the higher bar, and
@@ -56,8 +56,8 @@ export default function checkerWarp() {
     }
     return e;
   };
-  const xs = edges(cols, ctx.W, rand(0, 6.28)),
-    ys = edges(rows, ctx.H, rand(0, 6.28));
+  const xs = edges(cols, ctx.W, rand(0, 6.28));
+  const ys = edges(rows, ctx.H, rand(0, 6.28));
   // SVG rects with crispEdges, not a div per cell. Each div was positioned with a centring transform and animated,
   // so its edges were rasterised with sub-pixel anti-aliasing: two soft edges meeting don't fill the pixel and the
   // ground shows through as a hairline seam — invisible between two similar colours, obvious once the colours are
@@ -67,17 +67,17 @@ export default function checkerWarp() {
   svg.setAttribute('shape-rendering', 'crispEdges');
   // Cells reveal in whichever order grid() picks. Rather than animating every rect, cells are dropped into a couple
   // of dozen buckets by reveal time and each bucket is one animated group — only ~24 animations however large the grid.
-  const B = Math.min(24, cols * rows),
-    dur = 0.9,
-    groups = Array.from({length: B}, (_, k) => {
-      const g = document.createElementNS(NS, 'g');
-      g.style.setProperty('--t0', 'none');
-      g.style.setProperty('--t1', 'none');
-      g.style.setProperty('--op', '1');
-      g.style.animation = `fin .45s ease ${((k / B) * dur).toFixed(3)}s both`;
-      svg.appendChild(g);
-      return g;
-    });
+  const B = Math.min(24, cols * rows);
+  const dur = 0.9;
+  const groups = Array.from({length: B}, (_, k) => {
+    const g = document.createElementNS(NS, 'g');
+    g.style.setProperty('--t0', 'none');
+    g.style.setProperty('--t1', 'none');
+    g.style.setProperty('--op', '1');
+    g.style.animation = `fin .45s ease ${((k / B) * dur).toFixed(3)}s both`;
+    svg.appendChild(g);
+    return g;
+  });
   grid(cols, rows, (c, r, rank, t) => {
     // (cols−1)/(rows−1) so the far corner actually reaches b; over cols/rows the ramp stopped short at ~0.9
     const col = grad

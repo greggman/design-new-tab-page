@@ -17,9 +17,9 @@ import {
 
 // Pointed ogee leaf between a `tip` end and a wide `base` end (base can be above OR below the tip).
 function ogee(cx, tipY, baseY, w, p) {
-  const hw = w / 2,
-    h = baseY - tipY,
-    midY = tipY + h * p.mid;
+  const hw = w / 2;
+  const h = baseY - tipY;
+  const midY = tipY + h * p.mid;
   return (
     `M ${cx} ${tipY}` +
     ` C ${cx + hw * p.tip} ${tipY + h * p.shoulder} ${cx + hw * p.side} ${midY - h * 0.12} ${cx + hw * p.side} ${midY}` +
@@ -29,9 +29,9 @@ function ogee(cx, tipY, baseY, w, p) {
   );
 }
 function veins(s, cx, tipY, baseY, w, style, n, col, vw, p) {
-  const h = baseY - tipY,
-    hw = w / 2,
-    f = v => v.toFixed(1);
+  const h = baseY - tipY;
+  const hw = w / 2;
+  const f = v => v.toFixed(1);
   s.node('path', {
     d: `M ${f(cx)} ${f(baseY)} L ${f(cx)} ${f(tipY + h * 0.1)}`,
     stroke: col,
@@ -40,10 +40,10 @@ function veins(s, cx, tipY, baseY, w, style, n, col, vw, p) {
     'stroke-linecap': 'round',
   });
   for (let i = 1; i <= n; i++) {
-    const t = i / (n + 1),
-      ex = hw * p.side * 0.85 * t,
-      ey = tipY + h * (0.12 + 0.5 * (1 - t)),
-      qy = baseY - h * 0.45;
+    const t = i / (n + 1);
+    const ex = hw * p.side * 0.85 * t;
+    const ey = tipY + h * (0.12 + 0.5 * (1 - t));
+    const qy = baseY - h * 0.45;
     const seg = (sx, d) =>
       s.node('path', {
         d,
@@ -76,20 +76,20 @@ export default function artDeco() {
   // canvas size and its aspect: at cols=3 on a landscape window each leaf came out 480x720px and the whole
   // design was FOUR motifs, while cols=8 in portrait gave 74. Same parameter, wildly different density.
   const cell = ctx.S / ri(4, 9);
-  const cols = Math.max(3, Math.round(ctx.W / cell)),
-    cw = ctx.W / cols;
+  const cols = Math.max(3, Math.round(ctx.W / cell));
+  const cw = ctx.W / cols;
   // Cap the leaf height too, or a tall leaf on a short canvas leaves barely two rows.
-  const leafH = Math.min(cw * rand(1.1, 2.0), ctx.H / 2.4),
-    overlap = rand(0.8, 1.0),
-    lwf = rand(0.8, 0.99);
+  const leafH = Math.min(cw * rand(1.1, 2.0), ctx.H / 2.4);
+  const overlap = rand(0.8, 1.0);
+  const lwf = rand(0.8, 0.99);
   const p = {
     mid: rand(0.38, 0.5),
     side: rand(0.84, 1.02),
     tip: rand(0.5, 0.85),
     shoulder: rand(0.05, 0.16),
   };
-  const orient = pick(['up', 'down', 'alt', 'alt']),
-    stagger = pick([0, 0.5, 0.5, 0.33]);
+  const orient = pick(['up', 'down', 'alt', 'alt']);
+  const stagger = pick([0, 0.5, 0.5, 0.33]);
   // A plain filled leaf is the boring case — flat colour, no ornament, nothing Deco about it. 'none' is now
   // rare, and two interior treatments are added: nested concentric outlines and a contrasting inner core.
   const veinStyle = wpick([
@@ -102,15 +102,15 @@ export default function artDeco() {
   const nv = clamp(Math.round(cw / 38), 1, 4); // fewer veins on a small leaf, or it turns to mush
   const colorMode = pick(['col', 'col', 'random', 'grad', 'mirror']);
   const accent = onGround(ctx.P.accent);
-  const bead = chance(0.45),
-    beadCol = onGround(mix(ctx.P.accent, ground, 0.1)); // beads sit in the channels, on the ground
+  const bead = chance(0.45);
+  const beadCol = onGround(mix(ctx.P.accent, ground, 0.1)); // beads sit in the channels, on the ground
   // Veins and nested outlines take one colour per render — dark ink or a paper tone — but they sit on the
   // LEAVES, not the ground, and the leaves now land anywhere in lightness. So that colour is re-checked
   // against each leaf it's drawn on; it keeps its hue and only its lightness moves where a leaf is too close.
-  const veinBase = chance(0.7) ? mix(ink, ground, 0.1) : mix(ground, ink, 0.04),
-    veinOn = leaf => readable([veinBase], leaf, 0.22)[0];
-  const s = svgRoot(),
-    vw = Math.max(1, cw * rand(0.005, 0.01));
+  const veinBase = chance(0.7) ? mix(ink, ground, 0.1) : mix(ground, ink, 0.04);
+  const veinOn = leaf => readable([veinBase], leaf, 0.22)[0];
+  const s = svgRoot();
+  const vw = Math.max(1, cw * rand(0.005, 0.01));
   // Every mode is passed through onGround: `grad` interpolates between two palette colours, and if one sits
   // lighter than the ground and the other darker, the leaves halfway down pass straight through the ground.
   const colorFor = (c, y) =>
@@ -126,15 +126,15 @@ export default function artDeco() {
               : pick(cs),
     );
   for (let c = 0; c < cols; c++) {
-    const cx = (c + 0.5) * cw,
-      start = -leafH - (c % 2 ? leafH * stagger : 0);
+    const cx = (c + 0.5) * cw;
+    const start = -leafH - (c % 2 ? leafH * stagger : 0);
     let mi = 0;
     for (let y = start; y < ctx.H + leafH; y += leafH * overlap, mi++) {
       const up =
         orient === 'up' ? true : orient === 'down' ? false : mi % 2 === 0;
-      const tipY = up ? y : y + leafH,
-        baseY = up ? y + leafH : y,
-        col = colorFor(c, y);
+      const tipY = up ? y : y + leafH;
+      const baseY = up ? y + leafH : y;
+      const col = colorFor(c, y);
       const w = cw * lwf;
       s.node('path', {
         d: ogee(cx, tipY, baseY, w, p),
@@ -144,9 +144,9 @@ export default function artDeco() {
       });
       // A smaller leaf concentric with this one, at scale t.
       const inner = t => {
-        const h = baseY - tipY,
-          ih = h * t,
-          it = tipY + (h - ih) / 2;
+        const h = baseY - tipY;
+        const ih = h * t;
+        const it = tipY + (h - ih) / 2;
         return ogee(cx, it, it + ih, w * t, p);
       };
       if (veinStyle === 'nested')
@@ -159,12 +159,12 @@ export default function artDeco() {
           });
       else if (veinStyle === 'core') {
         // the core sits on the leaf, so it has to read against the leaf — same colour and 'core' is just 'none'
-        const t1 = rand(0.5, 0.68),
-          core = readable(
-            [mix(cs[(c + 2) % cs.length], col, 0.15)],
-            col,
-            0.15,
-          )[0];
+        const t1 = rand(0.5, 0.68);
+        const core = readable(
+          [mix(cs[(c + 2) % cs.length], col, 0.15)],
+          col,
+          0.15,
+        )[0];
         s.node('path', {
           d: inner(t1),
           fill: core,
@@ -177,9 +177,9 @@ export default function artDeco() {
         veins(s, cx, tipY, baseY, w, veinStyle, nv, veinOn(col), vw, p);
       // Bead in the channel between columns — the small linking ornament Deco borders always carry.
       if (bead && c < cols - 1) {
-        const bx = (c + 1) * cw,
-          by = up ? baseY : tipY,
-          r = cw * 0.07;
+        const bx = (c + 1) * cw;
+        const by = up ? baseY : tipY;
+        const r = cw * 0.07;
         s.node('path', {
           d: `M ${bx} ${by - r} L ${bx + r * 0.62} ${by} L ${bx} ${by + r} L ${bx - r * 0.62} ${by} Z`,
           fill: beadCol,

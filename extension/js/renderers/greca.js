@@ -32,8 +32,8 @@ const poly = pts => `M${pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L')}`;
 
 // a staircase between two corners of a cell, as a polyline of n treads
 function stair(x, y, s, n, flip) {
-  const pts = [],
-    step = s / n;
+  const pts = [];
+  const step = s / n;
   for (let i = 0; i < n; i++) {
     pts.push([x + i * step, y + (flip ? s - i * step : i * step)]);
     pts.push([x + (i + 1) * step, y + (flip ? s - i * step : i * step)]);
@@ -46,10 +46,10 @@ function stair(x, y, s, n, flip) {
 // every point shares an x or a y with the one before it, which is the whole character of a greca.
 function fretUnit(x, y, w, h, turns) {
   const inset = Math.min(w * 0.12, h * 0.16);
-  let L = x + w * 0.1,
-    T = y + h * 0.16,
-    R = x + w * 0.52,
-    B = y + h * 0.84;
+  let L = x + w * 0.1;
+  let T = y + h * 0.16;
+  let R = x + w * 0.52;
+  let B = y + h * 0.84;
   const hook = [[L, B]];
   for (let k = 0; k < turns; k++) {
     hook.push([L, T], [R, T], [R, B - inset]);
@@ -62,12 +62,12 @@ function fretUnit(x, y, w, h, turns) {
   }
   // The step pyramid beside it: build the climb, then mirror it about the apex, so both flanks are stairs.
   // Walking the descent with its own loop is what put a diagonal down one side.
-  const px = x + w * 0.6,
-    pw = w * 0.34,
-    n = 3,
-    tread = pw / (n * 2),
-    rise = (h * 0.68) / n,
-    base = y + h * 0.84;
+  const px = x + w * 0.6;
+  const pw = w * 0.34;
+  const n = 3;
+  const tread = pw / (n * 2);
+  const rise = (h * 0.68) / n;
+  const base = y + h * 0.84;
   const up = [[px, base]];
   for (let i = 0; i < n; i++)
     up.push(
@@ -91,9 +91,9 @@ const PANELS = {
     stair(x + s * 0.1, y + s * 0.1, s * 0.8, ri(3, 5), chance(0.5)),
   ],
   zigzag: (x, y, s) => {
-    const n = ri(2, 3),
-      pts = [],
-      step = (s * 0.8) / (n * 2);
+    const n = ri(2, 3);
+    const pts = [];
+    const step = (s * 0.8) / (n * 2);
     for (let i = 0; i <= n * 2; i++)
       pts.push([x + s * 0.1 + i * step, y + s * (i % 2 ? 0.25 : 0.75)]);
     return [pts];
@@ -101,10 +101,10 @@ const PANELS = {
   hook: (x, y, s) => {
     // a single square spiral
     const pts = [[x + s * 0.12, y + s * 0.88]];
-    let l = x + s * 0.12,
-      r = x + s * 0.88,
-      t = y + s * 0.12,
-      b = y + s * 0.88;
+    let l = x + s * 0.12;
+    let r = x + s * 0.88;
+    let t = y + s * 0.12;
+    let b = y + s * 0.88;
     const inset = s * 0.22;
     for (let k = 0; k < 2 && r - l > inset; k++) {
       pts.push([l, t], [r, t], [r, b - inset * 0.0]);
@@ -118,8 +118,8 @@ const PANELS = {
   },
   terrace: (x, y, s) => {
     // stacked terraces, the pyramid in plan
-    const out = [],
-      n = ri(2, 3);
+    const out = [];
+    const n = ri(2, 3);
     for (let i = 0; i < n; i++) {
       const m = s * (0.12 + i * 0.13);
       out.push([
@@ -132,8 +132,8 @@ const PANELS = {
   },
   cross: (x, y, s) => {
     // the stepped cross
-    const a = s * 0.18,
-      c = s / 2;
+    const a = s * 0.18;
+    const c = s / 2;
     return [
       [
         [x + c - a, y + s * 0.12],
@@ -156,12 +156,12 @@ const PANELS = {
 
 export default function greca() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   const pool = [...fg, ink].filter(c => labDist(c, ground) > 0.22);
   const cs = shuffle(pool.length ? pool : [...fg, ink]);
-  const carve = cs[0],
-    second = cs[1 % cs.length];
+  const carve = cs[0];
+  const second = cs[1 % cs.length];
   const [gL, gC, gHu] = hexToOklch(ground);
   const shadow = oklchToHex(
     gL > 0.5 ? Math.max(0.05, gL - 0.22) : Math.min(0.95, gL + 0.16),
@@ -195,14 +195,14 @@ export default function greca() {
 
   if (mode === 'maze') {
     // the stepped answer to the ╱╲ maze: one staircase per cell, in one of the two diagonals
-    const cell = S / ri(5, 11),
-      cols = Math.ceil(W / cell) + 1,
-      rows = Math.ceil(H / cell) + 1;
-    const ox = (W - cols * cell) / 2,
-      oy = (H - rows * cell) / 2;
-    const treads = ri(2, 4),
-      w = cell * rand(0.16, 0.26),
-      two = chance(0.35);
+    const cell = S / ri(5, 11);
+    const cols = Math.ceil(W / cell) + 1;
+    const rows = Math.ceil(H / cell) + 1;
+    const ox = (W - cols * cell) / 2;
+    const oy = (H - rows * cell) / 2;
+    const treads = ri(2, 4);
+    const w = cell * rand(0.16, 0.26);
+    const two = chance(0.35);
     grid(
       cols,
       rows,
@@ -220,18 +220,18 @@ export default function greca() {
   }
 
   if (mode === 'frieze') {
-    const rows = ri(3, 6),
-      bh = H / rows,
-      per = Math.max(2, Math.round(W / (bh * rand(1.1, 1.8))));
-    const uw = W / per,
-      w = bh * rand(0.1, 0.16);
+    const rows = ri(3, 6);
+    const bh = H / rows;
+    const per = Math.max(2, Math.round(W / (bh * rand(1.1, 1.8))));
+    const uw = W / per;
+    const w = bh * rand(0.1, 0.16);
     rrange(
       0,
       rows,
       r => {
-        const y = r * bh,
-          mirror = r % 2 === 1,
-          col = r % 2 ? second : carve;
+        const y = r * bh;
+        const mirror = r % 2 === 1;
+        const col = r % 2 ? second : carve;
         const fix = pts =>
           mirror ? pts.map(([px, py]) => [px, 2 * y + bh - py]) : pts;
         band(
@@ -263,21 +263,21 @@ export default function greca() {
   }
 
   // mosaic: panels of stone, each carved with one motif
-  const cell = S / ri(3, 6),
-    cols = Math.ceil(W / cell) + 1,
-    rows = Math.ceil(H / cell) + 1;
-  const ox = (W - cols * cell) / 2,
-    oy = (H - rows * cell) / 2,
-    gap = cell * 0.06;
+  const cell = S / ri(3, 6);
+  const cols = Math.ceil(W / cell) + 1;
+  const rows = Math.ceil(H / cell) + 1;
+  const ox = (W - cols * cell) / 2;
+  const oy = (H - rows * cell) / 2;
+  const gap = cell * 0.06;
   const vocab = shuffle(Object.keys(PANELS)).slice(0, ri(2, 4));
   const w = cell * rand(0.09, 0.14);
   grid(
     cols,
     rows,
     (i, j) => {
-      const x = ox + i * cell + gap / 2,
-        y = oy + j * cell + gap / 2,
-        s = cell - gap;
+      const x = ox + i * cell + gap / 2;
+      const y = oy + j * cell + gap / 2;
+      const s = cell - gap;
       // each stone a shade off its neighbours
       svg.node('rect', {
         x: f1(x),

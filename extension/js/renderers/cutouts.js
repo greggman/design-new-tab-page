@@ -25,8 +25,8 @@ import {
 // the shape takes the composition colour that clears every one of them (a shape straddling two sheets has to
 // read on both). Only if none does is a colour searched for, keeping hue where it can.
 
-const TAU = Math.PI * 2,
-  f = v => v.toFixed(1);
+const TAU = Math.PI * 2;
+const f = v => v.toFixed(1);
 const rot = ([x, y], a) => [
   x * Math.cos(a) - y * Math.sin(a),
   x * Math.sin(a) + y * Math.cos(a),
@@ -34,8 +34,8 @@ const rot = ([x, y], a) => [
 const area = pts => {
   let s = 0;
   for (let i = 0; i < pts.length; i++) {
-    const p = pts[i],
-      q = pts[(i + 1) % pts.length];
+    const p = pts[i];
+    const q = pts[(i + 1) % pts.length];
     s += p[0] * q[1] - q[0] * p[1];
   }
   return s / 2;
@@ -43,27 +43,27 @@ const area = pts => {
 const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 // Smooth closed curve: each control point is a quadratic control, the curve runs through the midpoints.
 const closedD = pts => {
-  const n = pts.length,
-    m0 = mid(pts[n - 1], pts[0]);
+  const n = pts.length;
+  const m0 = mid(pts[n - 1], pts[0]);
   let d = `M${f(m0[0])} ${f(m0[1])}`;
   for (let i = 0; i < n; i++) {
-    const p = pts[i],
-      m = mid(p, pts[(i + 1) % n]);
+    const p = pts[i];
+    const m = mid(p, pts[(i + 1) % n]);
     d += `Q${f(p[0])} ${f(p[1])} ${f(m[0])} ${f(m[1])}`;
   }
   return `${d}Z`;
 };
 // The same curve flattened, for hit-testing what the shape sits on.
 const flatten = pts => {
-  const n = pts.length,
-    out = [];
+  const n = pts.length;
+  const out = [];
   for (let i = 0; i < n; i++) {
-    const a = mid(pts[(i - 1 + n) % n], pts[i]),
-      c = pts[i],
-      b = mid(pts[i], pts[(i + 1) % n]);
+    const a = mid(pts[(i - 1 + n) % n], pts[i]);
+    const c = pts[i];
+    const b = mid(pts[i], pts[(i + 1) % n]);
     for (let k = 0; k < 4; k++) {
-      const t = k / 4,
-        u = 1 - t;
+      const t = k / 4;
+      const u = 1 - t;
       out.push([
         u * u * a[0] + 2 * u * t * c[0] + t * t * b[0],
         u * u * a[1] + 2 * u * t * c[1] + t * t * b[1],
@@ -81,8 +81,8 @@ const flatten = pts => {
 const inPoly = (x, y, P) => {
   let c = false;
   for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-    const [xi, yi] = P[i],
-      [xj, yj] = P[j];
+    const [xi, yi] = P[i];
+    const [xj, yj] = P[j];
     if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
       c = !c;
   }
@@ -107,26 +107,26 @@ const wobbler = (amp, per = 1) => {
 // A tapered ribbon along an axis polyline: one side out, a tip, the other side back, a base. `wl`/`wr` give the
 // half-width at u in 0..1. The axis must bend gently relative to the width, or the inner side folds over itself.
 function ribbon(axis, wl, wr, tipExt = 0, baseExt = 0) {
-  const n = axis.length,
-    L = [],
-    R = [];
+  const n = axis.length;
+  const L = [];
+  const R = [];
   const tan = i => {
-    const a = axis[Math.max(0, i - 1)],
-      b = axis[Math.min(n - 1, i + 1)],
-      l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const a = axis[Math.max(0, i - 1)];
+    const b = axis[Math.min(n - 1, i + 1)];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     return [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
   };
   for (let i = 1; i < n - 1; i++) {
-    const u = i / (n - 1),
-      [tx, ty] = tan(i),
-      p = axis[i];
+    const u = i / (n - 1);
+    const [tx, ty] = tan(i);
+    const p = axis[i];
     L.push([p[0] - ty * wl(u), p[1] + tx * wl(u)]);
     R.push([p[0] + ty * wr(u), p[1] - tx * wr(u)]);
   }
-  const [ex, ey] = tan(n - 1),
-    [bx, by] = tan(0),
-    e = axis[n - 1],
-    b = axis[0];
+  const [ex, ey] = tan(n - 1);
+  const [bx, by] = tan(0);
+  const e = axis[n - 1];
+  const b = axis[0];
   return [
     ...L,
     [e[0] + ex * tipExt, e[1] + ey * tipExt],
@@ -151,22 +151,22 @@ const axisOf = (p, a, len, bend, n = 12) => {
 const SHAPES = {
   // Palmate leaf / flower: rounded lobes of unequal size around a centre, with sharp scissor notches between.
   lobed() {
-    const n = ri(4, 8),
-      w = wobbler(0.05),
-      pts = [],
-      full = chance(0.5),
-      span = full ? TAU : rand(4.2, 5.4),
-      a0 = full ? 0 : Math.PI / 2 + (TAU - span) / 2;
+    const n = ri(4, 8);
+    const w = wobbler(0.05);
+    const pts = [];
+    const full = chance(0.5);
+    const span = full ? TAU : rand(4.2, 5.4);
+    const a0 = full ? 0 : Math.PI / 2 + (TAU - span) / 2;
     const cuts = [0];
     for (let i = 1; i < n; i++) cuts.push(i + rand(-0.28, 0.28));
     cuts.push(n);
     const deep = rand(0.22, 0.5);
     for (let i = 0; i < n; i++) {
-      const A = a0 + (span * cuts[i]) / n,
-        B = a0 + (span * cuts[i + 1]) / n,
-        tip = rand(0.72, 1),
-        sk = rand(0.35, 0.65),
-        T = A + (B - A) * sk;
+      const A = a0 + (span * cuts[i]) / n;
+      const B = a0 + (span * cuts[i + 1]) / n;
+      const tip = rand(0.72, 1);
+      const sk = rand(0.35, 0.65);
+      const T = A + (B - A) * sk;
       if (full || i > 0) pts.push([A, deep * rand(0.8, 1.2)]);
       pts.push(
         [A + (T - A) * 0.35, tip * rand(0.7, 0.85)],
@@ -189,20 +189,20 @@ const SHAPES = {
   },
   // Starburst: many points of unequal length on irregular spacing.
   star() {
-    const n = ri(7, 16),
-      w = wobbler(0.12),
-      pts = [],
-      inner = rand(0.28, 0.45),
-      off = rand(0, TAU);
+    const n = ri(7, 16);
+    const w = wobbler(0.12);
+    const pts = [];
+    const inner = rand(0.28, 0.45);
+    const off = rand(0, TAU);
     const ang = Array.from(
       {length: n},
       (_, i) => off + ((i + rand(-0.25, 0.25)) * TAU) / n,
     );
     for (let i = 0; i < n; i++) {
-      const a = ang[i],
-        b = i + 1 < n ? ang[i + 1] : ang[0] + TAU,
-        r = rand(0.65, 1.05) * (1 + w(i / n)),
-        sp = (b - a) * rand(0.03, 0.08);
+      const a = ang[i];
+      const b = i + 1 < n ? ang[i + 1] : ang[0] + TAU;
+      const r = rand(0.65, 1.05) * (1 + w(i / n));
+      const sp = (b - a) * rand(0.03, 0.08);
       pts.push(
         [a - sp, r],
         [a + sp, r * 0.97],
@@ -213,10 +213,16 @@ const SHAPES = {
   },
   // Algae frond: a bending stem with fat, round-ended finger lobes alternating up it, shrinking toward the tip.
   frond() {
-    const len = 2,
-      bend = rand(-0.7, 0.7),
-      stem = axisOf([0, 1], -Math.PI / 2 + rand(-0.25, 0.25), len, bend, 16),
-      sw = rand(0.07, 0.11);
+    const len = 2;
+    const bend = rand(-0.7, 0.7);
+    const stem = axisOf(
+      [0, 1],
+      -Math.PI / 2 + rand(-0.25, 0.25),
+      len,
+      bend,
+      16,
+    );
+    const sw = rand(0.07, 0.11);
     const loops = [
       ribbon(
         stem,
@@ -226,9 +232,9 @@ const SHAPES = {
         0,
       ),
     ];
-    const m = ri(5, 9),
-      lobeLen = rand(0.75, 1.1),
-      fat = rand(0.2, 0.3);
+    const m = ri(5, 9);
+    const lobeLen = rand(0.75, 1.1);
+    const fat = rand(0.2, 0.3);
     // Mitten profile: narrow where it leaves the stem, fullest past the middle, a round end rather than a point.
     const mitten = (W, c) => u =>
       u < c
@@ -236,17 +242,17 @@ const SHAPES = {
         : W * Math.sqrt(Math.max(0, 1 - ((u - c) / (1 - c)) ** 2)) + W * 0.02;
     let side = pick([1, -1]);
     for (let i = 0; i < m; i++) {
-      const t = 0.06 + (0.86 * (i + rand(0.15, 0.85))) / m,
-        k = Math.floor(t * (stem.length - 1)),
-        p = stem[k],
-        q = stem[Math.min(stem.length - 1, k + 1)];
-      const h = Math.atan2(q[1] - p[1], q[0] - p[0]),
-        ll = lobeLen * (1 - 0.6 * t) * rand(0.75, 1.15),
-        a = h + side * rand(0.7, 1.2);
-      const W = ll * fat * rand(0.8, 1.2),
-        asym = rand(0.7, 1.3),
-        c = rand(0.45, 0.7),
-        prof = mitten(W, c);
+      const t = 0.06 + (0.86 * (i + rand(0.15, 0.85))) / m;
+      const k = Math.floor(t * (stem.length - 1));
+      const p = stem[k];
+      const q = stem[Math.min(stem.length - 1, k + 1)];
+      const h = Math.atan2(q[1] - p[1], q[0] - p[0]);
+      const ll = lobeLen * (1 - 0.6 * t) * rand(0.75, 1.15);
+      const a = h + side * rand(0.7, 1.2);
+      const W = ll * fat * rand(0.8, 1.2);
+      const asym = rand(0.7, 1.3);
+      const c = rand(0.45, 0.7);
+      const prof = mitten(W, c);
       loops.push(
         ribbon(
           axisOf(p, a, ll, -side * rand(0.1, 0.7), 10),
@@ -258,10 +264,10 @@ const SHAPES = {
       );
       side = chance(0.85) ? -side : side;
     }
-    const e = stem[stem.length - 1],
-      pe = stem[stem.length - 2],
-      W = lobeLen * 0.45 * fat,
-      prof = mitten(W, 0.55);
+    const e = stem[stem.length - 1];
+    const pe = stem[stem.length - 2];
+    const W = lobeLen * 0.45 * fat;
+    const prof = mitten(W, 0.55);
     loops.push(
       ribbon(
         axisOf(
@@ -282,27 +288,27 @@ const SHAPES = {
   // Coral: a short trunk forking three or four times, the branches thinning and ending in rounded knobs. Enough
   // generations that it reads as a colony — at two forks a branching form starts to look like a figure.
   coral() {
-    const loops = [],
-      depth = wpick([
-        [3, 3],
-        [4, 1],
-      ]);
+    const loops = [];
+    const depth = wpick([
+      [3, 3],
+      [4, 1],
+    ]);
     const grow = (p, a, len, w, d) => {
-      const ax = axisOf(p, a, len, rand(-0.5, 0.5), 8),
-        knob = d === 0 ? rand(0.15, 0.5) : 0;
+      const ax = axisOf(p, a, len, rand(-0.5, 0.5), 8);
+      const knob = d === 0 ? rand(0.15, 0.5) : 0;
       const prof = u =>
         w * (1 - 0.25 * u + knob * Math.max(0, (u - 0.6) / 0.4) ** 2);
       loops.push(ribbon(ax, prof, prof, prof(1) * 0.9, w * 0.4));
       if (d === 0) return;
-      const e = ax[ax.length - 1],
-        h = Math.atan2(
-          e[1] - ax[ax.length - 2][1],
-          e[0] - ax[ax.length - 2][0],
-        ),
-        k = wpick([
-          [2, 6],
-          [3, 2],
-        ]);
+      const e = ax[ax.length - 1];
+      const h = Math.atan2(
+        e[1] - ax[ax.length - 2][1],
+        e[0] - ax[ax.length - 2][0],
+      );
+      const k = wpick([
+        [2, 6],
+        [3, 2],
+      ]);
       for (let i = 0; i < k; i++)
         grow(
           e,
@@ -334,14 +340,14 @@ const SHAPES = {
   },
   // Spray of long pointed leaves springing from one base.
   sheaf() {
-    const n = ri(3, 6),
-      loops = [],
-      fan = rand(1, 2.2);
+    const n = ri(3, 6);
+    const loops = [];
+    const fan = rand(1, 2.2);
     for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + (i / (n - 1) - 0.5) * fan + rand(-0.12, 0.12),
-        len = rand(1.3, 1.9),
-        W = len * rand(0.09, 0.15),
-        pk = rand(0.3, 0.5);
+      const a = -Math.PI / 2 + (i / (n - 1) - 0.5) * fan + rand(-0.12, 0.12);
+      const len = rand(1.3, 1.9);
+      const W = len * rand(0.09, 0.15);
+      const pk = rand(0.3, 0.5);
       const prof = u =>
         W *
         Math.pow(
@@ -365,42 +371,42 @@ const SHAPES = {
   },
   // Abstract boomerang / crescent: a fat ribbon along an arc, pointed at both ends.
   crescent() {
-    const span = rand(1.4, 2.8),
-      Rc = 1,
-      W = rand(0.2, 0.42),
-      a0 = -span / 2,
-      n = 14,
-      asym = rand(0.35, 0.65);
+    const span = rand(1.4, 2.8);
+    const Rc = 1;
+    const W = rand(0.2, 0.42);
+    const a0 = -span / 2;
+    const n = 14;
+    const asym = rand(0.35, 0.65);
     const axis = Array.from({length: n}, (_, i) => {
       const a = a0 + (span * i) / (n - 1);
       return [Math.cos(a) * Rc, Math.sin(a) * Rc];
     }).map(([x, y]) => [x - 0.6, y]);
-    const w = wobbler(0.12),
-      prof = u =>
-        W *
-        Math.pow(
-          Math.sin(
-            Math.PI *
-              Math.pow(clamp(u, 0.02, 0.98), Math.log(0.5) / Math.log(asym)),
-          ),
-          0.75,
-        ) *
-        (1 + w(u));
+    const w = wobbler(0.12);
+    const prof = u =>
+      W *
+      Math.pow(
+        Math.sin(
+          Math.PI *
+            Math.pow(clamp(u, 0.02, 0.98), Math.log(0.5) / Math.log(asym)),
+        ),
+        0.75,
+      ) *
+      (1 + w(u));
     return [ribbon(axis, prof, prof, 0.02, 0.02)];
   },
   // Big irregular blob with three to five soft lobes — the free abstract form.
   blob() {
-    const n = ri(3, 5),
-      w = wobbler(0.08),
-      pts = [],
-      ang = Array.from(
-        {length: n},
-        (_, i) => ((i + rand(-0.2, 0.2)) * TAU) / n,
-      );
+    const n = ri(3, 5);
+    const w = wobbler(0.08);
+    const pts = [];
+    const ang = Array.from(
+      {length: n},
+      (_, i) => ((i + rand(-0.2, 0.2)) * TAU) / n,
+    );
     for (let i = 0; i < n; i++) {
-      const a = ang[i],
-        b = i + 1 < n ? ang[i + 1] : ang[0] + TAU,
-        r = rand(0.75, 1.05);
+      const a = ang[i];
+      const b = i + 1 < n ? ang[i + 1] : ang[0] + TAU;
+      const r = rand(0.75, 1.05);
       pts.push(
         [a - (b - a) * 0.12, r * 0.92],
         [a + (b - a) * 0.1, r],
@@ -418,11 +424,11 @@ const SHAPES = {
   },
   // Small confetti: a lumpy rounded lozenge, used as filler between the big forms.
   chip() {
-    const n = ri(4, 6),
-      pts = [];
+    const n = ri(4, 6);
+    const pts = [];
     for (let i = 0; i < n; i++) {
-      const a = ((i + rand(-0.2, 0.2)) * TAU) / n,
-        r = rand(0.7, 1);
+      const a = ((i + rand(-0.2, 0.2)) * TAU) / n;
+      const r = rand(0.7, 1);
       pts.push([Math.cos(a) * r, Math.sin(a) * r * rand(0.5, 1)]);
     }
     return [pts];
@@ -431,16 +437,16 @@ const SHAPES = {
 
 export default function cutouts() {
   const {ground, gL} = groundScheme({minDist: 0.2});
-  const W = ctx.W,
-    H = ctx.H,
-    S = ctx.S;
+  const W = ctx.W;
+  const H = ctx.H;
+  const S = ctx.S;
   const src = [...new Set([ctx.P.accent, ...ctx.P.colors])];
   const [, gC, gH] = hexToOklch(ground);
 
   /* ---- the sheets. Field 0 is the painted ground; the rest are rectangles laid over it, with corners nudged
      a touch so they read as cut and pinned, not ruled. Outer edges run well past the canvas. ---- */
-  const J = () => rand(-1, 1) * S * 0.006,
-    out = S * 0.05;
+  const J = () => rand(-1, 1) * S * 0.006;
+  const out = S * 0.05;
   const quad = (x0, y0, x1, y1) => [
     [x0 + J(), y0 + J()],
     [x1 + J(), y0 + J()],
@@ -461,8 +467,8 @@ export default function cutouts() {
   const fieldCol = () => {
     // another sheet: a palette hue, clearly but not loudly apart
     for (let t = 0; t < 40; t++) {
-      const tonal = chance(0.4),
-        [, C, Hh] = tonal ? [0, gC, gH] : hexToOklch(pick(src));
+      const tonal = chance(0.4);
+      const [, C, Hh] = tonal ? [0, gC, gH] : hexToOklch(pick(src));
       const c = oklchToHex(
         clamp(gL + rand(-0.35, 0.35), 0.12, 0.96),
         C * rand(0.5, 1.1),
@@ -484,17 +490,17 @@ export default function cutouts() {
     },
   ];
   const cellsX = n => {
-    const w = Array.from({length: n}, () => rand(0.7, 1.3)),
-      s = w.reduce((a, b) => a + b);
+    const w = Array.from({length: n}, () => rand(0.7, 1.3));
+    const s = w.reduce((a, b) => a + b);
     let acc = 0;
     return [0, ...w.map(v => (acc += v) / s)];
   };
   let cells = null;
   if (layout === 'split') {
-    const c = fieldCol(),
-      vert = chance(W >= H ? 0.7 : 0.3),
-      at = rand(0.35, 0.65),
-      t = rand(-1, 1) * S * 0.02;
+    const c = fieldCol();
+    const vert = chance(W >= H ? 0.7 : 0.3);
+    const at = rand(0.35, 0.65);
+    const t = rand(-1, 1) * S * 0.02;
     fields.push({
       q: vert
         ? quad(W * at + t, -out, W + out, H + out)
@@ -509,12 +515,12 @@ export default function cutouts() {
       fields.at(-1).q[1][1] = H * at - t;
     }
   } else if (layout === 'checker') {
-    const cell = S * rand(0.3, 0.5),
-      nx = Math.max(2, Math.round(W / cell)),
-      ny = Math.max(2, Math.round(H / cell));
-    const xs = cellsX(nx).map(v => v * W),
-      ys = cellsX(ny).map(v => v * H),
-      cs = [fieldCol()];
+    const cell = S * rand(0.3, 0.5);
+    const nx = Math.max(2, Math.round(W / cell));
+    const ny = Math.max(2, Math.round(H / cell));
+    const xs = cellsX(nx).map(v => v * W);
+    const ys = cellsX(ny).map(v => v * H);
+    const cs = [fieldCol()];
     if (chance(0.35)) {
       const c2 = fieldCol();
       if (labDist(c2, cs[0]) > 0.1) cs.push(c2);
@@ -534,11 +540,11 @@ export default function cutouts() {
           });
       }
   } else if (layout === 'bands') {
-    const vert = W >= H ? chance(0.75) : chance(0.25),
-      len = vert ? W : H,
-      n = clamp(Math.round(len / (S * rand(0.35, 0.6))), 2, 6);
-    const ps = cellsX(n).map(v => v * len),
-      cs = [fieldCol()];
+    const vert = W >= H ? chance(0.75) : chance(0.25);
+    const len = vert ? W : H;
+    const n = clamp(Math.round(len / (S * rand(0.35, 0.6))), 2, 6);
+    const ps = cellsX(n).map(v => v * len);
+    const cs = [fieldCol()];
     for (let t = 0; t < 10 && cs.length < 2; t++) {
       const c = fieldCol();
       if (labDist(c, cs[0]) > 0.1) cs.push(c);
@@ -560,13 +566,13 @@ export default function cutouts() {
       });
     }
   } else if (layout === 'inset') {
-    const m = () => S * rand(0.05, 0.16),
-      c = fieldCol();
+    const m = () => S * rand(0.05, 0.16);
+    const c = fieldCol();
     fields.push({q: quad(m(), m(), W - m(), H - m()), c});
     if (chance(0.5)) {
-      const c2 = fieldCol(),
-        x = rand(0.1, 0.5) * W,
-        y = rand(0.1, 0.5) * H;
+      const c2 = fieldCol();
+      const x = rand(0.1, 0.5) * W;
+      const y = rand(0.1, 0.5) * H;
       if (labDist(c2, c) > 0.1)
         fields.push({
           q: quad(x, y, x + rand(0.25, 0.45) * W, y + rand(0.25, 0.45) * H),
@@ -591,14 +597,14 @@ export default function cutouts() {
   cand.push(oklchToHex(0.96, 0.015, gH), oklchToHex(0.16, 0.03, gH));
   const minTo = (c, cols) => Math.min(...cols.map(x => labDist(c, x)));
   const scored = cand.map(c => [c, minTo(c, fieldCols), hexToOklch(c)[1]]);
-  const top = Math.max(...scored.map(o => o[1])),
-    bar = Math.min(0.24, top * 0.9);
+  const top = Math.max(...scored.map(o => o[1]));
+  const bar = Math.min(0.24, top * 0.9);
   const nCols = wpick([
-      [1, 2],
-      [2, 4],
-      [3, 3],
-    ]),
-    comp = [];
+    [1, 2],
+    [2, 4],
+    [3, 3],
+  ]);
+  const comp = [];
   // Random among everything that clears the sheets, leaning toward chroma — ranking by contrast alone always
   // lands on near-white and near-black, and the form reads as a silhouette rather than as coloured paper.
   let pool = scored.filter(o => o[1] >= bar);
@@ -662,8 +668,8 @@ export default function cutouts() {
         ),
         0.8,
       );
-    const small = Math.round(((W * H) / (S * S)) * rand(5, 14)),
-      filler = pick([['chip'], ['star'], ['chip', 'star']]);
+    const small = Math.round(((W * H) / (S * S)) * rand(5, 14));
+    const filler = pick([['chip'], ['star'], ['chip', 'star']]);
     for (
       let t = 0, k = placed.length + small;
       t < 400 && placed.length < k;
@@ -677,8 +683,8 @@ export default function cutouts() {
         1.3,
       );
   } else {
-    const cell = S * rand(0.2, 0.32),
-      n = Math.round((W * H) / (cell * cell));
+    const cell = S * rand(0.2, 0.32);
+    const n = Math.round((W * H) / (cell * cell));
     for (let t = 0; t < n * 30 && placed.length < n; t++)
       tryPlace(
         rand(-0.02, 1.02) * W,
@@ -698,8 +704,8 @@ export default function cutouts() {
   }
 
   /* ---- build, colour and draw each shape ---- */
-  const svg = svgRoot(),
-    NS = 'http://www.w3.org/2000/svg';
+  const svg = svgRoot();
+  const NS = 'http://www.w3.org/2000/svg';
   const mk = (d, fill, delay, t0) => {
     const e = document.createElementNS(NS, 'path');
     e.setAttribute('d', d);
@@ -718,10 +724,10 @@ export default function cutouts() {
     const e = mk(d, o.c, i * 0.04, 'none');
     e.dataset.field = '1';
   });
-  const drawn = [],
-    order = shuffle(placed).sort(
-      (a, b) => (a.kind === 'chip') - (b.kind === 'chip'),
-    );
+  const drawn = [];
+  const order = shuffle(placed).sort(
+    (a, b) => (a.kind === 'chip') - (b.kind === 'chip'),
+  );
   order.forEach((p, idx) => {
     const a =
       rand(0, TAU) *
@@ -729,19 +735,22 @@ export default function cutouts() {
         ? rand(0, 0.35)
         : 1) *
       (chance(0.5) ? 1 : -1);
-    const flip = chance(0.5) ? -1 : 1,
-      sc = p.r;
-    const raw = SHAPES[p.kind](),
-      all = raw.flat();
+    const flip = chance(0.5) ? -1 : 1;
+    const sc = p.r;
+    const raw = SHAPES[p.kind]();
+    const all = raw.flat();
     // Recentre on the bounding box and scale its longer half-side to 1, so every kind honours its placement radius.
     const bx = [
-        Math.min(...all.map(q => q[0])),
-        Math.max(...all.map(q => q[0])),
-      ],
-      by = [Math.min(...all.map(q => q[1])), Math.max(...all.map(q => q[1]))];
-    const cx = (bx[0] + bx[1]) / 2,
-      cy = (by[0] + by[1]) / 2,
-      k = 2 / Math.max(bx[1] - bx[0], by[1] - by[0]);
+      Math.min(...all.map(q => q[0])),
+      Math.max(...all.map(q => q[0])),
+    ];
+    const by = [
+      Math.min(...all.map(q => q[1])),
+      Math.max(...all.map(q => q[1])),
+    ];
+    const cx = (bx[0] + bx[1]) / 2;
+    const cy = (by[0] + by[1]) / 2;
+    const k = 2 / Math.max(bx[1] - bx[0], by[1] - by[0]);
     const loops = raw
       .map(l =>
         l.map(([x, y]) => {
@@ -751,10 +760,10 @@ export default function cutouts() {
       )
       .map(l => (area(l) < 0 ? l.reverse() : l)); // one winding for every loop, so the union fills solid
     const flat = loops.map(flatten);
-    let x0 = Infinity,
-      y0 = Infinity,
-      x1 = -Infinity,
-      y1 = -Infinity;
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
     for (const l of flat)
       for (const [x, y] of l) {
         x0 = Math.min(x0, x);
@@ -763,8 +772,8 @@ export default function cutouts() {
         y1 = Math.max(y1, y);
       }
     // What the shape actually sits on: sample inside its outline, take the sheet (or earlier shape) under each.
-    const under = new Map(),
-      st = Math.max(2, Math.max(x1 - x0, y1 - y0) / 22);
+    const under = new Map();
+    const st = Math.max(2, Math.max(x1 - x0, y1 - y0) / 22);
     const pts = flat.flatMap(l => l.filter((_, i) => i % 2 === 0)); // the outline too: thin tips can fall between grid samples
     for (let y = Math.max(0, y0); y <= Math.min(H, y1); y += st)
       for (let x = Math.max(0, x0); x <= Math.min(W, x1); x += st)
@@ -800,13 +809,13 @@ export default function cutouts() {
       )
         under.set(q.c, 0.32);
     if (!under.size) return;
-    const surf = [...under],
-      margin = o => Math.min(...surf.map(([x, t]) => labDist(o, x) - t));
+    const surf = [...under];
+    const margin = o => Math.min(...surf.map(([x, t]) => labDist(o, x) - t));
     let c = shuffle(comp).find(o => margin(o) >= 0);
     if (!c) {
       // nothing in the set clears these sheets: the nearest candidate that does
-      const ok = cand.filter(o => margin(o) >= 0),
-        ref = pick(comp);
+      const ok = cand.filter(o => margin(o) >= 0);
+      const ref = pick(comp);
       c = ok.length
         ? ok.reduce((b, o) => (labDist(o, ref) < labDist(b, ref) ? o : b))
         : cand.reduce((b, o) => (margin(o) > margin(b) ? o : b));

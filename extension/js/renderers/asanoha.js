@@ -34,8 +34,8 @@ export default function asanoha() {
   const {W, H, S} = ctx;
   const a = S / rand(3.5, 11); // lattice edge; a star is 2a across
   const rot = chance(0.3) ? rand(0, 60) : chance(0.5) ? 0 : 90; // the lattice repeats every 60°
-  const cx = W / 2,
-    cy = H / 2;
+  const cx = W / 2;
+  const cy = H / 2;
   const R = Math.hypot(W, H) / 2 + 2 * a; // cover the corners whatever the rotation
 
   const fillMode = wpick([
@@ -57,8 +57,8 @@ export default function asanoha() {
   // light on three faces, where three unrelated colours read as confetti. The ground itself is always one of the
   // faces (left unpainted), so no face can land near it; near either end of the lightness range the other two
   // faces both go to the side with room. The line then takes whichever end is far from all three.
-  const dL = rand(0.07, 0.11),
-    shift = gL + dL > 0.96 ? -1 : gL - dL < 0.06 ? 1 : 0;
+  const dL = rand(0.07, 0.11);
+  const shift = gL + dL > 0.96 ? -1 : gL - dL < 0.06 ? 1 : 0;
   const faceL = [1, 0, -1].map(k => gL + (k + shift) * dL);
   const embossCols = faceL.map((L, k) =>
     k === 1 + shift ? ground : oklchToHex(L, Math.max(gC, 0.02), gH),
@@ -68,8 +68,8 @@ export default function asanoha() {
       ? (readableLine(fg, ground) ?? ink)
       : ink;
   if (emboss) {
-    const up = faceL[0] + 0.32,
-      down = faceL[2] - 0.32;
+    const up = faceL[0] + 0.32;
+    const down = faceL[2] - 0.32;
     line = oklchToHex(
       up <= 0.99 && (down < 0.02 || chance(gL < 0.5 ? 0.85 : 0.15))
         ? rand(up, 0.99)
@@ -112,17 +112,17 @@ export default function asanoha() {
     return null;
   };
   const [lo, hi] = tonal ? [0.08, 0.2] : [0.18, 1];
-  const tA = emboss ? null : pickTone([], lo, hi),
-    tB = tA && pickTone([tA], lo, hi);
+  const tA = emboss ? null : pickTone([], lo, hi);
+  const tB = tA && pickTone([tA], lo, hi);
 
   // ---- geometry. Lattice point L(i,j) = O + i·e1 + j·e2, in the unrotated frame centred on the canvas.
-  const e1 = [a, 0],
-    e2 = [a / 2, (a * SQ3) / 2];
+  const e1 = [a, 0];
+  const e2 = [a / 2, (a * SQ3) / 2];
   const Lp = (i, j) => [cx + i * e1[0] + j * e2[0], cy + j * e2[1]];
   const jN = Math.ceil(R / e2[1]) + 1;
-  const NB = 8,
-    ring = (x, y) =>
-      Math.min(NB - 1, Math.floor((Math.hypot(x - cx, y - cy) / R) * NB));
+  const NB = 8;
+  const ring = (x, y) =>
+    Math.min(NB - 1, Math.floor((Math.hypot(x - cx, y - cy) / R) * NB));
   const bands = Array.from({length: NB}, () => ({
     fill: ['', '', ''],
     thin: '',
@@ -138,16 +138,16 @@ export default function asanoha() {
   const facetTone = (P, pc, Q, qc, C) => {
     if (emboss) {
       // outward direction of the facet from its edge, one of six; adjacent pairs share a tone like lit faces
-      const mx = (P[0] + Q[0]) / 2,
-        my = (P[1] + Q[1]) / 2;
+      const mx = (P[0] + Q[0]) / 2;
+      const my = (P[1] + Q[1]) / 2;
       const k = mod(
         Math.round(Math.atan2(C[1] - my, C[0] - mx) / (Math.PI / 3) - 0.5),
         6,
       );
       return [0, 0, 1, 1, 2, 2][k];
     }
-    const centre = pc === starCls ? P : qc === starCls ? Q : null,
-      other = centre === P ? Q : P;
+    const centre = pc === starCls ? P : qc === starCls ? Q : null;
+    const other = centre === P ? Q : P;
     if (!centre) return fillMode === 'stars' && tB ? 1 : -1; // stars: the kikko-side leaves take tone B
     const side =
       (other[0] - centre[0]) * (C[1] - centre[1]) -
@@ -172,15 +172,15 @@ export default function asanoha() {
   for (let j = -jN; j <= jN; j++) {
     const iN = Math.ceil((R + Math.abs(j) * e2[0]) / a) + 1;
     for (let i = -iN - j; i <= iN - j; i++) {
-      const P = Lp(i, j),
-        Pr = Lp(i + 1, j),
-        Pu = Lp(i, j + 1),
-        Pd = Lp(i + 1, j + 1);
+      const P = Lp(i, j);
+      const Pr = Lp(i + 1, j);
+      const Pu = Lp(i, j + 1);
+      const Pd = Lp(i + 1, j + 1);
       if (Math.hypot(P[0] - cx, P[1] - cy) > R + a) continue;
-      const c0 = cls(i, j),
-        cR = cls(i + 1, j),
-        cU = cls(i, j + 1),
-        cD = cls(i + 1, j + 1);
+      const c0 = cls(i, j);
+      const cR = cls(i + 1, j);
+      const cU = cls(i, j + 1);
+      const cD = cls(i + 1, j + 1);
       const b = bands[ring(P[0] + a / 2, P[1] + a / 2)];
       // up triangle (P, Pr, Pu) and down triangle (Pr, Pd, Pu), each with its centroid
       for (const [V, cs] of [
@@ -198,8 +198,8 @@ export default function asanoha() {
           (V[0][1] + V[1][1] + V[2][1]) / 3,
         ];
         for (let k = 0; k < 3; k++) {
-          const p = V[k],
-            q = V[(k + 1) % 3];
+          const p = V[k];
+          const q = V[(k + 1) % 3];
           const t = facetTone(p, cs[k], q, cs[(k + 1) % 3], C);
           if (t >= 0 && drawTone(t)) b.fill[t] += tri(p, q, C);
           b.thin += seg(C, p); // spoke

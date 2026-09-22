@@ -17,14 +17,14 @@ function smooth(pts) {
   if (pts.length < 2) return '';
   let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
   for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] || pts[i],
-      p1 = pts[i],
-      p2 = pts[i + 1],
-      p3 = pts[i + 2] || pts[i + 1];
-    const c1x = p1[0] + (p2[0] - p0[0]) / 6,
-      c1y = p1[1] + (p2[1] - p0[1]) / 6;
-    const c2x = p2[0] - (p3[0] - p1[0]) / 6,
-      c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    const p0 = pts[i - 1] || pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] || pts[i + 1];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+    const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+    const c2y = p2[1] - (p3[1] - p1[1]) / 6;
     d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
   }
   return d;
@@ -41,13 +41,13 @@ export default function squiggle() {
   const style = pick(['loopy', 'sweep', 'wavy']);
   const rows =
     style === 'sweep' ? ri(2, 3) : style === 'loopy' ? ri(4, 6) : ri(5, 8);
-  const cols = ri(3, 6),
-    jx = style === 'sweep' ? 0.55 : 0.38,
-    jy = style === 'loopy' ? 0.85 : 0.55;
-  const th = ctx.S * rand(0.022, 0.04),
-    ribbons = ri(1, 2),
-    rh = ctx.H / rows,
-    cw = ctx.W / cols;
+  const cols = ri(3, 6);
+  const jx = style === 'sweep' ? 0.55 : 0.38;
+  const jy = style === 'loopy' ? 0.85 : 0.55;
+  const th = ctx.S * rand(0.022, 0.04);
+  const ribbons = ri(1, 2);
+  const rh = ctx.H / rows;
+  const cw = ctx.W / cols;
   times(ribbons, rb => {
     const pts = [];
     for (let r = 0; r < rows; r++) {

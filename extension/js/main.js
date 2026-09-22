@@ -195,10 +195,10 @@ function compose(rendererName) {
 // On resize we don't relayout — we scale/center the whole #art container so it always covers the
 // viewport from the middle out, accounting for any rotation the design was given.
 function fitTransform() {
-  const rot = ctx.rot || 0,
-    r = (Math.abs(rot) * Math.PI) / 180,
-    c = Math.cos(r),
-    s = Math.sin(r);
+  const rot = ctx.rot || 0;
+  const r = (Math.abs(rot) * Math.PI) / 180;
+  const c = Math.cos(r);
+  const s = Math.sin(r);
   // zoom IN enough that the rotated design rectangle fully contains the viewport, so no background
   // edges/corners are ever exposed by the tilt (project each viewport half-extent onto the design axes)
   const scale =
@@ -206,8 +206,8 @@ function fitTransform() {
       (innerWidth * c + innerHeight * s) / ctx.designW,
       (innerWidth * s + innerHeight * c) / ctx.designH,
     ) * (rot ? 1.01 : 1);
-  const dx = (innerWidth - ctx.designW) / 2,
-    dy = (innerHeight - ctx.designH) / 2; // re-center
+  const dx = (innerWidth - ctx.designW) / 2;
+  const dy = (innerHeight - ctx.designH) / 2; // re-center
   return `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${scale.toFixed(4)})`;
 }
 export function refit() {
@@ -228,9 +228,9 @@ function renderDesign(root, w, h, rendererName) {
   // lightness extreme as bg (the value ramp's cream on a light bg, or its darkest on a dark bg), and it
   // vanishes if a renderer draws with it. Nudge any near-bg color back toward mid (mixing toward ink, the
   // opposite extreme) — keeps its hue, just guarantees it reads. Everything already contrasty is untouched.
-  const bgL = lum(ctx.P.bg),
-    legible = c =>
-      Math.abs(lum(c) - bgL) >= 0.18 ? c : mix(c, ctx.P.ink, 0.4);
+  const bgL = lum(ctx.P.bg);
+  const legible = c =>
+    Math.abs(lum(c) - bgL) >= 0.18 ? c : mix(c, ctx.P.ink, 0.4);
   // `accent` is pulled in directly by ~150 renderers (usually `[...POOL, accent]`), bypassing the POOL
   // map above — so nudge it against the ground here too, or it vanishes wherever it lands near bg.
   ctx.P.accent = legible(ctx.P.accent);
@@ -399,9 +399,9 @@ export function generate() {
   if (rendererName) {
     document.title = rendererName;
   }
-  const wRaw = params.get('w'),
-    hRaw = params.get('h'),
-    countRaw = params.get('count');
+  const wRaw = params.get('w');
+  const hRaw = params.get('h');
+  const countRaw = params.get('count');
   const all = params.get('all');
   const tileMode =
     wRaw != null || hRaw != null || countRaw != null || all != null;
@@ -409,10 +409,10 @@ export function generate() {
     generateSingle(rendererName);
     return;
   }
-  let w = parseInt(wRaw, 10),
-    h = parseInt(hRaw, 10);
-  const hasW = Number.isFinite(w),
-    hasH = Number.isFinite(h);
+  let w = parseInt(wRaw, 10);
+  let h = parseInt(hRaw, 10);
+  const hasW = Number.isFinite(w);
+  const hasH = Number.isFinite(h);
   if (!hasW) w = hasH ? h : 300;
   if (!hasH) h = hasW ? w : 300;
   let count = all !== null ? SYSTEMS.length : parseInt(countRaw, 10);

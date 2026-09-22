@@ -14,15 +14,15 @@ import {
 // Zoom lines: ragged rays bursting from a focal point with a clear gap at the core, varied length
 // and weight — manga speed-lines / warp-drive blur. Implies violent forward motion toward the eye.
 export default function zoomLines() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    [fx, fy] = chance(0.5) ? [ctx.W / 2, ctx.H / 2] : thirds();
-  const span = Math.hypot(ctx.W, ctx.H),
-    n = ri(60, 140);
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const [fx, fy] = chance(0.5) ? [ctx.W / 2, ctx.H / 2] : thirds();
+  const span = Math.hypot(ctx.W, ctx.H);
+  const n = ri(60, 140);
   times(n, () => {
-    const ang = rand(0, 360),
-      inner = ctx.S * rand(0.05, 0.22),
-      len = span * rand(0.3, 0.9),
-      mid = inner + len / 2;
+    const ang = rand(0, 360);
+    const inner = ctx.S * rand(0.05, 0.22);
+    const len = span * rand(0.3, 0.9);
+    const mid = inner + len / 2;
     line({
       x: fx + Math.cos((ang * Math.PI) / 180) * mid,
       y: fy + Math.sin((ang * Math.PI) / 180) * mid,

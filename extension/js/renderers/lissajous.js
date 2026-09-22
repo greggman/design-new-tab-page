@@ -5,25 +5,25 @@ import {ctx, rand, ri, shuffle, svgRoot, mix} from '../utils.js';
 // sweep, centred with margin so the whole figure reads as one clean shape rather than clipping the frame.
 export default function lissajous() {
   const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
-  const s = svgRoot(),
-    f = v => (+v).toFixed(1),
-    cx = ctx.W / 2,
-    cy = ctx.H / 2;
-  const A = ctx.W * rand(0.33, 0.4),
-    B = ctx.H * rand(0.33, 0.4); // margin: never reaches the edges
+  const s = svgRoot();
+  const f = v => (+v).toFixed(1);
+  const cx = ctx.W / 2;
+  const cy = ctx.H / 2;
+  const A = ctx.W * rand(0.33, 0.4);
+  const B = ctx.H * rand(0.33, 0.4); // margin: never reaches the edges
   const a = ri(1, 4);
   let b = ri(1, 4);
   if (a === b) b = (b % 4) + 1; // avoid a==b (degenerate ellipse/line)
-  const delta0 = rand(0, Math.PI),
-    K = ri(16, 30),
-    spread = (Math.PI * rand(0.5, 1)) / Math.max(a, b);
-  const c1 = cs[0],
-    c2 = cs[1 % cs.length] || cs[0],
-    w = Math.max(1.2, ctx.S * rand(0.0026, 0.0044)),
-    N = 360;
+  const delta0 = rand(0, Math.PI);
+  const K = ri(16, 30);
+  const spread = (Math.PI * rand(0.5, 1)) / Math.max(a, b);
+  const c1 = cs[0];
+  const c2 = cs[1 % cs.length] || cs[0];
+  const w = Math.max(1.2, ctx.S * rand(0.0026, 0.0044));
+  const N = 360;
   for (let kk = 0; kk < K; kk++) {
-    const u = kk / (K - 1 || 1),
-      delta = delta0 + (u - 0.5) * spread; // phase creeps across the family
+    const u = kk / (K - 1 || 1);
+    const delta = delta0 + (u - 0.5) * spread; // phase creeps across the family
     let d = '';
     for (let i = 0; i <= N; i++) {
       const t = (i / N) * 2 * Math.PI;

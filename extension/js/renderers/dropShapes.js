@@ -16,20 +16,20 @@ import {
 export default function dropShapes() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
   const kinds = shuffle(['circle', 'square', ...POLY]).slice(0, ri(1, 2));
-  const n = ri(1, 4),
-    dark = ctx.P.dark;
+  const n = ri(1, 4);
+  const dark = ctx.P.dark;
   times(n, () => {
-    const kind = pick(kinds),
-      size = ctx.S * rand(0.22, 0.5);
-    const x = rand(0.22, 0.78) * ctx.W,
-      y = rand(0.24, 0.76) * ctx.H,
-      col = pick(cs),
-      rot = rand(0, 360);
+    const kind = pick(kinds);
+    const size = ctx.S * rand(0.22, 0.5);
+    const x = rand(0.22, 0.78) * ctx.W;
+    const y = rand(0.24, 0.76) * ctx.H;
+    const col = pick(cs);
+    const rot = rand(0, 360);
     const clip = kind === 'circle' || kind === 'square' ? 'none' : CLIPS[kind];
     const radius = kind === 'circle' ? '50%' : 0;
-    const blur = size * rand(0.07, 0.15),
-      sdx = size * rand(0.03, 0.1),
-      sdy = size * rand(0.06, 0.14);
+    const blur = size * rand(0.07, 0.15);
+    const sdx = size * rand(0.03, 0.1);
+    const sdy = size * rand(0.06, 0.14);
     group(
       {
         filter: `drop-shadow(${sdx}px ${sdy}px ${blur}px rgba(0,0,0,${dark ? 0.55 : 0.35}))`,

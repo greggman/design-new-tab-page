@@ -23,12 +23,12 @@ export default function stainedGlass() {
     color: ctx.P.ink,
     z: -1,
   });
-  const w = ctx.S * rand(0.13, 0.22),
-    h = w * rand(0.85, 1.05),
-    R = Math.ceil(ctx.H / h) + 1,
-    C = Math.ceil(ctx.W / w) * 2 + 2;
-  const shrink = rand(0.86, 0.93),
-    grad = chance(0.4);
+  const w = ctx.S * rand(0.13, 0.22);
+  const h = w * rand(0.85, 1.05);
+  const R = Math.ceil(ctx.H / h) + 1;
+  const C = Math.ceil(ctx.W / w) * 2 + 2;
+  const shrink = rand(0.86, 0.93);
+  const grad = chance(0.4);
   grid(C, R, (c, r) => {
     const col = grad
       ? mix(cs[r % cs.length], cs[(r + 1) % cs.length], c / C)

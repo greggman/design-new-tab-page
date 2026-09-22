@@ -27,23 +27,23 @@ const f1 = v => v.toFixed(1);
 // A petal from (cx,cy) pointing along `a`: base at r0, tip at r1, `w` wide at its shoulder — two arcs, so it
 // comes to a point at both ends like a lotus petal.
 function petal(cx, cy, a, r0, r1, w) {
-  const dx = Math.cos(a),
-    dy = Math.sin(a),
-    nx = -dy,
-    ny = dx;
-  const b = [cx + dx * r0, cy + dy * r0],
-    t = [cx + dx * r1, cy + dy * r1];
-  const m = (r0 + r1) / 2,
-    s1 = [cx + dx * m + nx * w, cy + dy * m + ny * w],
-    s2 = [cx + dx * m - nx * w, cy + dy * m - ny * w];
+  const dx = Math.cos(a);
+  const dy = Math.sin(a);
+  const nx = -dy;
+  const ny = dx;
+  const b = [cx + dx * r0, cy + dy * r0];
+  const t = [cx + dx * r1, cy + dy * r1];
+  const m = (r0 + r1) / 2;
+  const s1 = [cx + dx * m + nx * w, cy + dy * m + ny * w];
+  const s2 = [cx + dx * m - nx * w, cy + dy * m - ny * w];
   const P = p => `${f1(p[0])} ${f1(p[1])}`;
   return `M${P(b)}Q${P(s1)} ${P(t)}Q${P(s2)} ${P(b)}Z`;
 }
 
 export default function lotus() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   const pool = [...fg, ink].filter(c => labDist(c, ground) > 0.2);
   const cs = shuffle(pool.length >= 2 ? pool : [...fg, ink]);
   const line = cs.reduce(
@@ -60,21 +60,21 @@ export default function lotus() {
   // over it. Every ring's petals reach 40–60% back over the ring within, which is what gives the depth —
   // petals that merely abut read as a flat wheel of spokes.
   const draw = (x, y, R, seed) => {
-    const fold = pick([8, 8, 12, 12, 16, 6]),
-      lw = Math.max(1, R * 0.012);
+    const fold = pick([8, 8, 12, 12, 16, 6]);
+    const lw = Math.max(1, R * 0.012);
     const rings = Math.max(
       3,
       Math.min(7, Math.round(R / (S * 0.055)) + ri(-1, 1)),
     );
-    const hub = R * rand(0.16, 0.24),
-      lap = rand(0.4, 0.6);
+    const hub = R * rand(0.16, 0.24);
+    const lap = rand(0.4, 0.6);
 
     // the bands, innermost first
     const bands = [];
     let r = hub;
     for (let k = 0; k < rings; k++) {
-      const wide = ((R - r) / (rings - k)) * rand(0.85, 1.1),
-        r1 = r + wide;
+      const wide = ((R - r) / (rings - k)) * rand(0.85, 1.1);
+      const r1 = r + wide;
       const n = fold * Math.max(1, Math.round(r1 / (R * 0.3)));
       bands.push({
         r0: r,
@@ -94,8 +94,8 @@ export default function lotus() {
     // the edge first of all, so the outermost petals sit over it
     const edge = pick(['scallop', 'beads', 'temple', 'none']);
     if (edge === 'scallop') {
-      const m = fold * 2,
-        rr = r + R * 0.035;
+      const m = fold * 2;
+      const rr = r + R * 0.035;
       svg.node('circle', {
         cx: f1(x),
         cy: f1(y),
@@ -115,8 +115,8 @@ export default function lotus() {
         'stroke-linecap': 'round',
       });
     } else if (edge === 'beads') {
-      const rr = r + R * 0.05,
-        m = fold * 3;
+      const rr = r + R * 0.05;
+      const m = fold * 3;
       svg.node('circle', {
         cx: f1(x),
         cy: f1(y),
@@ -129,12 +129,12 @@ export default function lotus() {
       });
     } else if (edge === 'temple') {
       let d = '';
-      const m = fold * 2,
-        rr = r + R * 0.09;
+      const m = fold * 2;
+      const rr = r + R * 0.09;
       for (let i = 0; i < m; i++) {
-        const a = (i * Math.PI * 2) / m,
-          a1 = ((i + 0.5) * Math.PI * 2) / m,
-          a0 = ((i - 0.5) * Math.PI * 2) / m;
+        const a = (i * Math.PI * 2) / m;
+        const a1 = ((i + 0.5) * Math.PI * 2) / m;
+        const a0 = ((i - 0.5) * Math.PI * 2) / m;
         d += `M${f1(x + Math.cos(a0) * r)} ${f1(y + Math.sin(a0) * r)}L${f1(x + Math.cos(a) * rr)} ${f1(y + Math.sin(a) * rr)}L${f1(x + Math.cos(a1) * r)} ${f1(y + Math.sin(a1) * r)}Z`;
       }
       svg.node('path', {d, fill: seed[1]});
@@ -142,8 +142,8 @@ export default function lotus() {
 
     // rings, outermost first
     for (let k = bands.length - 1; k >= 0; k--) {
-      const b = bands[k],
-        inner = k ? bands[k - 1].wide : hub;
+      const b = bands[k];
+      const inner = k ? bands[k - 1].wide : hub;
       if (b.kind === 'band') {
         svg.node('circle', {
           cx: f1(x),
@@ -228,8 +228,8 @@ export default function lotus() {
 
   // kolam ground: a faint lattice of dots behind everything
   if (chance(0.7)) {
-    const sp = S * rand(0.03, 0.05),
-      col = mix(ground, line, 0.22);
+    const sp = S * rand(0.03, 0.05);
+    const col = mix(ground, line, 0.22);
     let d = '';
     for (let yy = sp / 2; yy < H + sp; yy += sp)
       for (let xx = sp / 2; xx < W + sp; xx += sp)
@@ -262,12 +262,12 @@ export default function lotus() {
       {dur: 1, order: 'forward'},
     );
   } else {
-    const cell = S / ri(2, 4),
-      cols = Math.ceil(W / cell) + 1,
-      rows = Math.ceil(H / cell) + 1;
-    const ox = (W - cols * cell) / 2,
-      oy = (H - rows * cell) / 2,
-      half = chance(0.5);
+    const cell = S / ri(2, 4);
+    const cols = Math.ceil(W / cell) + 1;
+    const rows = Math.ceil(H / cell) + 1;
+    const ox = (W - cols * cell) / 2;
+    const oy = (H - rows * cell) / 2;
+    const half = chance(0.5);
     const pts = [];
     for (let j = 0; j <= rows; j++)
       for (let i = 0; i <= cols; i++)

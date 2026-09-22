@@ -42,11 +42,11 @@ const centroid = pts => {
 export const minAngle = pts => {
   let m = 180;
   for (let i = 0; i < pts.length; i++) {
-    const p = pts[(i + pts.length - 1) % pts.length],
-      v = pts[i],
-      q = pts[(i + 1) % pts.length];
-    const a = [p[0] - v[0], p[1] - v[1]],
-      b = [q[0] - v[0], q[1] - v[1]];
+    const p = pts[(i + pts.length - 1) % pts.length];
+    const v = pts[i];
+    const q = pts[(i + 1) % pts.length];
+    const a = [p[0] - v[0], p[1] - v[1]];
+    const b = [q[0] - v[0], q[1] - v[1]];
     m = Math.min(
       m,
       (Math.acos(
@@ -68,8 +68,8 @@ export const minAngle = pts => {
 export const compact = pts => {
   let P = 0;
   for (let i = 0; i < pts.length; i++) {
-    const a = pts[i],
-      b = pts[(i + 1) % pts.length];
+    const a = pts[i];
+    const b = pts[(i + 1) % pts.length];
     P += Math.hypot(b[0] - a[0], b[1] - a[1]);
   }
   const A = area(pts);
@@ -78,8 +78,8 @@ export const compact = pts => {
 
 // Split convex `pts` by the line through p with direction d. Returns [A, B, endpoint1, endpoint2] or null.
 function split(pts, p, d) {
-  const n = pts.length,
-    s = pts.map(v => cross(d, [v[0] - p[0], v[1] - p[1]]));
+  const n = pts.length;
+  const s = pts.map(v => cross(d, [v[0] - p[0], v[1] - p[1]]));
   const hits = [];
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
@@ -95,9 +95,9 @@ function split(pts, p, d) {
     }
   }
   if (hits.length !== 2) return null;
-  const [[i, P], [j, Q]] = hits,
-    A = [P],
-    B = [Q];
+  const [[i, P], [j, Q]] = hits;
+  const A = [P];
+  const B = [Q];
   for (let k = i + 1; k <= j; k++) A.push(pts[k]);
   A.push(Q);
   for (let k = j + 1; k <= i + n; k++) B.push(pts[k % n]);
@@ -111,8 +111,8 @@ export function crack(opening, {sizeAt, minAng = 38, gap}) {
   const panes = [
     {pts: opening, limit: sizeAt(...centroid(opening)) * rand(0.7, 1.3)},
   ];
-  const joints = opening.map(v => v.slice()),
-    bars = [];
+  const joints = opening.map(v => v.slice());
+  const bars = [];
   for (let guard = 0; guard < 4000; guard++) {
     let best = null;
     for (const q of panes)
@@ -124,31 +124,31 @@ export function crack(opening, {sizeAt, minAng = 38, gap}) {
         best = q;
     if (!best) break;
     let ok = false;
-    const A0 = area(best.pts),
-      c = centroid(best.pts);
+    const A0 = area(best.pts);
+    const c = centroid(best.pts);
     // Cut roughly across the pane's long axis (from the vertex covariance), so the halves come out chunky —
     // quads and pentagons like the real lattice — instead of the long shards a free angle keeps producing.
-    let sxx = 0,
-      syy = 0,
-      sxy = 0;
+    let sxx = 0;
+    let syy = 0;
+    let sxy = 0;
     for (const v of best.pts) {
-      const dx = v[0] - c[0],
-        dy = v[1] - c[1];
+      const dx = v[0] - c[0];
+      const dy = v[1] - c[1];
       sxx += dx * dx;
       syy += dy * dy;
       sxy += dx * dy;
     }
     const across = 0.5 * Math.atan2(2 * sxy, sxx - syy) + Math.PI / 2;
     for (let tries = 0; tries < 50 && !ok; tries++) {
-      const v = pick(best.pts),
-        k = rand(0, 0.35);
-      const p = [c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k],
-        th = across + rand(-1, 1) * (tries < 25 ? 0.8 : 1.4);
+      const v = pick(best.pts);
+      const k = rand(0, 0.35);
+      const p = [c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k];
+      const th = across + rand(-1, 1) * (tries < 25 ? 0.8 : 1.4);
       const r = split(best.pts, p, [Math.cos(th), Math.sin(th)]);
       if (!r) continue;
-      const [A, B, P, Q] = r,
-        a = area(A),
-        b = area(B);
+      const [A, B, P, Q] = r;
+      const a = area(A);
+      const b = area(B);
       // no pane much below the size it's aiming at, no sliver corners, no joint crowding another
       if (
         Math.min(a, b) < Math.min(best.limit * 0.22, A0 * 0.3) ||
@@ -183,9 +183,9 @@ export function crack(opening, {sizeAt, minAng = 38, gap}) {
 
 export default function iceRay() {
   const {ground, fg, ink, gL} = groundScheme();
-  const W = ctx.W,
-    H = ctx.H,
-    S = ctx.S;
+  const W = ctx.W;
+  const H = ctx.H;
+  const S = ctx.S;
   const cell = S / rand(4.5, 10); // typical pane diameter
   const w = Math.max(2.5, cell * rand(0.06, 0.12)); // bar width
   const f = v => v.toFixed(1);
@@ -196,9 +196,9 @@ export default function iceRay() {
     ['window', 5],
   ]);
   const openings = [];
-  let frameD = '',
-    beadD = '',
-    F = 0;
+  let frameD = '';
+  let beadD = '';
+  let F = 0;
   if (layout === 'field') {
     const m = cell;
     openings.push([
@@ -209,16 +209,16 @@ export default function iceRay() {
     ]);
   } else {
     F = Math.max(w * 2.2, S * rand(0.025, 0.05));
-    const P = S * rand(0.55, 1.2),
-      cols = Math.max(1, Math.round(W / P)),
-      rows = Math.max(1, Math.round(H / P));
-    const pw = (W - F * (cols + 1)) / cols,
-      ph = (H - F * (rows + 1)) / rows;
+    const P = S * rand(0.55, 1.2);
+    const cols = Math.max(1, Math.round(W / P));
+    const rows = Math.max(1, Math.round(H / P));
+    const pw = (W - F * (cols + 1)) / cols;
+    const ph = (H - F * (rows + 1)) / rows;
     frameD = `M0 0H${f(W)}V${f(H)}H0Z`;
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
-        const x = F + c * (pw + F),
-          y = F + r * (ph + F);
+        const x = F + c * (pw + F);
+        const y = F + r * (ph + F);
         openings.push([
           [x, y],
           [x + pw, y],
@@ -230,8 +230,8 @@ export default function iceRay() {
       }
   }
   // Density drifts across the canvas now and then, as real ice crazes finer toward one side.
-  const drift = chance(0.45) ? [rand(-1, 1), rand(-1, 1)] : [0, 0],
-    dn = Math.hypot(...drift) || 1;
+  const drift = chance(0.45) ? [rand(-1, 1), rand(-1, 1)] : [0, 0];
+  const dn = Math.hypot(...drift) || 1;
   const sizeAt = (x, y) =>
     cell *
     cell *
@@ -246,8 +246,8 @@ export default function iceRay() {
   // ---- decorative inset: a round, square or octagonal pane set into the lattice, its own finer ice inside
   const insets = [];
   if (chance(0.4)) {
-    const kind = pick(['circle', 'circle', 'square', 'octagon']),
-      diamond = chance(0.5);
+    const kind = pick(['circle', 'circle', 'square', 'octagon']);
+    const diamond = chance(0.5);
     const targets =
       layout === 'field'
         ? [
@@ -258,10 +258,10 @@ export default function iceRay() {
             ],
           ]
         : openings.map(o => {
-            const x0 = o[0][0],
-              y0 = o[0][1],
-              x1 = o[2][0],
-              y1 = o[2][1];
+            const x0 = o[0][0];
+            const y0 = o[0][1];
+            const x1 = o[2][0];
+            const y1 = o[2][1];
             return [
               (x0 + x1) / 2,
               (y0 + y1) / 2,
@@ -273,9 +273,9 @@ export default function iceRay() {
       if (kind === 'circle')
         d = `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z`;
       else {
-        const n = kind === 'square' ? 4 : 8,
-          rr = kind === 'square' ? r * 1.15 : r / Math.cos(Math.PI / 8),
-          rot = kind === 'square' && diamond ? Math.PI / 4 : 0;
+        const n = kind === 'square' ? 4 : 8;
+        const rr = kind === 'square' ? r * 1.15 : r / Math.cos(Math.PI / 8);
+        const rot = kind === 'square' && diamond ? Math.PI / 4 : 0;
         d = `M${Array.from({length: n}, (_, i) => {
           const t = ((i + 0.5) * 2 * Math.PI) / n + rot;
           return `${f(x + rr * Math.cos(t))} ${f(y + rr * Math.sin(t))}`;
@@ -286,8 +286,8 @@ export default function iceRay() {
   }
 
   // ---- crack every opening
-  const panes = [],
-    bars = [];
+  const panes = [];
+  const bars = [];
   for (const o of openings) {
     const r = crack(o, {sizeAt, gap});
     panes.push(...r.panes);
@@ -295,13 +295,13 @@ export default function iceRay() {
   }
   for (const ins of insets)
     if (ins.fine) {
-      const r = ins.r * 1.2,
-        sq = [
-          [ins.x - r, ins.y - r],
-          [ins.x + r, ins.y - r],
-          [ins.x + r, ins.y + r],
-          [ins.x - r, ins.y + r],
-        ];
+      const r = ins.r * 1.2;
+      const sq = [
+        [ins.x - r, ins.y - r],
+        [ins.x + r, ins.y - r],
+        [ins.x + r, ins.y + r],
+        [ins.x - r, ins.y + r],
+      ];
       // its own ice at a finer grain: a dozen or two panes whatever the size of the inset
       const c = crack(sq, {
         sizeAt: () => (ins.r * ins.r * Math.PI) / rand(12, 22),

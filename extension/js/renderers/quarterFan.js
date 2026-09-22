@@ -12,17 +12,17 @@ import {
 // Quarter fan: rays sweeping 90° out of one corner, anchored by concentric arcs. A corner-pinned
 // radial burst — the asymmetry pulls focus to the origin point.
 export default function quarterFan() {
-  const corner = ri(0, 3),
-    cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const corner = ri(0, 3);
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
   const [px, py] = [
     [0, 0],
     [ctx.W, 0],
     [ctx.W, ctx.H],
     [0, ctx.H],
   ][corner];
-  const start = [0, 90, 180, 270][corner],
-    span = Math.hypot(ctx.W, ctx.H) * 2.2,
-    n = ri(8, 18);
+  const start = [0, 90, 180, 270][corner];
+  const span = Math.hypot(ctx.W, ctx.H) * 2.2;
+  const n = ri(8, 18);
   rrange(0, n, i =>
     line({
       x: px,

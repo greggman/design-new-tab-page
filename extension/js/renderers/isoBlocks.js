@@ -26,21 +26,21 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 
 export default function isoBlocks() {
   const {fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   const defs = document.createElementNS(SVGNS, 'defs');
   svg.appendChild(defs);
   const cs = shuffle([...fg, ink]);
   const uid = `ib${Math.random().toString(36).slice(2)}`;
 
   // striped faces: one pattern per (colour, direction), made on demand
-  const pats = new Map(),
-    sw = S * rand(0.008, 0.014);
+  const pats = new Map();
+  const sw = S * rand(0.008, 0.014);
   const stripe = (col, deg) => {
     const key = col + deg;
     if (!pats.has(key)) {
-      const id = `${uid}-${pats.size}`,
-        p = document.createElementNS(SVGNS, 'pattern');
+      const id = `${uid}-${pats.size}`;
+      const p = document.createElementNS(SVGNS, 'pattern');
       p.setAttribute('id', id);
       p.setAttribute('width', f1(sw));
       p.setAttribute('height', f1(sw));
@@ -58,10 +58,10 @@ export default function isoBlocks() {
   };
 
   const a = S * rand(0.085, 0.15); // hexagon side
-  const dx = a * 1.5,
-    dy = a * Math.sqrt(3);
-  const cols = Math.ceil(W / dx) + 2,
-    rows = Math.ceil(H / dy) + 2;
+  const dx = a * 1.5;
+  const dy = a * Math.sqrt(3);
+  const cols = Math.ceil(W / dx) + 2;
+  const rows = Math.ceil(H / dy) + 2;
   const corner = (cx, cy, k) => [
     cx + Math.cos((k * Math.PI) / 3) * a,
     cy + Math.sin((k * Math.PI) / 3) * a,
@@ -81,8 +81,8 @@ export default function isoBlocks() {
     cols,
     rows,
     (i, j) => {
-      const cx = (i - 0.5) * dx,
-        cy = (j - 0.5) * dy + (i % 2 ? dy / 2 : 0);
+      const cx = (i - 0.5) * dx;
+      const cy = (j - 0.5) * dy + (i % 2 ? dy / 2 : 0);
       const hand = wpick(hands);
       if (hand === 'empty') return;
       const pull = p =>
@@ -116,8 +116,8 @@ export default function isoBlocks() {
         return;
       }
       // three rhombi: one shaded cube, or three unrelated faces
-      const base = pick(cs),
-        [L, C, Hh] = hexToOklch(base);
+      const base = pick(cs);
+      const [L, C, Hh] = hexToOklch(base);
       const shade = [0, -0.09, 0.09].map(d =>
         oklchToHex(Math.min(0.95, Math.max(0.1, L + d)), C, Hh),
       );
@@ -138,10 +138,10 @@ export default function isoBlocks() {
   // a few big flat hexagons over the field, as in the reference's overlapping plates
   if (chance(0.5))
     for (let i = ri(1, 3); i > 0; i--) {
-      const cx = rand(0.15, 0.85) * W,
-        cy = rand(0.15, 0.85) * H,
-        r = a * rand(1.6, 2.6),
-        col = pick(cs);
+      const cx = rand(0.15, 0.85) * W;
+      const cy = rand(0.15, 0.85) * H;
+      const r = a * rand(1.6, 2.6);
+      const col = pick(cs);
       const pts = [0, 1, 2, 3, 4, 5].map(k => [
         cx + Math.cos((k * Math.PI) / 3) * r,
         cy + Math.sin((k * Math.PI) / 3) * r,

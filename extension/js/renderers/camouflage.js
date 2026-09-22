@@ -15,9 +15,9 @@ export default function camouflage() {
   tones.forEach((col, ti) => {
     const patches = ri(6, 12);
     times(patches, () => {
-      const px = rand(0, 1) * ctx.W,
-        py = rand(0, 1) * ctx.H,
-        base = ctx.S * rand(0.08, 0.18);
+      const px = rand(0, 1) * ctx.W;
+      const py = rand(0, 1) * ctx.H;
+      const base = ctx.S * rand(0.08, 0.18);
       times(ri(4, 8), () => {
         const d = base * rand(0.5, 1.1);
         circle({

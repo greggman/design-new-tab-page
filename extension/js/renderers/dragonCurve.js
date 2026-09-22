@@ -32,8 +32,8 @@ import {
 // stroke is as wide as an edge so the ribbon closes up into solid area and colouring by sub-dragon shows the
 // way a dragon is tiled by smaller dragons.
 
-const DX = [1, 0, -1, 0],
-  DY = [0, 1, 0, -1];
+const DX = [1, 0, -1, 0];
+const DY = [0, 1, 0, -1];
 const MAXN = 16;
 
 // Paper-folding turns, ±1, for vertex k = 1 … 2^n − 1. Depth n is a prefix of depth n+1, so one table serves
@@ -50,13 +50,13 @@ export function foldTurns(n) {
 
 // Lattice vertices (2^n + 1) and edge directions of the dragon started at (x0,y0) heading d0.
 export function dragonPoints(turns, n, d0 = 0, x0 = 0, y0 = 0) {
-  const N = 2 ** n,
-    xs = new Int32Array(N + 1),
-    ys = new Int32Array(N + 1),
-    dir = new Uint8Array(N);
-  let x = x0,
-    y = y0,
-    d = d0;
+  const N = 2 ** n;
+  const xs = new Int32Array(N + 1);
+  const ys = new Int32Array(N + 1);
+  const dir = new Uint8Array(N);
+  let x = x0;
+  let y = y0;
+  let d = d0;
   xs[0] = x;
   ys[0] = y;
   for (let i = 0; i < N; i++) {
@@ -90,16 +90,16 @@ export function coverScale(copies, W, H) {
     for (let i = 0; i <= c.N; i++)
       lim = Math.max(lim, Math.abs(c.xs[i]), Math.abs(c.ys[i]));
   lim += 3;
-  const side = 2 * lim + 1,
-    idx = (x, y) => (y + lim) * side + (x + lim);
-  const hEdge = new Uint8Array(side * side),
-    vEdge = new Uint8Array(side * side);
+  const side = 2 * lim + 1;
+  const idx = (x, y) => (y + lim) * side + (x + lim);
+  const hEdge = new Uint8Array(side * side);
+  const vEdge = new Uint8Array(side * side);
   for (const c of copies)
     for (let i = 0; i < c.N; i++) {
-      const x0 = c.xs[i],
-        y0 = c.ys[i],
-        x1 = c.xs[i + 1],
-        y1 = c.ys[i + 1];
+      const x0 = c.xs[i];
+      const y0 = c.ys[i];
+      const x1 = c.xs[i + 1];
+      const y1 = c.ys[i + 1];
       if (y0 === y1) hEdge[idx(Math.min(x0, x1), y0)] = 1;
       else vEdge[idx(x0, Math.min(y0, y1))] = 1;
     }
@@ -123,9 +123,9 @@ export function coverScale(copies, W, H) {
 
 export default function dragonCurve() {
   const {ground, fg, ink} = groundScheme();
-  const W = ctx.W,
-    H = ctx.H,
-    S = ctx.S;
+  const W = ctx.W;
+  const H = ctx.H;
+  const S = ctx.S;
   const layout = wpick([
     ['four', 4],
     ['single', 3],
@@ -147,30 +147,27 @@ export default function dragonCurve() {
   );
   const miss = sk =>
     Math.abs(Math.log(sk / Math.min(maxEdge, Math.max(minEdge, sk)))); // 0 when in range
-  let n,
-    s,
-    copies,
-    rotDeg,
-    px = W / 2,
-    py = H / 2,
-    ux = 0,
-    uy = 0;
+  let n;
+  let s;
+  let copies;
+  let rotDeg;
+  let px = W / 2;
+  let py = H / 2;
+  let ux = 0;
+  let uy = 0;
   if (layout === 'four') {
     // Meeting point near the middle but rarely dead centre. An off-centre origin sees further on one side, so
     // cover a canvas grown to match.
-    const fx = rand(-0.12, 0.12),
-      fy = rand(-0.12, 0.12);
+    const fx = rand(-0.12, 0.12);
+    const fy = rand(-0.12, 0.12);
     px += fx * W;
     py += fy * H;
     const cands = [];
     for (let k = 10; k <= MAXN; k++) {
-      const cs = arrangement(layout, turns, k),
-        sk =
-          coverScale(
-            cs,
-            W * (1 + 2 * Math.abs(fx)),
-            H * (1 + 2 * Math.abs(fy)),
-          ) * 1.02;
+      const cs = arrangement(layout, turns, k);
+      const sk =
+        coverScale(cs, W * (1 + 2 * Math.abs(fx)), H * (1 + 2 * Math.abs(fy))) *
+        1.02;
       cands.push([
         k,
         sk,
@@ -192,23 +189,23 @@ export default function dragonCurve() {
     const crop = zoom ? rand(1.35, 1.8) : rand(0.92, 1.12);
     let best = null;
     for (let k = 10; k <= MAXN; k++) {
-      const cs = arrangement(layout, turns, k),
-        step = Math.max(1, cs[0].N >> 12);
+      const cs = arrangement(layout, turns, k);
+      const step = Math.max(1, cs[0].N >> 12);
       for (let r = 0; r < 8; r++) {
-        const a = (r * Math.PI) / 4,
-          ca = Math.cos(a),
-          sa = Math.sin(a);
-        let x0 = 1e9,
-          x1 = -1e9,
-          y0 = 1e9,
-          y1 = -1e9,
-          mx = 0,
-          my = 0,
-          cnt = 0;
+        const a = (r * Math.PI) / 4;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        let x0 = 1e9;
+        let x1 = -1e9;
+        let y0 = 1e9;
+        let y1 = -1e9;
+        let mx = 0;
+        let my = 0;
+        let cnt = 0;
         for (const c of cs)
           for (let i = 0; i <= c.N; i += step) {
-            const u = c.xs[i] * ca - c.ys[i] * sa,
-              v = c.xs[i] * sa + c.ys[i] * ca;
+            const u = c.xs[i] * ca - c.ys[i] * sa;
+            const v = c.xs[i] * sa + c.ys[i] * ca;
             if (u < x0) x0 = u;
             if (u > x1) x1 = u;
             if (v < y0) y0 = v;
@@ -219,16 +216,16 @@ export default function dragonCurve() {
           }
         const sk = Math.min(W / (x1 - x0), H / (y1 - y0)) * crop;
         // whole: centre the bounding box. zoomed: centre the mass of the curve, so the crop keeps its dense core
-        const cu = zoom ? mx / cnt : (x0 + x1) / 2,
-          cv = zoom ? my / cnt : (y0 + y1) / 2;
-        const cell = 40,
-          gw = Math.ceil(W / cell),
-          gh = Math.ceil(H / cell),
-          hit = new Uint8Array(gw * gh);
+        const cu = zoom ? mx / cnt : (x0 + x1) / 2;
+        const cv = zoom ? my / cnt : (y0 + y1) / 2;
+        const cell = 40;
+        const gw = Math.ceil(W / cell);
+        const gh = Math.ceil(H / cell);
+        const hit = new Uint8Array(gw * gh);
         for (const c of cs)
           for (let i = 0; i <= c.N; i += step) {
-            const qx = W / 2 + (c.xs[i] * ca - c.ys[i] * sa - cu) * sk,
-              qy = H / 2 + (c.xs[i] * sa + c.ys[i] * ca - cv) * sk;
+            const qx = W / 2 + (c.xs[i] * ca - c.ys[i] * sa - cu) * sk;
+            const qy = H / 2 + (c.xs[i] * sa + c.ys[i] * ca - cv) * sk;
             if (qx >= 0 && qy >= 0 && qx < W && qy < H)
               hit[Math.floor(qy / cell) * gw + Math.floor(qx / cell)] = 1;
           }
@@ -272,8 +269,8 @@ export default function dragonCurve() {
       for (const L of [0.25, 0.4, 0.55, 0.7, 0.85])
         cand.push(oklchToHex(L, C, Hh));
     }
-    const ok = readable(cand, ground, 0.2),
-      out = [];
+    const ok = readable(cand, ground, 0.2);
+    const out = [];
     for (let m = min; out.length < want && m > 0.01; m *= 0.7)
       for (const c of ok)
         if (out.length < want && out.every(o => labDist(o, c) >= m))
@@ -328,14 +325,14 @@ export default function dragonCurve() {
     }
     if (colourMode === 'cycle')
       return ramp[Math.floor(g / block) % ramp.length];
-    const t = (g / (G - 1)) * (ramp.length - 1),
-      i = Math.min(ramp.length - 2, Math.floor(t));
+    const t = (g / (G - 1)) * (ramp.length - 1);
+    const i = Math.min(ramp.length - 2, Math.floor(t));
     return readable([mix(ramp[i], ramp[i + 1], t - i)], ground, 0.2)[0];
   };
 
   // ---- geometry: one path per sub-dragon group per copy, carrying only the fine chunks that reach the canvas.
-  const svg = svgRoot(),
-    NS = 'http://www.w3.org/2000/svg';
+  const svg = svgRoot();
+  const NS = 'http://www.w3.org/2000/svg';
   // Built with createElementNS, not svg.node(): these are long stroked paths, which node() would give the dash
   // draw-on that breaks on long paths — and the reveal here is per sub-dragon anyway.
   const mk = (tag, attrs, parent) => {
@@ -353,36 +350,36 @@ export default function dragonCurve() {
     },
     svg,
   );
-  const ra = (rotDeg * Math.PI) / 180,
-    ca = Math.cos(ra),
-    sa = Math.sin(ra);
+  const ra = (rotDeg * Math.PI) / 180;
+  const ca = Math.cos(ra);
+  const sa = Math.sin(ra);
   const toScreen = (u, v) => [
     px + ((u - ux) * ca - (v - uy) * sa) * s,
     py + ((u - ux) * sa + (v - uy) * ca) * s,
   ];
-  const N = 2 ** n,
-    F = 2 ** Math.max(0, n - 10),
-    per = N / G;
+  const N = 2 ** n;
+  const F = 2 ** Math.max(0, n - 10);
+  const per = N / G;
   const h = v => (v > 0 ? '.5' : v < 0 ? '-.5' : '0');
   const layers = []; // [copy, group, d]
   copies.forEach((c, ci) => {
     const ds = new Array(G).fill('');
     for (let a0 = 0; a0 < N; a0 += F) {
       const b = a0 + F;
-      let x0 = 1e9,
-        x1 = -1e9,
-        y0 = 1e9,
-        y1 = -1e9;
+      let x0 = 1e9;
+      let x1 = -1e9;
+      let y0 = 1e9;
+      let y1 = -1e9;
       for (let i = a0; i <= b; i++) {
-        const x = c.xs[i],
-          y = c.ys[i];
+        const x = c.xs[i];
+        const y = c.ys[i];
         if (x < x0) x0 = x;
         if (x > x1) x1 = x;
         if (y < y0) y0 = y;
         if (y > y1) y1 = y;
       }
-      const [qx, qy] = toScreen((x0 + x1) / 2, (y0 + y1) / 2),
-        rad = (Math.hypot(x1 - x0, y1 - y0) / 2 + 1) * s;
+      const [qx, qy] = toScreen((x0 + x1) / 2, (y0 + y1) / 2);
+      const rad = (Math.hypot(x1 - x0, y1 - y0) / 2 + 1) * s;
       if (qx + rad < 0 || qy + rad < 0 || qx - rad > W || qy - rad > H)
         continue;
       // A chunk runs from the midpoint of its first edge to the midpoint of the edge after its last, one arc
@@ -397,8 +394,8 @@ export default function dragonCurve() {
           d += `l${h(DX[c.dir[i]])} ${h(DY[c.dir[i]])}`;
           break;
         }
-        const p = c.dir[i],
-          q = c.dir[i + 1];
+        const p = c.dir[i];
+        const q = c.dir[i + 1];
         d += `a.5 .5 0 0 ${turns[i] > 0 ? 1 : 0} ${h(DX[p] + DX[q])} ${h(DY[p] + DY[q])}`;
       }
       ds[Math.floor(a0 / per)] += d;

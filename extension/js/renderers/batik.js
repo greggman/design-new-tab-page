@@ -51,22 +51,22 @@ const fade = (e, delay) => {
 };
 
 function kawung(svg, P) {
-  const {W, H, S} = ctx,
-    c = S / rand(3.2, 5.5),
-    lw = P.lw;
-  const d = c * 0.35,
-    rx = c * 0.33,
-    ry = c * rand(0.15, 0.19);
+  const {W, H, S} = ctx;
+  const c = S / rand(3.2, 5.5);
+  const lw = P.lw;
+  const d = c * 0.35;
+  const rx = c * 0.33;
+  const ry = c * rand(0.15, 0.19);
   grid(Math.ceil(W / c) + 2, Math.ceil(H / c) + 2, (i, j) => {
-    const x = (i - 0.5) * c,
-      y = (j - 0.5) * c,
-      delay = ctx.cellDelay;
+    const x = (i - 0.5) * c;
+    const y = (j - 0.5) * c;
+    const delay = ctx.cellDelay;
     for (let k = 0; k < 4; k++) {
-      const a = 45 + k * 90,
-        t = (a * Math.PI) / 180,
-        px = x + Math.cos(t) * d,
-        py = y + Math.sin(t) * d,
-        g = turned(svg, a, px, py);
+      const a = 45 + k * 90;
+      const t = (a * Math.PI) / 180;
+      const px = x + Math.cos(t) * d;
+      const py = y + Math.sin(t) * d;
+      const g = turned(svg, a, px, py);
       svg.node(
         'ellipse',
         {
@@ -118,8 +118,8 @@ function kawung(svg, P) {
       'stroke-width': f2(lw),
     });
     // the diamond gap where four flowers' petals meet
-    const gx = x + c / 2,
-      gy = y + c / 2;
+    const gx = x + c / 2;
+    const gy = y + c / 2;
     for (let k = 0; k < 4; k++) {
       const t = (k * Math.PI) / 2;
       svg.node('circle', {
@@ -133,52 +133,53 @@ function kawung(svg, P) {
 }
 
 function parang(svg, P) {
-  const {W, H, S} = ctx,
-    D = Math.hypot(W, H),
-    b = S * rand(0.16, 0.26),
-    p = b * rand(0.42, 0.55),
-    lw = P.lw;
+  const {W, H, S} = ctx;
+  const D = Math.hypot(W, H);
+  const b = S * rand(0.16, 0.26);
+  const p = b * rand(0.42, 0.55);
+  const lw = P.lw;
   const g = add(svg, 'g', {
     transform: `rotate(${pick([45, -45])} ${W / 2} ${H / 2})`,
   });
-  const x0 = W / 2 - D / 2,
-    n = Math.ceil(D / b) + 1;
+  const x0 = W / 2 - D / 2;
+  const n = Math.ceil(D / b) + 1;
   const bandH = b * 0.76;
   rrange(
     0,
     n,
     k => {
-      const y0 = H / 2 - D / 2 + k * b,
-        delay = ctx.cellDelay,
-        col = P.fill[k % 2],
-        col2 = P.fill[(k + 1) % 2];
+      const y0 = H / 2 - D / 2 + k * b;
+      const delay = ctx.cellDelay;
+      const col = P.fill[k % 2];
+      const col2 = P.fill[(k + 1) % 2];
       // The blade row: slanting S-blades chained tight along the band, each a filled shape that swells in the
       // middle and tapers to both ends, with a dotted spine and a round head. One path per layer for the whole row.
-      const ya = y0 + bandH * 0.06,
-        yb = y0 + bandH * 0.94,
-        wmax = p * 0.3;
+      const ya = y0 + bandH * 0.06;
+      const yb = y0 + bandH * 0.94;
+      const wmax = p * 0.3;
       const bez = (t, a, b1, b2, c2) =>
         (1 - t) ** 3 * a +
         3 * (1 - t) ** 2 * t * b1 +
         3 * (1 - t) * t * t * b2 +
         t ** 3 * c2;
-      let blades = '',
-        spines = '',
-        heads = '';
+      let blades = '';
+      let spines = '';
+      let heads = '';
       for (let x = x0 - p * 2; x < x0 + D + p; x += p) {
-        const X = [x, x + p * 1.9, x + p * 0.1, x + p * 1.6],
-          Y = [ya, ya, yb, yb],
-          L = [],
-          R = [];
+        const X = [x, x + p * 1.9, x + p * 0.1, x + p * 1.6];
+        const Y = [ya, ya, yb, yb];
+        const L = [];
+        const R = [];
         for (let i = 0; i <= 24; i++) {
-          const t = i / 24,
-            e = 1e-3,
-            px = bez(t, ...X),
-            py = bez(t, ...Y);
+          const t = i / 24;
+          const e = 1e-3;
+          const px = bez(t, ...X);
+          const py = bez(t, ...Y);
           const dx =
-              bez(Math.min(1, t + e), ...X) - bez(Math.max(0, t - e), ...X),
-            dy = bez(Math.min(1, t + e), ...Y) - bez(Math.max(0, t - e), ...Y),
-            m = Math.hypot(dx, dy) || 1;
+            bez(Math.min(1, t + e), ...X) - bez(Math.max(0, t - e), ...X);
+          const dy =
+            bez(Math.min(1, t + e), ...Y) - bez(Math.max(0, t - e), ...Y);
+          const m = Math.hypot(dx, dy) || 1;
           const w = wmax * Math.sin(Math.PI * t) ** 0.8 + lw * 0.5;
           L.push([px - (dy / m) * w, py + (dx / m) * w]);
           R.push([px + (dy / m) * w, py - (dx / m) * w]);
@@ -217,9 +218,9 @@ function parang(svg, P) {
       const nodeAt = attrs => svg.node('path', attrs, g);
       // separator strip: two wax rules with a row of small diamonds (mlinjon) between — drawn as squares in the
       // band's frame, since the whole band is already turned 45°
-      const ys = y0 + bandH,
-        hs = b - bandH,
-        dm = hs * 0.32;
+      const ys = y0 + bandH;
+      const hs = b - bandH;
+      const dm = hs * 0.32;
       const rules = `M${f2(x0)} ${f2(ys + hs * 0.08)}H${f2(x0 + D)}M${f2(x0)} ${f2(ys + hs * 0.92)}H${f2(x0 + D)}`;
       nodeAt({d: rules, fill: 'none', stroke: P.wax, 'stroke-width': f2(lw)});
       let dia = '';
@@ -243,15 +244,15 @@ function parang(svg, P) {
 }
 
 function ceplok(svg, P) {
-  const {W, H, S} = ctx,
-    c = S / rand(3, 5),
-    lw = P.lw,
-    star = chance(0.5);
+  const {W, H, S} = ctx;
+  const c = S / rand(3, 5);
+  const lw = P.lw;
+  const star = chance(0.5);
   grid(Math.ceil(W / c) + 1, Math.ceil(H / c) + 1, (i, j) => {
-    const x = i * c,
-      y = j * c,
-      delay = ctx.cellDelay,
-      alt = (i + j) % 2;
+    const x = i * c;
+    const y = j * c;
+    const delay = ctx.cellDelay;
+    const alt = (i + j) % 2;
     fade(
       add(svg, 'circle', {
         cx: f2(x),
@@ -270,11 +271,11 @@ function ceplok(svg, P) {
       'stroke-width': f2(lw),
     });
     for (let k = 0; k < 8; k++) {
-      const a = k * 45 + (star && alt ? 22.5 : 0),
-        t = (a * Math.PI) / 180,
-        dd = c * 0.2,
-        px = x + Math.cos(t) * dd,
-        py = y + Math.sin(t) * dd;
+      const a = k * 45 + (star && alt ? 22.5 : 0);
+      const t = (a * Math.PI) / 180;
+      const dd = c * 0.2;
+      const px = x + Math.cos(t) * dd;
+      const py = y + Math.sin(t) * dd;
       svg.node(
         'ellipse',
         {
@@ -305,8 +306,8 @@ function ceplok(svg, P) {
     });
     svg.node('circle', {cx: f2(x), cy: f2(y), r: f2(c * 0.035), fill: P.wax});
     // quatrefoil where four cells meet
-    const qx = x + c / 2,
-      qy = y + c / 2;
+    const qx = x + c / 2;
+    const qy = y + c / 2;
     for (let k = 0; k < 4; k++) {
       const t = (k * Math.PI) / 2 + Math.PI / 4;
       svg.node('circle', {
@@ -329,8 +330,8 @@ function ceplok(svg, P) {
 
 // Wax crackle: short jagged veins, occasionally branching, drawn as one path over everything.
 function crackle(svg, P) {
-  const {W, H, S} = ctx,
-    n = Math.round(((W * H) / (S * S)) * rand(40, 90));
+  const {W, H, S} = ctx;
+  const n = Math.round(((W * H) / (S * S)) * rand(40, 90));
   let d = '';
   const vein = (x, y, a, segs) => {
     d += `M${f2(x)} ${f2(y)}`;
@@ -363,9 +364,9 @@ function crackle(svg, P) {
 
 export default function batik() {
   const {ground, fg, ink} = groundScheme();
-  const svg = svgRoot(),
-    S = ctx.S,
-    cs = shuffle(fg);
+  const svg = svgRoot();
+  const S = ctx.S;
+  const cs = shuffle(fg);
   const fill = [
     cs[0],
     cs[1] ?? mix(cs[0], ink, 0.45),
@@ -375,8 +376,8 @@ export default function batik() {
   const P = {wax: ink, fill, lw: Math.max(1, S * rand(0.0025, 0.004))};
 
   // cecek: a fine dot lattice over the ground, so no bare cloth shows between motifs
-  const id = `bk${Math.random().toString(36).slice(2)}`,
-    pw = S * rand(0.011, 0.018);
+  const id = `bk${Math.random().toString(36).slice(2)}`;
+  const pw = S * rand(0.011, 0.018);
   const pat = add(add(svg, 'defs', {}), 'pattern', {
     id,
     width: f2(pw),

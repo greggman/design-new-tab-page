@@ -15,14 +15,14 @@ import {
 // Two looks: opaque marbled strata, or translucent silk ribbons that blend with what's behind.
 export default function warpBands() {
   const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
-  const slices = ri(100, 170),
-    sw = ctx.W / slices,
-    bands = ri(7, 15),
-    bh = ctx.H / bands;
-  const ribbon = chance(0.45),
-    bl = ribbon ? blendMode() : null,
-    f1 = rand(0.7, 2.1),
-    f2 = rand(1.6, 4);
+  const slices = ri(100, 170);
+  const sw = ctx.W / slices;
+  const bands = ri(7, 15);
+  const bh = ctx.H / bands;
+  const ribbon = chance(0.45);
+  const bl = ribbon ? blendMode() : null;
+  const f1 = rand(0.7, 2.1);
+  const f2 = rand(1.6, 4);
   const P = Array.from({length: bands}, () => ({
     ph: rand(0, 6.28),
     amp: bh * rand(0.5, 1.25),
@@ -30,8 +30,8 @@ export default function warpBands() {
   }));
   const grad = t => {
     const n = cs.length - 1;
-    const f = clamp(t, 0, 0.999) * n,
-      i = Math.floor(f);
+    const f = clamp(t, 0, 0.999) * n;
+    const i = Math.floor(f);
     return mix(cs[i], cs[i + 1], f - i);
   };
   box({
@@ -43,13 +43,13 @@ export default function warpBands() {
     z: -1,
   });
   times(slices, s => {
-    const x = (s + 0.5) * sw,
-      u = x / ctx.W;
+    const x = (s + 0.5) * sw;
+    const u = x / ctx.W;
     times(bands, b => {
-      const p = P[b],
-        wave =
-          p.amp * Math.sin(u * f1 * 6.2832 + p.ph) +
-          p.a2 * Math.sin(u * f2 * 6.2832 + p.ph * 1.7);
+      const p = P[b];
+      const wave =
+        p.amp * Math.sin(u * f1 * 6.2832 + p.ph) +
+        p.a2 * Math.sin(u * f2 * 6.2832 + p.ph * 1.7);
       const y = ((b + 0.5) / bands) * ctx.H + wave;
       box({
         x,

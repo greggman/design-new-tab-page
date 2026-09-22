@@ -12,8 +12,8 @@ import {
 // Terrazzo: dense small chips of mixed shape and color flung evenly across a neutral matrix.
 // High count plus uniform dispersion turns randomness into a refined, even surface.
 export default function terrazzo() {
-  const cs = shuffle([...ctx.POOL, ctx.P.accent]),
-    n = ri(70, 150);
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const n = ri(70, 150);
   box({
     x: ctx.W / 2,
     y: ctx.H / 2,
@@ -23,9 +23,9 @@ export default function terrazzo() {
     z: -1,
   });
   times(n, () => {
-    const x = rand(0, 1) * ctx.W,
-      y = rand(0, 1) * ctx.H,
-      sz = ctx.S * rand(0.01, 0.045);
+    const x = rand(0, 1) * ctx.W;
+    const y = rand(0, 1) * ctx.H;
+    const sz = ctx.S * rand(0.01, 0.045);
     shape(x, y, sz, ctx.POOL, {
       kind: pick([
         'circle',

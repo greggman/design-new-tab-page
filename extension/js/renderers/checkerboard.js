@@ -16,12 +16,12 @@ import {
 // squares, diamonds or dots, and the full two-color version (with optional diagonal color banding) is
 // still in the mix.
 export default function checkerboard() {
-  const cols = ri(4, 10),
-    cw = ctx.W / cols,
-    rows = Math.ceil(ctx.H / cw),
-    cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const a = cs[0],
-    b = cs[1] || mix(a, ctx.P.bg, 0.5);
+  const cols = ri(4, 10);
+  const cw = ctx.W / cols;
+  const rows = Math.ceil(ctx.H / cw);
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const a = cs[0];
+  const b = cs[1] || mix(a, ctx.P.bg, 0.5);
   const solid = chance(0.4); // both colors, or leave one parity empty
   const diag = solid && chance(0.4); // multi-color diagonal banding (solid only)
   const parity = ri(0, 1); // which cells to keep when sparse
@@ -29,8 +29,8 @@ export default function checkerboard() {
   const shape = solid
     ? 'square'
     : pick(['square', 'square', 'diamond', 'circle']);
-  const clip = shape === 'diamond' ? CLIPS.diamond : undefined,
-    round = shape === 'circle' ? '50%' : 0;
+  const clip = shape === 'diamond' ? CLIPS.diamond : undefined;
+  const round = shape === 'circle' ? '50%' : 0;
   const inset = solid ? -1 : cw * rand(0, 0.12); // small gutter so the gaps read when sparse
   grid(cols, rows, (c, r) => {
     const on = (r + c) % 2;

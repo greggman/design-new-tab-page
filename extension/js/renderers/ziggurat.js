@@ -14,23 +14,23 @@ import {
 // sometimes a disc sitting on it. Mirrored, the tiers taper away from the centre line into a stepped lozenge.
 export default function ziggurat() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const n = ri(5, 10),
-    mirror = chance(0.32),
-    taper = rand(0.6, 0.92);
-  const cx = ctx.W / 2,
-    w0 = ctx.W * rand(1, 1.14); // base tier overhangs, so the mass has no side gaps
+  const n = ri(5, 10);
+  const mirror = chance(0.32);
+  const taper = rand(0.6, 0.92);
+  const cx = ctx.W / 2;
+  const w0 = ctx.W * rand(1, 1.14); // base tier overhangs, so the mass has no side gaps
   const half = mirror ? ctx.H / 2 : ctx.H * rand(0.72, 1);
-  const th = half / n,
-    inset = th * rand(0.14, 0.24);
+  const th = half / n;
+  const inset = th * rand(0.14, 0.24);
   const bands = chance(0.55);
   const at = i => cs[((i % cs.length) + cs.length) % cs.length];
   const apexY = mirror ? ctx.H / 2 : ctx.H - half; // rays fan from the apex, or from the lozenge's waist
   // Sky behind: either a hard ray fan from the apex, or a flat wash. bgFull rather than box — a box scales in
   // from .82 with the reveal and would flash the corners bare on the way.
   if (chance(0.5)) {
-    const a = mix(at(-1), ctx.P.bg, 0.35),
-      b = mix(at(-1), ctx.P.bg, 0.72),
-      seg = rand(4, 9);
+    const a = mix(at(-1), ctx.P.bg, 0.35);
+    const b = mix(at(-1), ctx.P.bg, 0.72);
+    const seg = rand(4, 9);
     bgFull({
       background: `repeating-conic-gradient(from ${rand(0, 2 * seg).toFixed(1)}deg at 50% ${((apexY / ctx.H) * 100).toFixed(1)}%, ${a} 0 ${seg.toFixed(2)}deg, ${b} ${seg.toFixed(2)}deg ${(2 * seg).toFixed(2)}deg)`,
     });

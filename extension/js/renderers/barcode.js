@@ -27,10 +27,10 @@ export default function barcode() {
     }),
   );
   if (chance(0.5)) {
-    const n = ri(8, 20),
-      bw = (ctx.W * 0.6) / n,
-      y = rand(0.78, 0.92) * ctx.H,
-      x0 = ctx.W * 0.2;
+    const n = ri(8, 20);
+    const bw = (ctx.W * 0.6) / n;
+    const y = rand(0.78, 0.92) * ctx.H;
+    const x0 = ctx.W * 0.2;
     times(n, i => {
       if (chance(0.6))
         box({

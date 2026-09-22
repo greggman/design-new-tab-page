@@ -13,31 +13,14 @@ import {
   chance,
 } from '../utils.js';
 export default function modularGrid() {
-  const cols = ri(3, 7),
-    rows = clamp(Math.round((cols * ctx.H) / ctx.W), 3, 8),
-    cw = ctx.W / cols,
-    ch = ctx.H / rows,
-    fill = rand(0.62, 0.95);
-  const policy = pick(['mixed', 'uniform', 'twoShape']),
-    u = pick([
-      ...[
-        'triangle',
-        'diamond',
-        'pentagon',
-        'hexagon',
-        'octagon',
-        'star',
-        'cross',
-        'chevron',
-        'kite',
-        'parallelogram',
-        'trapezoid',
-      ],
-      'circle',
-      'half',
-      'square',
-    ]),
-    u2 = pick([
+  const cols = ri(3, 7);
+  const rows = clamp(Math.round((cols * ctx.H) / ctx.W), 3, 8);
+  const cw = ctx.W / cols;
+  const ch = ctx.H / rows;
+  const fill = rand(0.62, 0.95);
+  const policy = pick(['mixed', 'uniform', 'twoShape']);
+  const u = pick([
+    ...[
       'triangle',
       'diamond',
       'pentagon',
@@ -49,20 +32,37 @@ export default function modularGrid() {
       'kite',
       'parallelogram',
       'trapezoid',
-      'circle',
-      'square',
-    ]);
-  const cpol = pick(['random', 'gradient', 'checker', 'mono']),
-    mono = pick(ctx.POOL);
+    ],
+    'circle',
+    'half',
+    'square',
+  ]);
+  const u2 = pick([
+    'triangle',
+    'diamond',
+    'pentagon',
+    'hexagon',
+    'octagon',
+    'star',
+    'cross',
+    'chevron',
+    'kite',
+    'parallelogram',
+    'trapezoid',
+    'circle',
+    'square',
+  ]);
+  const cpol = pick(['random', 'gradient', 'checker', 'mono']);
+  const mono = pick(ctx.POOL);
   const rsys = choice([0, 45, 'r15', 'inc']);
   const fc = chance(0.55) ? [ri(0, cols - 1), ri(0, rows - 1)] : null;
   times(rows, r =>
     times(cols, c => {
       if (fc && c === fc[0] && r === fc[1]) return;
       if (Math.random() > fill) return;
-      const x = (c + 0.5) * cw,
-        y = (r + 0.5) * ch,
-        sz = Math.min(cw, ch) * rand(0.62, 0.96);
+      const x = (c + 0.5) * cw;
+      const y = (r + 0.5) * ch;
+      const sz = Math.min(cw, ch) * rand(0.62, 0.96);
       const col =
         cpol === 'mono'
           ? mono

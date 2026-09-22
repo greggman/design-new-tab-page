@@ -23,8 +23,8 @@ import {
 // 6-point stars. θ then sets how starry they are — small, and the pattern hugs the tile outlines; large, and
 // the points reach in toward each tile's centre.
 
-const TAU = Math.PI * 2,
-  SQ3 = Math.sqrt(3);
+const TAU = Math.PI * 2;
+const SQ3 = Math.sqrt(3);
 
 // Regular n-gon with edge length a centred on (cx,cy); `phi` is the outward normal of one edge. Tiles are placed
 // by pointing an edge normal at each neighbour, so every tiling below is exactly edge-to-edge.
@@ -41,14 +41,14 @@ function hankin(pts, theta) {
   const n = pts.length;
   let area = 0;
   for (let i = 0; i < n; i++) {
-    const p = pts[i],
-      q = pts[(i + 1) % n];
+    const p = pts[i];
+    const q = pts[(i + 1) % n];
     area += p[0] * q[1] - q[0] * p[1];
   }
   const sg = area >= 0 ? 1 : -1; // which way "into the tile" is, for either winding
   const mid = i => {
-    const p = pts[i % n],
-      q = pts[(i + 1) % n];
+    const p = pts[i % n];
+    const q = pts[(i + 1) % n];
     return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
   };
   const turn = (v, t) => [
@@ -57,13 +57,13 @@ function hankin(pts, theta) {
   ];
   const out = [];
   for (let i = 0; i < n; i++) {
-    const M1 = mid(i),
-      M2 = mid(i + 1),
-      V = pts[(i + 1) % n];
+    const M1 = mid(i);
+    const M2 = mid(i + 1);
+    const V = pts[(i + 1) % n];
     // Both rays head toward the corner they share, each turned into the tile by θ. They meet on that corner's
     // bisector, somewhere between the corner (θ→0) and the tile's centre (θ→90°).
-    const u = turn([V[0] - M1[0], V[1] - M1[1]], sg * theta),
-      v = turn([V[0] - M2[0], V[1] - M2[1]], -sg * theta);
+    const u = turn([V[0] - M1[0], V[1] - M1[1]], sg * theta);
+    const v = turn([V[0] - M2[0], V[1] - M2[1]], -sg * theta);
     const den = u[0] * v[1] - u[1] * v[0];
     if (Math.abs(den) < 1e-9) continue;
     const t = ((M2[0] - M1[0]) * v[1] - (M2[1] - M1[1]) * v[0]) / den;
@@ -111,8 +111,8 @@ const TILINGS = {
     [62, 80],
     [2.5, 5],
     (a, box, push) => {
-      const d = a * (2 + SQ3),
-        rh = (d * SQ3) / 2;
+      const d = a * (2 + SQ3);
+      const rh = (d * SQ3) / 2;
       hexLattice(d, box, (x, y, i, j) => {
         push(regPoly(x, y, 12, a, 0), 0, mod(i - j, 3));
         push(
@@ -130,8 +130,8 @@ const TILINGS = {
     [60, 76],
     [2, 4],
     (a, box, push) => {
-      const d = a * (3 + SQ3),
-        rh = (d * SQ3) / 2;
+      const d = a * (3 + SQ3);
+      const rh = (d * SQ3) / 2;
       hexLattice(d, box, (x, y, i, j) => {
         push(regPoly(x, y, 12, a, 0), 0, mod(i - j, 3));
         push(regPoly(x + d / 2, y, 4, a, 0), 1, 0); // squares between dodecagon pairs
@@ -193,12 +193,12 @@ export default function islamicPattern() {
 
   // ---- geometry, collected into a few paths per layer and band rather than thousands of elements. A path
   // costs the same whether it carries one polygon or two hundred, and the reveal still sweeps down the field.
-  const NB = 8,
-    bandOf = y =>
-      Math.max(
-        0,
-        Math.min(NB - 1, Math.floor(((y - box[1]) / (box[3] - box[1])) * NB)),
-      );
+  const NB = 8;
+  const bandOf = y =>
+    Math.max(
+      0,
+      Math.min(NB - 1, Math.floor(((y - box[1]) / (box[3] - box[1])) * NB)),
+    );
   const layers = {tile: [], star: [], strap: []};
   const add = (layer, band, key, d) => {
     const L = layers[layer][band] ?? (layers[layer][band] = new Map());
@@ -207,12 +207,12 @@ export default function islamicPattern() {
   const f = v => v.toFixed(1);
   const poly = pts => `M${pts.map(p => `${f(p[0])} ${f(p[1])}`).join('L')}Z`;
   build(a, box, (pts, k, par) => {
-    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length,
-      cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
     if (!rotDeg && (cx < box[0] || cx > box[2] || cy < box[1] || cy > box[3]))
       return;
-    const band = bandOf(cy),
-      corners = hankin(pts, theta);
+    const band = bandOf(cy);
+    const corners = hankin(pts, theta);
     // Geometry is keyed by what KIND of surface it is, not by colour — colours are resolved once everything
     // exists, because the strap and the surfaces it crosses have to be fitted to each other.
     if (mode === 'zellige') add('tile', band, `t${k}`, poly(pts));
@@ -262,19 +262,19 @@ export default function islamicPattern() {
   // whose worst contrast against all of them is best — trying the ink hue and each palette hue across the whole
   // lightness range. A zellige field can hold light and dark tiles at once, though, and then nothing clears
   // both; so any surface still too close to the strap gives way to it, keeping its hue and moving in lightness.
-  const surfaceKeys = [...col.keys()],
-    surfaces = () => [
-      ...(mode === 'zellige' ? [] : [ground]),
-      ...surfaceKeys.map(k => col.get(k)),
-    ];
+  const surfaceKeys = [...col.keys()];
+  const surfaces = () => [
+    ...(mode === 'zellige' ? [] : [ground]),
+    ...surfaceKeys.map(k => col.get(k)),
+  ];
   const score = c => Math.min(...surfaces().map(x => labDist(c, x)));
-  let strap = ink,
-    best = score(ink);
+  let strap = ink;
+  let best = score(ink);
   for (const base of [ink, ...pal]) {
     const [, C, H] = hexToOklch(base);
     for (let L = 0.06; L <= 0.97; L += 0.07) {
-      const c = oklchToHex(L, C * 0.8, H),
-        sc = score(c);
+      const c = oklchToHex(L, C * 0.8, H);
+      const sc = score(c);
       if (sc > best) {
         best = sc;
         strap = c;

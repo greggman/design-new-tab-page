@@ -15,18 +15,18 @@ import {
 // Plus field: a grid of plus/cross marks. The cross's negative space lets the background breathe,
 // so the grid reads as texture rather than a solid block.
 export default function plusField() {
-  const cols = ri(4, 9),
-    rows = clamp(Math.round((cols * ctx.H) / ctx.W), 3, 9),
-    cw = ctx.W / cols,
-    ch = ctx.H / rows,
-    cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const cpol = pick(['random', 'checker', 'gradient', 'mono']),
-    mono = pick(cs),
-    rotInc = chance(0.4);
+  const cols = ri(4, 9);
+  const rows = clamp(Math.round((cols * ctx.H) / ctx.W), 3, 9);
+  const cw = ctx.W / cols;
+  const ch = ctx.H / rows;
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const cpol = pick(['random', 'checker', 'gradient', 'mono']);
+  const mono = pick(cs);
+  const rotInc = chance(0.4);
   grid(cols, rows, (c, r) => {
-    const x = (c + 0.5) * cw,
-      y = (r + 0.5) * ch,
-      sz = Math.min(cw, ch) * rand(0.62, 0.94);
+    const x = (c + 0.5) * cw;
+    const y = (r + 0.5) * ch;
+    const sz = Math.min(cw, ch) * rand(0.62, 0.94);
     const col =
       cpol === 'mono'
         ? mono

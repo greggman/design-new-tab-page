@@ -13,8 +13,8 @@ import {
 // Bauhaus poster: a small set of primary forms — bar, disc, edge-anchored semicircle, accent —
 // balanced on thirds. Asymmetric balance and a clear focal hierarchy do the work, not quantity.
 export default function bauhaus() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    S = ctx.S;
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const S = ctx.S;
   if (chance(0.7))
     line({
       x: ctx.W * rand(0.3, 0.7),
@@ -33,8 +33,8 @@ export default function bauhaus() {
     color: cs[0],
     z: 2,
   });
-  const hr = S * rand(0.24, 0.4),
-    e = choice(['t', 'b', 'l', 'r']);
+  const hr = S * rand(0.24, 0.4);
+  const e = choice(['t', 'b', 'l', 'r']);
   const hd = {
     t: [ctx.W * rand(0.3, 0.7), 0, 180],
     b: [ctx.W * rand(0.3, 0.7), ctx.H, 0],

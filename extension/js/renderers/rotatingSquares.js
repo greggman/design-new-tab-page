@@ -12,21 +12,21 @@ import {
 // Rotating squares: a grid where each square's rotation grows with distance from center, producing
 // an op-art swirl. Systematic deformation of a regular grid — order bending into motion.
 export default function rotatingSquares() {
-  const cols = ri(5, 10),
-    rows = clamp(Math.round((cols * ctx.H) / ctx.W), 4, 12),
-    cw = ctx.W / cols,
-    ch = ctx.H / rows,
-    cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const base = rand(0, 45),
-    spin = rand(2, 8),
-    cx = ctx.W / 2,
-    cy = ctx.H / 2,
-    maxD = Math.hypot(cx, cy),
-    grad = chance(0.6);
+  const cols = ri(5, 10);
+  const rows = clamp(Math.round((cols * ctx.H) / ctx.W), 4, 12);
+  const cw = ctx.W / cols;
+  const ch = ctx.H / rows;
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const base = rand(0, 45);
+  const spin = rand(2, 8);
+  const cx = ctx.W / 2;
+  const cy = ctx.H / 2;
+  const maxD = Math.hypot(cx, cy);
+  const grad = chance(0.6);
   grid(cols, rows, (c, r) => {
-    const x = (c + 0.5) * cw,
-      y = (r + 0.5) * ch,
-      d = Math.hypot(x - cx, y - cy) / maxD;
+    const x = (c + 0.5) * cw;
+    const y = (r + 0.5) * ch;
+    const d = Math.hypot(x - cx, y - cy) / maxD;
     box({
       x,
       y,

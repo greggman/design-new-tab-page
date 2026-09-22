@@ -37,19 +37,19 @@ function hull(pts) {
     }
     return h;
   };
-  const lo = half(p),
-    hi = half([...p].reverse());
+  const lo = half(p);
+  const hi = half([...p].reverse());
   return [...lo.slice(0, -1), ...hi.slice(0, -1)];
 }
 
 // A block at (x, y) — the top face's centre — w wide, in `levels` cubes stacked. Returns its faces and the
 // footprint it stands on, all in canvas coordinates.
 function block(x, y, w, levels, squash) {
-  const hh = w * squash,
-    H = w * 0.92;
+  const hh = w * squash;
+  const H = w * 0.92;
   const at = (dx, dy) => [x + dx, y + dy];
-  const faces = [],
-    top = [at(0, -hh), at(w, 0), at(0, hh), at(-w, 0)];
+  const faces = [];
+  const top = [at(0, -hh), at(w, 0), at(0, hh), at(-w, 0)];
   for (let i = levels - 1; i >= 0; i--) {
     const dy = i * H;
     faces.push({k: 'top', p: top.map(([px, py]) => [px, py + dy])});
@@ -72,8 +72,8 @@ function block(x, y, w, levels, squash) {
 
 export default function longShadow() {
   const {ground, fg, gL} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   const defs = document.createElementNS(SVGNS, 'defs');
   svg.appendChild(defs);
   const uid = `ls${Math.random().toString(36).slice(2)}`;
@@ -88,8 +88,8 @@ export default function longShadow() {
   // the light, never back toward it and never upward (which would put the sun under the floor). Straight down
   // is no good either: each shadow would hide behind the block in front of it.
   const dir = pick([Math.PI / 4, Math.PI * 0.75]) + rand(-0.28, 0.28);
-  const len = S * rand(0.7, 2),
-    V = [Math.cos(dir) * len, Math.sin(dir) * len];
+  const len = S * rand(0.7, 2);
+  const V = [Math.cos(dir) * len, Math.sin(dir) * len];
   const [gLc, gC, gHu] = hexToOklch(ground);
   const shade = oklchToHex(
     gL > 0.5
@@ -119,8 +119,8 @@ export default function longShadow() {
   };
   const facing = col => {
     const [L, C, Hu] = hexToOklch(col);
-    const bright = clear(oklchToHex(Math.min(0.97, L + 0.12), C * 0.9, Hu)),
-      dim = clear(oklchToHex(Math.max(0.06, L - 0.16), C, Hu));
+    const bright = clear(oklchToHex(Math.min(0.97, L + 0.12), C * 0.9, Hu));
+    const dim = clear(oklchToHex(Math.max(0.06, L - 0.16), C, Hu));
     return {
       top: clear(oklchToHex(Math.min(0.98, L + 0.24), C * 0.8, Hu)),
       [litSide]: bright,
@@ -132,9 +132,9 @@ export default function longShadow() {
   const blocks = [];
   if (chance(0.5)) {
     // wide spacing: packed shoulder to shoulder, the blocks would hide each other's shadows
-    const w = S * rand(0.05, 0.095),
-      sx = w * rand(3.4, 5),
-      sy = sx * squash;
+    const w = S * rand(0.05, 0.095);
+    const sx = w * rand(3.4, 5);
+    const sy = sx * squash;
     for (let j = -2; j * sy < H + sy * 4; j++)
       for (let i = -2; i * sx < W + sx * 2; i++) {
         if (chance(0.35)) continue;
@@ -149,8 +149,8 @@ export default function longShadow() {
     const placed = [];
     for (let w = S * rand(0.1, 0.16); w > S * 0.035; w *= 0.82)
       for (let t = 0; t < 40; t++) {
-        const x = rand(0, 1) * W,
-          y = rand(0, 1) * H;
+        const x = rand(0, 1) * W;
+        const y = rand(0, 1) * H;
         if (
           placed.every(q => Math.hypot(q[0] - x, q[1] - y) > (q[2] + w) * 2.2)
         ) {
@@ -171,8 +171,8 @@ export default function longShadow() {
       const b = blocks[i];
       let fill = shade;
       if (fade) {
-        const id = `${uid}-${i}`,
-          g = document.createElementNS(SVGNS, 'linearGradient');
+        const id = `${uid}-${i}`;
+        const g = document.createElementNS(SVGNS, 'linearGradient');
         g.setAttribute('id', id);
         g.setAttribute('gradientUnits', 'userSpaceOnUse');
         g.setAttribute('x1', f1(b.x));
@@ -211,8 +211,8 @@ export default function longShadow() {
     0,
     blocks.length,
     i => {
-      const b = blocks[i],
-        F = facing(b.col);
+      const b = blocks[i];
+      const F = facing(b.col);
       for (const f of b.faces) svg.node('path', {d: poly(f.p), fill: F[f.k]});
     },
     {dur: 0.9, order: 'forward'},

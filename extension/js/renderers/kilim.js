@@ -27,23 +27,23 @@ const f1 = v => v.toFixed(1);
 
 export default function kilim() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot();
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
   // Half the time the whole weave is turned 90°: laid out over the swapped extents around the same centre, in a
   // rotated group (the group carries the rotation; the paths' own fade-in animation can't override it).
-  const turned = chance(0.5),
-    [GW, GH] = turned ? [H, W] : [W, H];
+  const turned = chance(0.5);
+  const [GW, GH] = turned ? [H, W] : [W, H];
   const g = turned
     ? svg.node('g', {transform: `rotate(90 ${f1(W / 2)} ${f1(H / 2)})`})
     : svg;
   // Where the centre sits: in the middle of a diamond (two triangles back to back), or on the vertex where four
   // diamonds meet (two triangles tip to tip) — a half-cell offset of the ring centres.
   const off = chance(0.5) ? 0.5 : 0;
-  const b = S * rand(0.028, 0.045),
-    h = b * rand(0.55, 0.8),
-    half = b / 2; // triangle base and height
-  const ringW = pick([1, 1, 1, 2]),
-    M = 2 * ringW * ri(3, 6); // ring width, centre spacing (in diamonds)
+  const b = S * rand(0.028, 0.045);
+  const h = b * rand(0.55, 0.8);
+  const half = b / 2; // triangle base and height
+  const ringW = pick([1, 1, 1, 2]);
+  const M = 2 * ringW * ri(3, 6); // ring width, centre spacing (in diamonds)
 
   // tones: lighter/darker versions of a colour at the same hue
   const tone = (c, dl) => {
@@ -56,41 +56,41 @@ export default function kilim() {
     if (chance(0.6)) s.splice(ri(1, s.length), 0, pick([ink, ground])); // a separator ring
     return s;
   };
-  const seqs = [seq(), seq()],
-    contrast = rand(0.1, 0.16);
+  const seqs = [seq(), seq()];
+  const contrast = rand(0.1, 0.16);
   // Each ring's two triangle halves: most of the time two contrasting colours — the ring's own and the NEXT
   // ring's (as in the classic prints: orange/yellow, then yellow/teal, teal/white …), so each band interlocks with
   // its neighbour — otherwise a light and dark tone of one colour.
   const pairs = chance(0.65);
 
   // grid aligned so a vertex sits at the canvas centre (a main centre)
-  const kx0 = -Math.ceil(GW / 2 / half) - 2,
-    ry0 = -Math.ceil(GH / 2 / h) - 1;
+  const kx0 = -Math.ceil(GW / 2 / half) - 2;
+  const ry0 = -Math.ceil(GH / 2 / h) - 1;
   const paths = new Map(); // ring -> Map(color -> d)
   for (let r = ry0; r * h < GH / 2 + h; r++) {
-    const y0 = H / 2 + r * h,
-      y1 = y0 + h;
+    const y0 = H / 2 + r * h;
+    const y1 = y0 + h;
     for (let k = kx0; k * half < GW / 2 + b; k++) {
-      const x0 = W / 2 + k * half,
-        up = (((k + r) % 2) + 2) % 2 === 0;
-      const cy = up ? y0 + (h * 2) / 3 : y0 + h / 3,
-        cx = x0 + half;
+      const x0 = W / 2 + k * half;
+      const up = (((k + r) % 2) + 2) % 2 === 0;
+      const cy = up ? y0 + (h * 2) / 3 : y0 + h / 3;
+      const cx = x0 + half;
       // Diamond coordinates: triangle edges lie on the lines u+v = odd and u−v = odd (u in half-bases, v in rows
       // from the centre), so flooring the centroid's (u+v, u−v) into bands of 2 gives the diamond cell — an up and
       // a down triangle sharing their base. Centres sit at every multiple of M in both, alternating main/secondary;
       // the ring is the L∞ distance in that frame, which is the diamond (L1) distance on screen.
-      const u = (cx - W / 2) / half,
-        v = (cy - H / 2) / h;
-      const A = Math.floor((u + v + 1) / 2) + off,
-        C = Math.floor((u - v + 1) / 2) + off;
-      const ia = Math.round(A / M),
-        ic = Math.round(C / M),
-        dA = A - ia * M,
-        dC = C - ic * M;
-      const ring = Math.floor(Math.max(Math.abs(dA), Math.abs(dC)) / ringW),
-        type = (((ia + ic) % 2) + 2) % 2;
-      const s = seqs[type],
-        base = s[ring % s.length];
+      const u = (cx - W / 2) / half;
+      const v = (cy - H / 2) / h;
+      const A = Math.floor((u + v + 1) / 2) + off;
+      const C = Math.floor((u - v + 1) / 2) + off;
+      const ia = Math.round(A / M);
+      const ic = Math.round(C / M);
+      const dA = A - ia * M;
+      const dC = C - ic * M;
+      const ring = Math.floor(Math.max(Math.abs(dA), Math.abs(dC)) / ringW);
+      const type = (((ia + ic) % 2) + 2) % 2;
+      const s = seqs[type];
+      const base = s[ring % s.length];
       // the top and bottom halves of each diamond: a contrasting pair, or a light and dark tone
       const col = pairs
         ? up

@@ -50,18 +50,18 @@ export default function houndstooth() {
   ]);
 
   if (mode === 'full') {
-    const [a, b] = pair(cs),
-      rot = chance(0.5) ? pick([90, rand(-26, 26)]) : 0;
-    const w = rot ? Math.hypot(ctx.W, ctx.H) * 1.15 : ctx.W,
-      h = rot ? w : ctx.H;
+    const [a, b] = pair(cs);
+    const rot = chance(0.5) ? pick([90, rand(-26, 26)]) : 0;
+    const w = rot ? Math.hypot(ctx.W, ctx.H) * 1.15 : ctx.W;
+    const h = rot ? w : ctx.H;
     field((ctx.W - w) / 2, (ctx.H - h) / 2, w, h, sz(), a, b, dir(), rot, {
       zIndex: -2,
     });
   } else if (mode === 'bands') {
-    const horiz = chance(0.5),
-      n = ri(2, 4),
-      d = dir(),
-      total = horiz ? ctx.H : ctx.W;
+    const horiz = chance(0.5);
+    const n = ri(2, 4);
+    const d = dir();
+    const total = horiz ? ctx.H : ctx.W;
     const segs = [];
     let acc = 0;
     for (let i = 0; i < n; i++) {
@@ -71,17 +71,17 @@ export default function houndstooth() {
     }
     let p = 0;
     for (const s of segs) {
-      const len = (s / acc) * total,
-        [a, b] = pair(cs);
+      const len = (s / acc) * total;
+      const [a, b] = pair(cs);
       if (horiz) field(0, p, ctx.W, len + 1, sz(), a, b, d, 0, {zIndex: -2});
       else field(p, 0, len + 1, ctx.H, sz(), a, b, d, 0, {zIndex: -2});
       p += len;
     }
   } else if (mode === 'blocks') {
-    const cols = ri(2, 3),
-      rows = ri(2, 3),
-      cw = ctx.W / cols,
-      ch = ctx.H / rows;
+    const cols = ri(2, 3);
+    const rows = ri(2, 3);
+    const cw = ctx.W / cols;
+    const ch = ctx.H / rows;
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
         const [a, b] = pair(cs);
@@ -92,8 +92,8 @@ export default function houndstooth() {
   } else {
     const [a, b] = pair(cs);
     field(0, 0, ctx.W, ctx.H, sz(), a, b, dir(), 0, {zIndex: -3});
-    const [a2, b2] = pair(cs),
-      d = ctx.S * rand(0.5, 0.85);
+    const [a2, b2] = pair(cs);
+    const d = ctx.S * rand(0.5, 0.85);
     field(
       ctx.W / 2 - d / 2 + rand(-0.15, 0.15) * ctx.W,
       ctx.H / 2 - d / 2 + rand(-0.1, 0.1) * ctx.H,

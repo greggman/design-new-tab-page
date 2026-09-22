@@ -14,8 +14,8 @@ import {
 // Dazzle: razzle-dazzle camouflage — overlapping high-contrast stripe gratings at clashing angles
 // plus a few bold angular shapes, designed to disrupt the eye and break up the form. Full bleed.
 export default function dazzle() {
-  const cs = shuffle([ctx.P.ink, ...ctx.POOL, ctx.P.accent]),
-    D = Math.hypot(ctx.W, ctx.H) * 1.5;
+  const cs = shuffle([ctx.P.ink, ...ctx.POOL, ctx.P.accent]);
+  const D = Math.hypot(ctx.W, ctx.H) * 1.5;
   box({
     x: ctx.W / 2,
     y: ctx.H / 2,

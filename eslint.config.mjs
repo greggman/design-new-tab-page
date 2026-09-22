@@ -11,6 +11,8 @@ export default [
       eqeqeq: ['error', 'always', {null: 'ignore'}],
       // a leading _ marks a parameter kept only to hold a position in a shared signature
       'no-unused-vars': ['error', {argsIgnorePattern: '^_'}],
+      // the Google style guide asks for one variable per declaration; gts doesn't enforce it, so we do
+      'one-var': ['error', 'never'],
     },
   },
   {

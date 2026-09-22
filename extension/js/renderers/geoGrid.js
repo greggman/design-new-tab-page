@@ -26,8 +26,8 @@ function tracks(total, base, hp) {
     t.push(s);
     sum += s;
   }
-  const f = total / sum,
-    out = [];
+  const f = total / sum;
+  const out = [];
   let p = 0;
   for (const s of t) {
     out.push({pos: p, size: s * f});
@@ -36,22 +36,22 @@ function tracks(total, base, hp) {
   return out;
 }
 export default function geoGrid() {
-  const cs = [...new Set(shuffle([ctx.P.ink, ...ctx.POOL, ctx.P.accent]))],
-    ground = ctx.P.bg;
-  const base = Math.min(ctx.W, ctx.H) / ri(6, 10),
-    hp = rand(0.1, 0.25);
-  const cols = tracks(ctx.W, base, hp),
-    rows = tracks(ctx.H, base, hp);
+  const cs = [...new Set(shuffle([ctx.P.ink, ...ctx.POOL, ctx.P.accent]))];
+  const ground = ctx.P.bg;
+  const base = Math.min(ctx.W, ctx.H) / ri(6, 10);
+  const hp = rand(0.1, 0.25);
+  const cols = tracks(ctx.W, base, hp);
+  const rows = tracks(ctx.H, base, hp);
   const leaf = () => pick(['0 50% 0 50%', '50% 0 50% 0']);
   grid(cols.length, rows.length, (ci, rj) => {
-    const c = cols[ci],
-      r = rows[rj];
-    const w = c.size,
-      h = r.size,
-      cx = c.pos + w / 2,
-      cy = r.pos + h / 2,
-      pal = shuffle(cs),
-      rot = choice([0, 90, 180, 270]);
+    const c = cols[ci];
+    const r = rows[rj];
+    const w = c.size;
+    const h = r.size;
+    const cx = c.pos + w / 2;
+    const cy = r.pos + h / 2;
+    const pal = shuffle(cs);
+    const rot = choice([0, 90, 180, 270]);
     // at 90/270 the box's w/h swap on screen, so pre-swap them to keep the shape inside a non-square cell
     const S = (fw, fh, rad, col, rt = 0) => {
       const v = rt === 90 || rt === 270;

@@ -77,10 +77,10 @@ export function fillGaps(seeds, box, rmin, cap) {
     // Everything this gap will ever hold lies inside it, and the gap lies inside the box of its three tangency
     // points — widened by the chord for a gap walled by the (outward-bulging) enclosing circle.
     const p = [touch(a, b), touch(b, c), touch(a, c)];
-    let x0 = Math.min(p[0][0], p[1][0], p[2][0]),
-      x1 = Math.max(p[0][0], p[1][0], p[2][0]);
-    let y0 = Math.min(p[0][1], p[1][1], p[2][1]),
-      y1 = Math.max(p[0][1], p[1][1], p[2][1]);
+    let x0 = Math.min(p[0][0], p[1][0], p[2][0]);
+    let x1 = Math.max(p[0][0], p[1][0], p[2][0]);
+    let y0 = Math.min(p[0][1], p[1][1], p[2][1]);
+    let y1 = Math.max(p[0][1], p[1][1], p[2][1]);
     if (a.k < 0 || b.k < 0 || c.k < 0) {
       const e = Math.max(x1 - x0, y1 - y0);
       x0 -= e;
@@ -89,8 +89,8 @@ export function fillGaps(seeds, box, rmin, cap) {
       y1 += e;
     }
     if (x1 < box[0] || x0 > box[2] || y1 < box[1] || y0 > box[3]) continue;
-    const wx = 2 * (a.wx + b.wx + c.wx) - opp.wx,
-      wy = 2 * (a.wy + b.wy + c.wy) - opp.wy;
+    const wx = 2 * (a.wx + b.wx + c.wx) - opp.wx;
+    const wy = 2 * (a.wy + b.wy + c.wy) - opp.wy;
     const n = {
       k,
       wx,
@@ -116,29 +116,29 @@ export function fillGaps(seeds, box, rmin, cap) {
 // touching both, and the two circles tangent to all three (one each side of A–B) from Descartes.
 export function boundedSeeds(cx, cy, R, a, b, theta, side) {
   const O = circ(-1 / R, cx, cy);
-  const r1 = R * a,
-    A = circ(
-      1 / r1,
-      cx + (R - r1) * Math.cos(theta),
-      cy + (R - r1) * Math.sin(theta),
-    );
+  const r1 = R * a;
+  const A = circ(
+    1 / r1,
+    cx + (R - r1) * Math.cos(theta),
+    cy + (R - r1) * Math.sin(theta),
+  );
   // B: centre at R − r2 from O and r1 + r2 from A
-  const r2 = (R - r1) * b,
-    d = R - r1,
-    d1 = R - r2,
-    d2 = r1 + r2;
-  const along = (d * d + d1 * d1 - d2 * d2) / (2 * d),
-    perp = Math.sqrt(Math.max(0, d1 * d1 - along * along)) * side;
-  const ux = Math.cos(theta),
-    uy = Math.sin(theta);
+  const r2 = (R - r1) * b;
+  const d = R - r1;
+  const d1 = R - r2;
+  const d2 = r1 + r2;
+  const along = (d * d + d1 * d1 - d2 * d2) / (2 * d);
+  const perp = Math.sqrt(Math.max(0, d1 * d1 - along * along)) * side;
+  const ux = Math.cos(theta);
+  const uy = Math.sin(theta);
   const B = circ(
     1 / r2,
     cx + ux * along - uy * perp,
     cy + uy * along + ux * perp,
   );
   // C: Descartes, both w roots tried, kept by measured tangency to O, A and B
-  const s = O.k + A.k + B.k,
-    kC = s + 2 * Math.sqrt(Math.max(0, O.k * A.k + A.k * B.k + B.k * O.k));
+  const s = O.k + A.k + B.k;
+  const kC = s + 2 * Math.sqrt(Math.max(0, O.k * A.k + A.k * B.k + B.k * O.k));
   const mul = (p, q) => [p.wx * q.wx - p.wy * q.wy, p.wx * q.wy + p.wy * q.wx];
   const [qx, qy] = [O, A, B].reduce(
     (acc, _, i, arr) => {
@@ -147,9 +147,9 @@ export function boundedSeeds(cx, cy, R, a, b, theta, side) {
     },
     [0, 0],
   );
-  const mod = Math.hypot(qx, qy),
-    sr = Math.sqrt((mod + qx) / 2),
-    si = Math.sign(qy || 1) * Math.sqrt(Math.max(0, (mod - qx) / 2));
+  const mod = Math.hypot(qx, qy);
+  const sr = Math.sqrt((mod + qx) / 2);
+  const si = Math.sign(qy || 1) * Math.sqrt(Math.max(0, (mod - qx) / 2));
   const err = c =>
     [
       [O, -1],
@@ -163,8 +163,8 @@ export function boundedSeeds(cx, cy, R, a, b, theta, side) {
     );
   const C = [1, -1]
     .map(sg => {
-      const wx = O.wx + A.wx + B.wx + sg * 2 * sr,
-        wy = O.wy + A.wy + B.wy + sg * 2 * si;
+      const wx = O.wx + A.wx + B.wx + sg * 2 * sr;
+      const wy = O.wy + A.wy + B.wy + sg * 2 * si;
       return {
         k: kC,
         wx,
@@ -195,10 +195,10 @@ export function boundedSeeds(cx, cy, R, a, b, theta, side) {
 // A strip gasket between two parallel lines, as a chain of equal circles of radius r along direction (tx,ty)
 // through (px,py), from index i0 to i1.
 export function stripSeeds(px, py, tx, ty, r, i0, i1, phase) {
-  const nx = -ty,
-    ny = tx; // normal toward line 1
-  const L1 = line(nx, ny),
-    L2 = line(-nx, -ny);
+  const nx = -ty;
+  const ny = tx; // normal toward line 1
+  const L1 = line(nx, ny);
+  const L2 = line(-nx, -ny);
   L1.x0 = px + nx * r;
   L1.y0 = py + ny * r;
   L2.x0 = px - nx * r;
@@ -222,35 +222,35 @@ const f2 = v => (Math.abs(v) < 20 ? v.toFixed(2) : v.toFixed(1));
 // and a radius a rounding δ short of half the chord moves the arc's centre by √(2rδ) — about 14px on a 1900px circle
 // at 0.05px of rounding, which is exactly the size of circle an off-centre crop is made of.
 const ring = (x, y, r) => {
-  const rs = f2(r),
-    ds = (2 * +rs).toFixed(rs.length - rs.indexOf('.') - 1);
+  const rs = f2(r);
+  const ds = (2 * +rs).toFixed(rs.length - rs.indexOf('.') - 1);
   return `M${f2(x - +rs)} ${f2(y)}a${rs} ${rs} 0 1 0 ${ds} 0a${rs} ${rs} 0 1 0 -${ds} 0`;
 };
 
 // The whole composition's geometry for a W×H canvas: { circles, bound, lines, rmin }.
 export function layout(W, H, comp, style) {
-  const S = Math.min(W, H),
-    box = [-2, -2, W + 2, H + 2];
+  const S = Math.min(W, H);
+  const box = [-2, -2, W + 2, H + 2];
   const lines = [];
-  let circles = [],
-    seeds = [],
-    bound = null;
+  let circles = [];
+  let seeds = [];
+  let bound = null;
   if (comp === 'strips') {
-    const r = S * rand(0.2, 0.4),
-      ang = chance(0.5)
-        ? rand(-0.5, 0.5)
-        : pick([0, Math.PI / 2]) + rand(-0.08, 0.08);
-    const tx = Math.cos(ang),
-      ty = Math.sin(ang),
-      half = Math.hypot(W, H) / 2 + 2 * r;
+    const r = S * rand(0.2, 0.4);
+    const ang = chance(0.5)
+      ? rand(-0.5, 0.5)
+      : pick([0, Math.PI / 2]) + rand(-0.08, 0.08);
+    const tx = Math.cos(ang);
+    const ty = Math.sin(ang);
+    const half = Math.hypot(W, H) / 2 + 2 * r;
     const brick = chance(0.6);
     for (
       let m = -Math.ceil(half / (2 * r));
       m <= Math.ceil(half / (2 * r));
       m++
     ) {
-      const px = W / 2 - ty * 2 * r * m,
-        py = H / 2 + tx * 2 * r * m;
+      const px = W / 2 - ty * 2 * r * m;
+      const py = H / 2 + tx * 2 * r * m;
       const st = stripSeeds(
         px,
         py,
@@ -269,11 +269,11 @@ export function layout(W, H, comp, style) {
     const classic = comp === 'whole' && chance(0.4);
     const a = classic ? 1 / (1 + 2 / Math.sqrt(3)) : rand(0.3, 0.62);
     const b = classic ? a / (1 - a) : rand(0.45, 1);
-    const theta = rand(0, Math.PI * 2),
-      side = chance(0.5) ? 1 : -1;
-    let cx = W / 2,
-      cy = H / 2,
-      R = S * rand(0.42, 0.47);
+    const theta = rand(0, Math.PI * 2);
+    const side = chance(0.5) ? 1 : -1;
+    let cx = W / 2;
+    let cy = H / 2;
+    let R = S * rand(0.42, 0.47);
     if (comp === 'crop') {
       // Aim the crop. An arbitrary offset mostly frames the inside of one giant circle; instead build the same
       // gasket at unit size, centre the view on a mid-sized circle's tangency point, and zoom so the view spans a
@@ -283,15 +283,15 @@ export function layout(W, H, comp, style) {
         ...unit.circles.slice(1),
         ...(fillGaps(unit.seeds, [-2, -2, 2, 2], 0.008, 6000) || []),
       ];
-      const far = Math.hypot(W, H) / 2,
-        targets = pool.filter(q => q.r > 0.03 && q.r < 0.3);
+      const far = Math.hypot(W, H) / 2;
+      const targets = pool.filter(q => q.r > 0.03 && q.r < 0.3);
       let best = -1;
       for (let t = 0; t < 40; t++) {
         const c = pick(targets) || pool[0];
         const nb = c.par ? pick(c.par.filter(q => q.k > 0)) : null;
         const [tx, ty] = nb ? touch(c, nb) : [c.x, c.y];
-        const span = Math.min(0.6, Math.max(0.06, c.r * rand(2.5, 6))),
-          scale = far / span;
+        const span = Math.min(0.6, Math.max(0.06, c.r * rand(2.5, 6)));
+        const scale = far / span;
         // Score: the share of the canvas that isn't swallowed by one empty giant circle (or lies outside the
         // bounding circle), sampled on a grid. A tangency point can still sit at the edge of a view that's mostly
         // the inside of its circle — especially in portrait — so the best of several aims is kept.
@@ -304,9 +304,9 @@ export function layout(W, H, comp, style) {
             q.r * scale > S * 0.4 &&
             Math.hypot(q.x - tx, q.y - ty) < q.r + far / scale,
         );
-        let busy = 0,
-          outside = 0,
-          n = 0;
+        let busy = 0;
+        let outside = 0;
+        let n = 0;
         for (let gy = 0.5; gy < 10; gy++)
           for (let gx = 0.5; gx < 10; gx++) {
             const [u, v] = toU((gx / 10) * W, (gy / 10) * H);
@@ -334,10 +334,10 @@ export function layout(W, H, comp, style) {
   // A gasket holds ~(R/rmin)^1.31 circles — far fewer than it looks — so the floor can go to sub-pixel dust for
   // fills. Outlines stop earlier: below a couple of px a stroked ring is just a blob.
   let rmin =
-      style === 'outline'
-        ? Math.max(1.2, S * rand(0.0016, 0.0026))
-        : Math.max(0.55, S * rand(0.0007, 0.0014)),
-    gen = null;
+    style === 'outline'
+      ? Math.max(1.2, S * rand(0.0016, 0.0026))
+      : Math.max(0.55, S * rand(0.0007, 0.0014));
+  let gen = null;
   for (
     let tries = 0;
     tries < 8 && !(gen = fillGaps(seeds, box, rmin, 9000));
@@ -359,10 +359,10 @@ export function layout(W, H, comp, style) {
 
 export default function apollonian() {
   const {ground, fg, ink, soft} = groundScheme();
-  const W = ctx.W,
-    H = ctx.H,
-    S = ctx.S,
-    tick = Math.max(1, S / 900);
+  const W = ctx.W;
+  const H = ctx.H;
+  const S = ctx.S;
+  const tick = Math.max(1, S / 900);
   const comp = wpick([
     ['crop', 4],
     ['whole', 2],
@@ -390,15 +390,15 @@ export default function apollonian() {
       (byDepth ? c.depth : Math.max(0, Math.floor(Math.log2(rmax / c.r) * q))) %
         cols.length
     ];
-  const NB = 8,
-    bandOf = c =>
-      Math.max(
-        0,
-        Math.min(
-          NB - 1,
-          Math.floor((Math.log(rmax / c.r) / Math.log(rmax / rmin)) * NB),
-        ),
-      );
+  const NB = 8;
+  const bandOf = c =>
+    Math.max(
+      0,
+      Math.min(
+        NB - 1,
+        Math.floor((Math.log(rmax / c.r) / Math.log(rmax / rmin)) * NB),
+      ),
+    );
   const inset = style === 'filled' && chance(0.55) ? rand(0.05, 0.12) : 0;
   const fillCut = style === 'mixed' ? S * rand(0.025, 0.07) : 0;
 
@@ -414,8 +414,8 @@ export default function apollonian() {
         : 0;
       add(`f|${b}|${colourOf(c)}`, ring(c.x, c.y, c.r - g));
     } else {
-      const wd = Math.max(0.6, Math.min(3.2, Math.sqrt(c.r) * 0.22)) * tick,
-        lvl = Math.round(wd * 2) / 2;
+      const wd = Math.max(0.6, Math.min(3.2, Math.sqrt(c.r) * 0.22)) * tick;
+      const lvl = Math.round(wd * 2) / 2;
       add(`s|${b}|${lvl}`, ring(c.x, c.y, Math.max(0.3, c.r - lvl / 2)));
     }
   }

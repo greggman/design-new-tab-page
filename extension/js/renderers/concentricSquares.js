@@ -1,7 +1,7 @@
 import {ctx, shuffle, thirds, rings, rand, times, ri} from '../utils.js';
 export default function concentricSquares() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    [fx, fy] = thirds();
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const [fx, fy] = thirds();
   rings({
     x: fx,
     y: fy,

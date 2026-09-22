@@ -13,12 +13,12 @@ import {
 // Blueprint: a drafting sheet — a fine graph-paper grid overlaid with schematic motifs (a circle with
 // crosshair, an outlined rectangle with corner ticks, a dimension line). Thin line-work over the bg.
 export default function blueprint() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    faint = mix(ctx.P.ink, ctx.P.bg, 0.6),
-    ink = cs[0];
-  const g = ctx.S * rand(0.05, 0.09),
-    fine = Math.max(1, ctx.S * 0.0014),
-    bold = Math.max(2, ctx.S * 0.003);
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const faint = mix(ctx.P.ink, ctx.P.bg, 0.6);
+  const ink = cs[0];
+  const g = ctx.S * rand(0.05, 0.09);
+  const fine = Math.max(1, ctx.S * 0.0014);
+  const bold = Math.max(2, ctx.S * 0.003);
   for (let x = g; x < ctx.W; x += g)
     line({
       x,
@@ -39,15 +39,15 @@ export default function blueprint() {
       color: faint,
       z: 0,
     });
-  const [mx, my] = thirds(),
-    R = ctx.S * rand(0.14, 0.24);
+  const [mx, my] = thirds();
+  const R = ctx.S * rand(0.14, 0.24);
   ring({x: mx, y: my, d: R * 2, w: bold, color: ink, z: 2});
   line({x: mx, y: my, len: R * 2.6, rot: 0, thick: fine, color: ink, z: 2});
   line({x: mx, y: my, len: R * 2.6, rot: 90, thick: fine, color: ink, z: 2});
-  const rx = choice([0.22, 0.3]) * ctx.W,
-    ry = choice([0.5, 0.68]) * ctx.H,
-    rw = ctx.S * rand(0.18, 0.3),
-    rh = ctx.S * rand(0.12, 0.22);
+  const rx = choice([0.22, 0.3]) * ctx.W;
+  const ry = choice([0.5, 0.68]) * ctx.H;
+  const rw = ctx.S * rand(0.18, 0.3);
+  const rh = ctx.S * rand(0.12, 0.22);
   box({
     x: rx,
     y: ry,

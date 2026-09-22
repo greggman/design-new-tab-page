@@ -13,13 +13,13 @@ import {
 // Starfield: stars and points scattered across a range of sizes, with a few large focal bursts.
 // Size variation creates a depth hierarchy — the eye reads the big ones as near, small ones as far.
 export default function starfield() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    n = ri(22, 44);
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const n = ri(22, 44);
   times(n, () => {
-    const x = rand(0, 1) * ctx.W,
-      y = rand(0, 1) * ctx.H,
-      big = chance(0.14),
-      sz = ctx.S * (big ? rand(0.06, 0.12) : rand(0.01, 0.032));
+    const x = rand(0, 1) * ctx.W;
+    const y = rand(0, 1) * ctx.H;
+    const big = chance(0.14);
+    const sz = ctx.S * (big ? rand(0.06, 0.12) : rand(0.01, 0.032));
     shape(x, y, sz, cs, {
       kind: chance(0.68) ? 'star' : 'circle',
       color: big ? ctx.P.accent : pick(cs),

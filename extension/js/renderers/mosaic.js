@@ -20,23 +20,24 @@ import {
 // greyish mix would fade straight into.
 export default function mosaic() {
   const {ground, fg} = groundScheme();
-  const cols = ri(8, 16),
-    cw = ctx.W / cols,
-    rows = Math.ceil(ctx.H / cw);
-  const cpol = pick(['random', 'gradient', 'gradient']),
-    g = cw * rand(0.1, 0.18);
+  const cols = ri(8, 16);
+  const cw = ctx.W / cols;
+  const rows = Math.ceil(ctx.H / cw);
+  const cpol = pick(['random', 'gradient', 'gradient']);
+  const g = cw * rand(0.1, 0.18);
   // a gradient mixes between colours, so they all go to one side of the grout's lightness — see oneSide()
   const cs = cpol === 'gradient' ? oneSide(fg, ground) : fg;
   const grad = t => {
-    const n = cs.length - 1,
-      f = clamp(t, 0, 0.999) * n,
-      i = Math.floor(f);
+    const n = cs.length - 1;
+    const f = clamp(t, 0, 0.999) * n;
+    const i = Math.floor(f);
     return mix(cs[i], cs[i + 1], f - i);
   };
   grid(cols, rows, (c, r) => {
-    const x = (c + 0.5) * cw,
-      y = (r + 0.5) * cw,
-      col = cpol === 'gradient' ? grad((c / cols + r / rows) / 2) : pick(cs);
+    const x = (c + 0.5) * cw;
+    const y = (r + 0.5) * cw;
+    const col =
+      cpol === 'gradient' ? grad((c / cols + r / rows) / 2) : pick(cs);
     if (chance(0.13)) circle({x, y, w: cw - g, h: cw - g, color: col});
     else
       box({

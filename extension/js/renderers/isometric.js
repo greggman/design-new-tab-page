@@ -1,10 +1,10 @@
 import {ctx, shuffle, rand, times, chance, isoCube, pick} from '../utils.js';
 export default function isometric() {
-  const cs = shuffle([...ctx.POOL, ctx.P.accent]),
-    s = ctx.S * rand(0.1, 0.17),
-    C = Math.ceil(ctx.W / (s * 0.7)) + 1,
-    R = Math.ceil(ctx.H / (s * 0.55)) + 1,
-    floaty = chance(0.5);
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const s = ctx.S * rand(0.1, 0.17);
+  const C = Math.ceil(ctx.W / (s * 0.7)) + 1;
+  const R = Math.ceil(ctx.H / (s * 0.55)) + 1;
+  const floaty = chance(0.5);
   times(R, r =>
     times(C, c => {
       if (floaty && chance(0.4)) return;

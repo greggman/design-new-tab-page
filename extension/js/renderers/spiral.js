@@ -12,27 +12,27 @@ import {
 } from '../utils.js';
 export default function spiral() {
   const [cx, cy] = [
-      ctx.W / 2 + rand(-0.08, 0.08) * ctx.W,
-      ctx.H / 2 + rand(-0.08, 0.08) * ctx.H,
-    ],
-    cs = shuffle([ctx.P.accent, ...ctx.POOL]);
-  const arms = choice([1, 1, 2, 3, 4]),
-    per = ri(16, 30),
-    turns = rand(2, 5),
-    maxR = ctx.S * rand(0.42, 0.6);
-  const grow = pick(['grow', 'shrink', 'const']),
-    kinds = chance(0.5)
-      ? [pick(['circle', 'square', 'diamond', 'triangle', 'hexagon'])]
-      : ['circle', 'square', 'diamond', 'triangle'];
+    ctx.W / 2 + rand(-0.08, 0.08) * ctx.W,
+    ctx.H / 2 + rand(-0.08, 0.08) * ctx.H,
+  ];
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const arms = choice([1, 1, 2, 3, 4]);
+  const per = ri(16, 30);
+  const turns = rand(2, 5);
+  const maxR = ctx.S * rand(0.42, 0.6);
+  const grow = pick(['grow', 'shrink', 'const']);
+  const kinds = chance(0.5)
+    ? [pick(['circle', 'square', 'diamond', 'triangle', 'hexagon'])]
+    : ['circle', 'square', 'diamond', 'triangle'];
   const cpol = pick(['arm', 'gradient', 'random']);
   times(arms, arm => {
     const a0 = (arm / arms) * Math.PI * 2;
     times(per, i => {
-      const t = i / per,
-        ang = a0 + t * turns * Math.PI * 2,
-        rad = maxR * Math.pow(t, 0.62);
-      const x = cx + Math.cos(ang) * rad,
-        y = cy + Math.sin(ang) * rad;
+      const t = i / per;
+      const ang = a0 + t * turns * Math.PI * 2;
+      const rad = maxR * Math.pow(t, 0.62);
+      const x = cx + Math.cos(ang) * rad;
+      const y = cy + Math.sin(ang) * rad;
       const sz =
         ctx.S *
         (grow === 'grow'

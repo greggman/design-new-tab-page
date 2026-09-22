@@ -2,22 +2,22 @@ import {ctx, ri, times, shuffle, box, mix, grid} from '../utils.js';
 // Basketweave: cells alternate horizontal and vertical slats over a recessed groove, like a woven
 // mat. The alternating direction creates an over-under rhythm that implies real depth.
 export default function weave() {
-  const cols = ri(4, 9),
-    unit = ctx.W / cols,
-    rows = Math.ceil(ctx.H / unit),
-    cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const a = cs[0],
-    b = cs[1] || mix(a, ctx.P.ink, 0.35),
-    groove = mix(ctx.P.bg, ctx.P.ink, 0.25),
-    slats = ri(2, 4);
+  const cols = ri(4, 9);
+  const unit = ctx.W / cols;
+  const rows = Math.ceil(ctx.H / unit);
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const a = cs[0];
+  const b = cs[1] || mix(a, ctx.P.ink, 0.35);
+  const groove = mix(ctx.P.bg, ctx.P.ink, 0.25);
+  const slats = ri(2, 4);
   grid(cols, rows, (c, r) => {
-    const x = (c + 0.5) * unit,
-      y = (r + 0.5) * unit,
-      horiz = (r + c) % 2 === 0;
+    const x = (c + 0.5) * unit;
+    const y = (r + 0.5) * unit;
+    const horiz = (r + c) % 2 === 0;
     box({x, y, w: unit + 1, h: unit + 1, color: groove});
     times(slats, k => {
-      const t = (k + 0.5) / slats,
-        col = k % 2 ? a : b;
+      const t = (k + 0.5) / slats;
+      const col = k % 2 ? a : b;
       if (horiz)
         box({
           x,

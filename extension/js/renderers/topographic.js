@@ -3,9 +3,9 @@ import {ctx, ri, rand, times, shuffle, circle, mix, chance} from '../utils.js';
 // the filled elevation zones of a contour map.
 export default function topographic() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const hills = ri(2, 4),
-    lo = cs[0],
-    hi = cs[cs.length - 1];
+  const hills = ri(2, 4);
+  const lo = cs[0];
+  const hi = cs[cs.length - 1];
   const centers = [];
   times(hills, () =>
     centers.push({

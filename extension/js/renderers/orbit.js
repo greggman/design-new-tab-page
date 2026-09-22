@@ -12,16 +12,16 @@ import {
 } from '../utils.js';
 export default function orbit() {
   const [cx, cy] = [
-      ctx.W / 2 + rand(-0.08, 0.08) * ctx.W,
-      ctx.H / 2 + rand(-0.08, 0.08) * ctx.H,
-    ],
-    cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+    ctx.W / 2 + rand(-0.08, 0.08) * ctx.W,
+    ctx.H / 2 + rand(-0.08, 0.08) * ctx.H,
+  ];
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
   const orbits = ri(1, 3);
   times(orbits, o => {
-    const R = ctx.S * (0.16 + o * 0.14),
-      n = ri(5, 11),
-      off = rand(0, 6.28),
-      sz = ctx.S * rand(0.05, 0.1);
+    const R = ctx.S * (0.16 + o * 0.14);
+    const n = ri(5, 11);
+    const off = rand(0, 6.28);
+    const sz = ctx.S * rand(0.05, 0.1);
     if (chance(0.6))
       ring({
         x: cx,

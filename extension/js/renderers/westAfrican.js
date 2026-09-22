@@ -42,9 +42,9 @@ const fade = (e, delay, op = 1) => {
 const spiral = (cx, cy, r0, a0, turns, dir = 1, n = 40) => {
   const pts = [];
   for (let i = 0; i <= n; i++) {
-    const t = i / n,
-      a = a0 + dir * t * turns * Math.PI * 2,
-      r = r0 * (1 - t * 0.92);
+    const t = i / n;
+    const a = a0 + dir * t * turns * Math.PI * 2;
+    const r = r0 * (1 - t * 0.92);
     pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
   }
   return pts;
@@ -100,9 +100,9 @@ const SYMBOLS = {
       [1, 1],
       [-1, 1],
     ]) {
-      const cx = 50 + sx * 23,
-        cy = 50 + sy * 23,
-        a0 = Math.atan2(50 - cy, 50 - cx);
+      const cx = 50 + sx * 23;
+      const cy = 50 + sy * 23;
+      const a0 = Math.atan2(50 - cy, 50 - cx);
       add(s, 'path', {
         d: smoothPath(spiral(cx, cy, 30, a0, 1.25, sx * sy)),
         fill: 'none',
@@ -117,9 +117,9 @@ const SYMBOLS = {
     add(s, 'circle', {cx: 50, cy: 50, r: 14, fill: 'currentColor'});
     let d = '';
     for (let k = 0; k < 8; k++) {
-      const a = (k * Math.PI) / 4,
-        p = (r, da) =>
-          `${f2(50 + Math.cos(a + da) * r)} ${f2(50 + Math.sin(a + da) * r)}`;
+      const a = (k * Math.PI) / 4;
+      const p = (r, da) =>
+        `${f2(50 + Math.cos(a + da) * r)} ${f2(50 + Math.sin(a + da) * r)}`;
       d += `M${p(19, -0.2)}L${p(47, 0)}L${p(19, 0.2)}Z`;
     }
     add(s, 'path', {d, fill: 'currentColor'});
@@ -217,11 +217,11 @@ const SYMBOLS = {
 
 export function adinkra() {
   const {ground, fg, ink} = groundScheme();
-  const svg = svgRoot(),
-    {W, H, S} = ctx,
-    cs = shuffle(fg);
-  const defs = add(svg, 'defs', {}),
-    uid = Math.random().toString(36).slice(2);
+  const svg = svgRoot();
+  const {W, H, S} = ctx;
+  const cs = shuffle(fg);
+  const defs = add(svg, 'defs', {});
+  const uid = Math.random().toString(36).slice(2);
   const names = shuffle(Object.keys(SYMBOLS));
   for (const n of names)
     SYMBOLS[n](
@@ -233,29 +233,29 @@ export function adinkra() {
       ground,
     );
 
-  const P = S * rand(0.2, 0.32),
-    embroidered = chance(0.55),
-    bw = S * (embroidered ? rand(0.035, 0.055) : rand(0.025, 0.04));
-  const step = P + bw,
-    cols = Math.ceil(W / step) + 1,
-    rows = Math.ceil(H / step) + 1;
-  const ox = (W - (cols * step - bw)) / 2,
-    oy = (H - (rows * step - bw)) / 2;
-  const n = ri(2, 4),
-    sz = P / n;
+  const P = S * rand(0.2, 0.32);
+  const embroidered = chance(0.55);
+  const bw = S * (embroidered ? rand(0.035, 0.055) : rand(0.025, 0.04));
+  const step = P + bw;
+  const cols = Math.ceil(W / step) + 1;
+  const rows = Math.ceil(H / step) + 1;
+  const ox = (W - (cols * step - bw)) / 2;
+  const oy = (H - (rows * step - bw)) / 2;
+  const n = ri(2, 4);
+  const sz = P / n;
   grid(cols, rows, (c, r) => {
-    const x0 = ox + c * step,
-      y0 = oy + r * step,
-      delay = ctx.cellDelay;
+    const x0 = ox + c * step;
+    const y0 = oy + r * step;
+    const delay = ctx.cellDelay;
     // one symbol per panel; now and then two, alternating in a checker
-    const a = names[(c * 3 + r * 5) % names.length],
-      b = chance(0.25) ? pick(names) : a;
+    const a = names[(c * 3 + r * 5) % names.length];
+    const b = chance(0.25) ? pick(names) : a;
     let k = 0;
     for (let i = 0; i < n; i++)
       for (let j = 0; j < n; j++) {
-        const s = sz * rand(0.72, 0.8),
-          cx = x0 + (i + 0.5) * sz + rand(-1, 1) * sz * 0.03,
-          cy = y0 + (j + 0.5) * sz + rand(-1, 1) * sz * 0.03;
+        const s = sz * rand(0.72, 0.8);
+        const cx = x0 + (i + 0.5) * sz + rand(-1, 1) * sz * 0.03;
+        const cy = y0 + (j + 0.5) * sz + rand(-1, 1) * sz * 0.03;
         const g = add(svg, 'g', {
           transform: `rotate(${f2(rand(-5, 5))} ${f2(cx)} ${f2(cy)})`,
           color: ink,
@@ -276,14 +276,14 @@ export function adinkra() {
   // the bands, over the panel edges: embroidered colour strips, or comb-stamped rules
   const band = (x, y, w, h, vert, delay) => {
     if (embroidered) {
-      const stripes = [0.18, 0.14, 0.36, 0.14, 0.18],
-        cols3 = [
-          cs[0],
-          cs[1 % cs.length],
-          cs[2 % cs.length] ?? ink,
-          cs[1 % cs.length],
-          cs[0],
-        ];
+      const stripes = [0.18, 0.14, 0.36, 0.14, 0.18];
+      const cols3 = [
+        cs[0],
+        cs[1 % cs.length],
+        cs[2 % cs.length] ?? ink,
+        cs[1 % cs.length],
+        cs[0],
+      ];
       let t = 0;
       stripes.forEach((f, i) => {
         const e = vert
@@ -347,17 +347,17 @@ export function adinkra() {
 
 export function adire() {
   const {ground, ink} = groundScheme();
-  const svg = svgRoot(),
-    {W, H, S} = ctx;
-  const paste = ink,
-    soft = mix(ink, ground, 0.35);
-  const c = S / rand(2.6, 4.2),
-    cols = Math.ceil(W / c) + 1,
-    rows = Math.ceil(H / c) + 1;
-  const ox = (W - cols * c) / 2,
-    oy = (H - rows * c) / 2,
-    lw = Math.max(1.2, c * rand(0.022, 0.032)),
-    jit = c * 0.006;
+  const svg = svgRoot();
+  const {W, H, S} = ctx;
+  const paste = ink;
+  const soft = mix(ink, ground, 0.35);
+  const c = S / rand(2.6, 4.2);
+  const cols = Math.ceil(W / c) + 1;
+  const rows = Math.ceil(H / c) + 1;
+  const ox = (W - cols * c) / 2;
+  const oy = (H - rows * c) / 2;
+  const lw = Math.max(1.2, c * rand(0.022, 0.032));
+  const jit = c * 0.006;
   const wob = pts =>
     pts.map(([x, y]) => [x + rand(-jit, jit), y + rand(-jit, jit)]);
   const line = (x1, y1, x2, y2, n = 6) =>
@@ -448,13 +448,13 @@ export function adire() {
     },
     scales(x, y, dl, s) {
       // Olokun: rows of overlapping arcs, like scales or waves
-      const m = ri(3, 5),
-        r = s / m / 2;
+      const m = ri(3, 5);
+      const r = s / m / 2;
       let d = '';
       for (let j = 0; j < m * 2; j++)
         for (let i = 0; i <= m; i++) {
-          const cx = x + (i + (j % 2 ? 0 : 0.5)) * 2 * r,
-            cy = y + (j + 1) * r;
+          const cx = x + (i + (j % 2 ? 0 : 0.5)) * 2 * r;
+          const cy = y + (j + 1) * r;
           if (cx - r < x - 1 || cx + r > x + s + 1) continue;
           d += smoothPath(
             wob(
@@ -470,8 +470,8 @@ export function adire() {
     fern(x, y, dl, s) {
       let d = line(x + s / 2, y + s * 0.06, x + s / 2, y + s * 0.94, 10);
       for (let t = 0.14; t < 0.9; t += 0.09) {
-        const yy = y + t * s,
-          l = s * 0.34 * Math.sin(Math.PI * t) + s * 0.05;
+        const yy = y + t * s;
+        const l = s * 0.34 * Math.sin(Math.PI * t) + s * 0.05;
         d +=
           line(x + s / 2, yy, x + s / 2 - l, yy - s * 0.09, 3) +
           line(x + s / 2, yy, x + s / 2 + l, yy - s * 0.09, 3);
@@ -479,9 +479,9 @@ export function adire() {
       stroke(d, dl);
     },
     sun(x, y, dl, s) {
-      const cx = x + s / 2,
-        cy = y + s / 2,
-        m = ri(12, 18);
+      const cx = x + s / 2;
+      const cy = y + s / 2;
+      const m = ri(12, 18);
       let d = circ(cx, cy, s * 0.2) + circ(cx, cy, s * 0.12);
       for (let k = 0; k < m; k++) {
         const a = (k / m) * Math.PI * 2;
@@ -497,14 +497,14 @@ export function adire() {
       dots(dot(cx, cy, s * 0.05), dl);
     },
     checks(x, y, dl, s) {
-      const m = 3,
-        q = s / m;
-      let d = '',
-        dd = '';
+      const m = 3;
+      const q = s / m;
+      let d = '';
+      let dd = '';
       for (let i = 0; i < m; i++)
         for (let j = 0; j < m; j++) {
-          const px = x + i * q,
-            py = y + j * q;
+          const px = x + i * q;
+          const py = y + j * q;
           if ((i + j) % 2) dd += dot(px + q / 2, py + q / 2, q * 0.16);
           else
             d +=
@@ -518,8 +518,8 @@ export function adire() {
       const m = ri(5, 7);
       let d = '';
       for (let j = 1; j < m; j++) {
-        const yy = y + (j * s) / m,
-          amp = (s / m) * 0.28;
+        const yy = y + (j * s) / m;
+        const amp = (s / m) * 0.28;
         d += smoothPath(
           wob(
             Array.from({length: 25}, (_, k) => [
@@ -533,12 +533,12 @@ export function adire() {
     },
   };
   // a small vocabulary per cloth — two to four motifs — laid out in a checker, by row, or scattered
-  const vocab = shuffle(Object.keys(MOTIFS)).slice(0, ri(2, 4)),
-    layout = pick(['checker', 'rows', 'diag', 'random']);
+  const vocab = shuffle(Object.keys(MOTIFS)).slice(0, ri(2, 4));
+  const layout = pick(['checker', 'rows', 'diag', 'random']);
   grid(cols, rows, (i, j) => {
-    const x = ox + i * c,
-      y = oy + j * c,
-      dl = ctx.cellDelay;
+    const x = ox + i * c;
+    const y = oy + j * c;
+    const dl = ctx.cellDelay;
     const k =
       layout === 'checker'
         ? (i + j) % vocab.length

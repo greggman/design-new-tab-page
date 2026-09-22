@@ -17,11 +17,11 @@ import {
 // Star flare: a lens flare — bold anamorphic streaks, a fan of fine rays, a blown-out core glow, and
 // ghost rings strung along the flare axis. The cinematic "lens hit" that lit up trance covers.
 export default function starFlare() {
-  const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
-    [fx, fy] = chance(0.5) ? [ctx.W / 2, ctx.H / 2] : thirds();
-  const span = Math.hypot(ctx.W, ctx.H),
-    ax = rand(0, 180),
-    acc = ctx.P.accent;
+  const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
+  const [fx, fy] = chance(0.5) ? [ctx.W / 2, ctx.H / 2] : thirds();
+  const span = Math.hypot(ctx.W, ctx.H);
+  const ax = rand(0, 180);
+  const acc = ctx.P.accent;
   [0, 90, 45].slice(0, choice([2, 3])).forEach(o =>
     line({
       x: fx,
@@ -61,10 +61,10 @@ export default function starFlare() {
   );
   const ar = (ax * Math.PI) / 180;
   times(ri(3, 6), () => {
-    const t = rand(-1, 1),
-      x = fx + Math.cos(ar) * t * span * 0.4,
-      y = fy + Math.sin(ar) * t * span * 0.4,
-      d = ctx.S * rand(0.03, 0.1);
+    const t = rand(-1, 1);
+    const x = fx + Math.cos(ar) * t * span * 0.4;
+    const y = fy + Math.sin(ar) * t * span * 0.4;
+    const d = ctx.S * rand(0.03, 0.1);
     chance(0.5)
       ? ring({
           x,

@@ -3,9 +3,9 @@ import {ctx, rand, ri, times, el, circle, mix, chance} from '../utils.js';
 // a polished metal reflection. Stacked smaller and smaller, they read as a beveled chrome target —
 // the liquid-metal Y2K finish.
 export default function chromeRings() {
-  const light = mix(ctx.P.accent, '#ffffff', 0.55),
-    midc = ctx.P.accent,
-    dark = mix(ctx.P.ink, '#000000', 0.25);
+  const light = mix(ctx.P.accent, '#ffffff', 0.55);
+  const midc = ctx.P.accent;
+  const dark = mix(ctx.P.ink, '#000000', 0.25);
   const cx = ctx.W / 2 + rand(-0.5, 0.5) * ctx.W;
   const cy = ctx.H / 2 + rand(-0.5, 0.5) * ctx.H;
   const n = ri(3, 6);

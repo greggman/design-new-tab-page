@@ -11,9 +11,9 @@ import {
 // Tangram: the frame divided by diagonals into large flat color planes, with a smaller quadrant
 // subdivided again. Bold geometric blocking — few shapes, high contrast, strong silhouette.
 export default function tangram() {
-  const cs = shuffle([...ctx.POOL, ctx.P.accent]),
-    W = ctx.W,
-    H = ctx.H;
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const W = ctx.W;
+  const H = ctx.H;
   box({x: W / 2, y: H / 2, w: W, h: H, color: cs[0]});
   const big = choice([
     'polygon(0 0,100% 0,0 100%)',
@@ -28,8 +28,8 @@ export default function tangram() {
     [0.25, 0.75],
     [0.75, 0.75],
   ]);
-  const qw = W / 2,
-    qh = H / 2;
+  const qw = W / 2;
+  const qh = H / 2;
   box({
     x: q[0] * W,
     y: q[1] * H,

@@ -40,15 +40,15 @@ const uid = () => `mc${Math.random().toString(36).slice(2)}`;
 // a soft, roughly round outline
 function pebble(x, y, R, wob = 0.1) {
   const k = [
-      [2, rand(0, wob), rand(0, 6.3)],
-      [3, rand(0, wob * 0.7), rand(0, 6.3)],
-    ],
-    pts = [];
+    [2, rand(0, wob), rand(0, 6.3)],
+    [3, rand(0, wob * 0.7), rand(0, 6.3)],
+  ];
+  const pts = [];
   for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * Math.PI * 2,
-      r =
-        R *
-        (1 + k.reduce((s, [n, amp, ph]) => s + amp * Math.sin(n * a + ph), 0));
+    const a = (i / 14) * Math.PI * 2;
+    const r =
+      R *
+      (1 + k.reduce((s, [n, amp, ph]) => s + amp * Math.sin(n * a + ph), 0));
     pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]);
   }
   return pts;
@@ -56,14 +56,14 @@ function pebble(x, y, R, wob = 0.1) {
 
 // dot-screen / mesh patterns, returned as url(#id)
 function dotPattern(defs, size, r, color) {
-  const id = uid(),
-    p = add(defs, 'pattern', {
-      id,
-      width: f1(size),
-      height: f1(size),
-      patternUnits: 'userSpaceOnUse',
-      patternTransform: `rotate(${ri(0, 45)})`,
-    });
+  const id = uid();
+  const p = add(defs, 'pattern', {
+    id,
+    width: f1(size),
+    height: f1(size),
+    patternUnits: 'userSpaceOnUse',
+    patternTransform: `rotate(${ri(0, 45)})`,
+  });
   add(p, 'circle', {
     cx: f1(size / 2),
     cy: f1(size / 2),
@@ -73,13 +73,13 @@ function dotPattern(defs, size, r, color) {
   return `url(#${id})`;
 }
 function meshPattern(defs, size, color, w) {
-  const id = uid(),
-    p = add(defs, 'pattern', {
-      id,
-      width: f1(size),
-      height: f1(size),
-      patternUnits: 'userSpaceOnUse',
-    });
+  const id = uid();
+  const p = add(defs, 'pattern', {
+    id,
+    width: f1(size),
+    height: f1(size),
+    patternUnits: 'userSpaceOnUse',
+  });
   add(p, 'path', {
     d: `M0 0H${f1(size)}M0 0V${f1(size)}`,
     stroke: color,
@@ -90,8 +90,8 @@ function meshPattern(defs, size, color, w) {
 }
 
 function grain(svg, defs, color, opacity) {
-  const id = uid(),
-    [r, g, b] = hexToRgb(color).map(v => (v / 255).toFixed(3));
+  const id = uid();
+  const [r, g, b] = hexToRgb(color).map(v => (v / 255).toFixed(3));
   const f = add(defs, 'filter', {
     id,
     x: 0,
@@ -124,8 +124,8 @@ function grain(svg, defs, color, opacity) {
 function ribbons(svg, defs, P) {
   const {W, H, S} = ctx;
   // grid paper: the pale (or, on a dark scheme, the deep) anchor colour, ruled faintly
-  const paper = P.gL > 0.45 ? P.light : P.dark,
-    rule = P.contrast(paper);
+  const paper = P.gL > 0.45 ? P.light : P.dark;
+  const rule = P.contrast(paper);
   svg.node('rect', {x: 0, y: 0, width: W, height: H, fill: paper});
   svg.node('rect', {
     x: 0,
@@ -147,9 +147,9 @@ function ribbons(svg, defs, P) {
   );
   P = {...P, cs: P.cs.filter(c => c !== paper)};
   const walk = (n, step) => {
-    let x = rand(-0.1, 1.1) * W,
-      y = rand(-0.1, 1.1) * H,
-      a = rand(0, 6.3);
+    let x = rand(-0.1, 1.1) * W;
+    let y = rand(-0.1, 1.1) * H;
+    let a = rand(0, 6.3);
     const pts = [[x, y]];
     for (let i = 0; i < n; i++) {
       a += rand(-1.3, 1.3);
@@ -166,11 +166,11 @@ function ribbons(svg, defs, P) {
     0,
     items.length,
     i => {
-      const c = pick(P.cs),
-        op = rand(0.72, 0.92);
+      const c = pick(P.cs);
+      const op = rand(0.72, 0.92);
       if (items[i] === 'tube') {
-        const d = smoothPath(walk(ri(3, 6), S * rand(0.12, 0.22))),
-          w = S * rand(0.06, 0.15);
+        const d = smoothPath(walk(ri(3, 6), S * rand(0.12, 0.22)));
+        const w = S * rand(0.06, 0.15);
         svg.node('path', {
           d,
           fill: 'none',
@@ -196,9 +196,9 @@ function ribbons(svg, defs, P) {
         svg.node('path', {d, fill: c, opacity: op});
         if (chance(0.3)) svg.node('path', {d, fill: mesh, opacity: 0.5});
       } else {
-        const x = rand(0, W),
-          y = rand(0, H),
-          r = S * rand(0.04, 0.11);
+        const x = rand(0, W);
+        const y = rand(0, H);
+        const r = S * rand(0.04, 0.11);
         svg.node('circle', {
           cx: f1(x),
           cy: f1(y),
@@ -239,36 +239,36 @@ function ribbons(svg, defs, P) {
 
 /* ---------- layers ---------- */
 function layers(svg, defs, P) {
-  const {W, H, S} = ctx,
-    D = Math.hypot(W, H),
-    ang = pick([rand(-50, -25), rand(25, 50), rand(-12, 12)]);
+  const {W, H, S} = ctx;
+  const D = Math.hypot(W, H);
+  const ang = pick([rand(-50, -25), rand(25, 50), rand(-12, 12)]);
   const g = add(svg, 'g', {
     transform: `rotate(${f1(ang)} ${f1(W / 2)} ${f1(H / 2)})`,
   });
-  const x0 = W / 2 - D / 2,
-    y0 = H / 2 - D / 2,
-    n = ri(10, 16),
-    sp = D / n;
+  const x0 = W / 2 - D / 2;
+  const y0 = H / 2 - D / 2;
+  const n = ri(10, 16);
+  const sp = D / n;
   svg.node(
     'rect',
     {x: f1(x0), y: f1(y0), width: f1(D), height: f1(D), fill: pick(P.cs)},
     g,
   );
   // one shared slow swell, plus each curve's own waves, so neighbours run roughly together but interlock
-  const sw = [rand(0.6, 1.3), rand(0, 6.3)],
-    order = shuffle(P.cs);
+  const sw = [rand(0.6, 1.3), rand(0, 6.3)];
+  const order = shuffle(P.cs);
   rrange(
     0,
     n,
     k => {
-      const base = y0 + (k + 0.6) * sp,
-        A = sp * rand(0.3, 0.7),
-        f = [rand(1.2, 2.6), rand(2.5, 4.5)],
-        ph = [rand(0, 6.3), rand(0, 6.3)],
-        pts = [];
+      const base = y0 + (k + 0.6) * sp;
+      const A = sp * rand(0.3, 0.7);
+      const f = [rand(1.2, 2.6), rand(2.5, 4.5)];
+      const ph = [rand(0, 6.3), rand(0, 6.3)];
+      const pts = [];
       for (let i = 0; i <= 40; i++) {
-        const u = i / 40,
-          x = x0 + u * D;
+        const u = i / 40;
+        const x = x0 + u * D;
         pts.push([
           x,
           base +
@@ -277,9 +277,9 @@ function layers(svg, defs, P) {
             A * 0.35 * Math.sin(f[1] * u * 6.28 + ph[1]),
         ]);
       }
-      const top = smoothPath(pts),
-        d = `${top}L${f1(x0 + D)} ${f1(y0 + D)}L${f1(x0)} ${f1(y0 + D)}Z`,
-        c = order[k % order.length];
+      const top = smoothPath(pts);
+      const d = `${top}L${f1(x0 + D)} ${f1(y0 + D)}L${f1(x0)} ${f1(y0 + D)}Z`;
+      const c = order[k % order.length];
       svg.node('path', {d, fill: c}, g);
       if (chance(0.35))
         svg.node(
@@ -345,13 +345,13 @@ function garden(svg, defs, P) {
       });
 
   // decorated pebbles, packed
-  const peb = [],
-    fits = (x, y, r) =>
-      peb.every(p => Math.hypot(p.x - x, p.y - y) >= (p.r + r) * 0.92);
+  const peb = [];
+  const fits = (x, y, r) =>
+    peb.every(p => Math.hypot(p.x - x, p.y - y) >= (p.r + r) * 0.92);
   for (let r = S * rand(0.12, 0.16); r > S * 0.05; r *= 0.85)
     for (let t = 0; t < 80; t++) {
-      const x = rand(-0.05, 1.05) * W,
-        y = rand(-0.05, 1.05) * H;
+      const x = rand(-0.05, 1.05) * W;
+      const y = rand(-0.05, 1.05) * H;
       if (fits(x, y, r)) peb.push({x, y, r});
     }
   const lw = Math.max(1, S * 0.0022);
@@ -359,10 +359,10 @@ function garden(svg, defs, P) {
     0,
     peb.length,
     i => {
-      const {x, y, r} = peb[i],
-        c = pick([P.dark, P.light, ...P.cs]),
-        k = P.contrast(c),
-        k2 = pick(P.cs.filter(q => q !== c)) ?? k;
+      const {x, y, r} = peb[i];
+      const c = pick([P.dark, P.light, ...P.cs]);
+      const k = P.contrast(c);
+      const k2 = pick(P.cs.filter(q => q !== c)) ?? k;
       svg.node('path', {d: closed(pebble(x, y, r, 0.07)), fill: c});
       const kind = pick(['sun', 'sun', 'flower', 'leaf', 'plain']);
       if (kind === 'sun') {
@@ -406,14 +406,14 @@ function garden(svg, defs, P) {
         }
         svg.node('circle', {cx: f1(x), cy: f1(y), r: f1(r * 0.16), fill: k});
       } else if (kind === 'leaf') {
-        const a = rand(0, 6.3),
-          ca = Math.cos(a),
-          sa = Math.sin(a);
+        const a = rand(0, 6.3);
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
         let d = `M${f1(x - ca * r * 0.75)} ${f1(y - sa * r * 0.75)}L${f1(x + ca * r * 0.75)} ${f1(y + sa * r * 0.75)}`;
         for (let t = -0.5; t <= 0.55; t += 0.18) {
-          const px = x + ca * r * t,
-            py = y + sa * r * t,
-            l = r * 0.45 * Math.cos(t * 1.5);
+          const px = x + ca * r * t;
+          const py = y + sa * r * t;
+          const l = r * 0.45 * Math.cos(t * 1.5);
           for (const s of [1, -1])
             d += `M${f1(px)} ${f1(py)}L${f1(px + ca * l * 0.6 - s * sa * l)} ${f1(py + sa * l * 0.6 + s * ca * l)}`;
         }
@@ -431,10 +431,10 @@ function garden(svg, defs, P) {
 
   // sprigs and stars in the gaps
   for (let i = Math.round(((W * H) / (S * S)) * rand(8, 14)); i > 0; i--) {
-    const x = rand(0, W),
-      y = rand(0, H),
-      s = S * rand(0.03, 0.06),
-      c = pick([P.light, P.dark, ...P.cs]);
+    const x = rand(0, W);
+    const y = rand(0, H);
+    const s = S * rand(0.03, 0.06);
+    const c = pick([P.light, P.dark, ...P.cs]);
     if (chance(0.5)) {
       const pts = Array.from({length: 5}, (_, q) => {
         const a = -Math.PI / 2 + (q * Math.PI * 4) / 5;
@@ -451,8 +451,8 @@ function garden(svg, defs, P) {
       const a = rand(-2.2, -0.9);
       let d = `M${f1(x)} ${f1(y)}L${f1(x + Math.cos(a) * s * 1.6)} ${f1(y + Math.sin(a) * s * 1.6)}`;
       for (let t = 0.3; t < 1.5; t += 0.3) {
-        const px = x + Math.cos(a) * s * t,
-          py = y + Math.sin(a) * s * t;
+        const px = x + Math.cos(a) * s * t;
+        const py = y + Math.sin(a) * s * t;
         for (const sd of [0.7, -0.7])
           d += `M${f1(px)} ${f1(py)}L${f1(px + Math.cos(a + sd) * s * 0.35)} ${f1(py + Math.sin(a + sd) * s * 0.35)}`;
       }
@@ -478,11 +478,11 @@ function print(draw) {
   };
   const [, C0, H0] = hexToOklch(fg[0]);
   const dark = oklchToHex(
-      rand(0.24, 0.32),
-      Math.min(0.08, C0 * 0.5),
-      H0 + rand(150, 210),
-    ),
-    light = oklchToHex(rand(0.93, 0.96), 0.025, H0 + rand(-20, 20));
+    rand(0.24, 0.32),
+    Math.min(0.08, C0 * 0.5),
+    H0 + rand(150, 210),
+  );
+  const light = oklchToHex(rand(0.93, 0.96), 0.025, H0 + rand(-20, 20));
   const cs = [...new Set(shuffle(fg).map(mute))];
   const all = [...cs, dark, light, ink];
   const contrast = c =>
@@ -497,8 +497,8 @@ function print(draw) {
     contrast,
   };
 
-  const svg = svgRoot(),
-    defs = add(svg, 'defs', {});
+  const svg = svgRoot();
+  const defs = add(svg, 'defs', {});
   draw(svg, defs, P);
   grain(svg, defs, gL > 0.5 ? '#000000' : '#ffffff', gL > 0.5 ? 0.1 : 0.07);
 }

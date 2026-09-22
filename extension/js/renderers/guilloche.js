@@ -4,10 +4,10 @@ import {ctx, ri, range, rand, shuffle, line, mix} from '../utils.js';
 function pencil(A0, A1, B0, B1, n, th, col) {
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    const ax = A0[0] + (A1[0] - A0[0]) * t,
-      ay = A0[1] + (A1[1] - A0[1]) * t;
-    const bx = B0[0] + (B1[0] - B0[0]) * (1 - t),
-      by = B0[1] + (B1[1] - B0[1]) * (1 - t);
+    const ax = A0[0] + (A1[0] - A0[0]) * t;
+    const ay = A0[1] + (A1[1] - A0[1]) * t;
+    const bx = B0[0] + (B1[0] - B0[0]) * (1 - t);
+    const by = B0[1] + (B1[1] - B0[1]) * (1 - t);
     line({
       x: (ax + bx) / 2,
       y: (ay + by) / 2,
@@ -21,8 +21,8 @@ function pencil(A0, A1, B0, B1, n, th, col) {
 }
 export default function guilloche() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const th = Math.max(1, ctx.S * rand(0.0015, 0.003)),
-    n = ri(18, 34);
+  const th = Math.max(1, ctx.S * rand(0.0015, 0.003));
+  const n = ri(18, 34);
   let a = 0;
   const c = ri(3, 6);
   const corners = range(c, () => {

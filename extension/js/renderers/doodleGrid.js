@@ -13,16 +13,16 @@ import {
 // Doodle-patch grid: a grid of patches, each filled with a different hand-drawn stroke texture (dots,
 // dashes, waves, grids, loops, rings, squiggles…) in an ink that contrasts the patch colour. SVG.
 function tex(n, kind, x, y, w, h, ink, sw) {
-  const m = Math.min(w, h) * 0.14,
-    X = x + m,
-    Y = y + m,
-    W = w - 2 * m,
-    H = h - 2 * m,
-    cap = {'stroke-linecap': 'round'};
+  const m = Math.min(w, h) * 0.14;
+  const X = x + m;
+  const Y = y + m;
+  const W = w - 2 * m;
+  const H = h - 2 * m;
+  const cap = {'stroke-linecap': 'round'};
   const j = () => rand(-2, 2);
   if (kind === 'dots') {
-    const gx = ri(3, 6),
-      gy = Math.max(2, Math.round((gx * H) / W));
+    const gx = ri(3, 6);
+    const gy = Math.max(2, Math.round((gx * H) / W));
     for (let iy = 0; iy < gy; iy++)
       for (let ix = 0; ix < gx; ix++)
         n('circle', {
@@ -34,8 +34,8 @@ function tex(n, kind, x, y, w, h, ink, sw) {
     return;
   }
   if (kind === 'checks') {
-    const g = ri(3, 6),
-      gy = Math.max(2, Math.round((g * H) / W));
+    const g = ri(3, 6);
+    const gy = Math.max(2, Math.round((g * H) / W));
     for (let iy = 0; iy < gy; iy++)
       for (let ix = 0; ix < g; ix++)
         if ((ix + iy) % 2)
@@ -49,17 +49,17 @@ function tex(n, kind, x, y, w, h, ink, sw) {
     return;
   }
   if (kind === 'hdash' || kind === 'vdash') {
-    const vert = kind === 'vdash',
-      rows = ri(4, 8);
+    const vert = kind === 'vdash';
+    const rows = ri(4, 8);
     for (let i = 0; i < rows; i++) {
-      const p = (i + 0.5) / rows,
-        main = vert ? X + p * W : Y + p * H;
+      const p = (i + 0.5) / rows;
+      const main = vert ? X + p * W : Y + p * H;
       const span = vert ? H : W;
       let q = 0;
       while (q < span) {
         const dl = span * rand(0.06, 0.13);
-        const a = q,
-          b = Math.min(q + dl, span);
+        const a = q;
+        const b = Math.min(q + dl, span);
         n(
           'line',
           vert
@@ -90,14 +90,14 @@ function tex(n, kind, x, y, w, h, ink, sw) {
   if (kind === 'wave') {
     const rows = ri(3, 6);
     for (let i = 0; i < rows; i++) {
-      const yy = Y + ((i + 0.5) / rows) * H,
-        amp = (H / rows) * 0.35,
-        seg = ri(3, 6);
+      const yy = Y + ((i + 0.5) / rows) * H;
+      const amp = (H / rows) * 0.35;
+      const seg = ri(3, 6);
       let d = `M ${X} ${yy}`;
       for (let k = 1; k <= seg; k++) {
-        const xx = X + (k / seg) * W,
-          cx = X + ((k - 0.5) / seg) * W,
-          cy = yy + (k % 2 ? amp : -amp);
+        const xx = X + (k / seg) * W;
+        const cx = X + ((k - 0.5) / seg) * W;
+        const cy = yy + (k % 2 ? amp : -amp);
         d += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${xx.toFixed(1)} ${yy.toFixed(1)}`;
       }
       n('path', {d, fill: 'none', stroke: ink, 'stroke-width': sw, ...cap});
@@ -105,8 +105,8 @@ function tex(n, kind, x, y, w, h, ink, sw) {
     return;
   }
   if (kind === 'grid') {
-    const gx = ri(3, 6),
-      gy = ri(3, 6);
+    const gx = ri(3, 6);
+    const gy = ri(3, 6);
     for (let i = 1; i < gx; i++)
       n('line', {
         x1: X + (i / gx) * W + j(),
@@ -129,9 +129,9 @@ function tex(n, kind, x, y, w, h, ink, sw) {
   }
   if (kind === 'loops') {
     times(ri(4, 9), () => {
-      const cx = X + rand(0, W),
-        cy = Y + rand(0, H),
-        rr = Math.min(W, H) * rand(0.06, 0.14);
+      const cx = X + rand(0, W);
+      const cy = Y + rand(0, H);
+      const rr = Math.min(W, H) * rand(0.06, 0.14);
       n('ellipse', {
         cx,
         cy,
@@ -165,10 +165,10 @@ function tex(n, kind, x, y, w, h, ink, sw) {
   // outside, with steps (up to 35% of the box) longer than the margin (14%), so one overshoot crossed into the
   // neighbouring cell; and in a corner its vertical correction overwrote the horizontal one.
   const inside = (px, py) => px >= X && px <= X + W && py >= Y && py <= Y + H;
-  let xx = X + rand(0.2, 0.8) * W,
-    yy = Y + rand(0.2, 0.8) * H,
-    ang = rand(0, 6.28),
-    d = `M ${xx.toFixed(1)} ${yy.toFixed(1)}`;
+  let xx = X + rand(0.2, 0.8) * W;
+  let yy = Y + rand(0.2, 0.8) * H;
+  let ang = rand(0, 6.28);
+  let d = `M ${xx.toFixed(1)} ${yy.toFixed(1)}`;
   const step = (cx, cy, nx, ny) => {
     d += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)}`;
     xx = nx;
@@ -176,12 +176,12 @@ function tex(n, kind, x, y, w, h, ink, sw) {
   };
   times(ri(6, 12), () => {
     for (let t = 0; t < 24; t++) {
-      const len = Math.min(W, H) * rand(0.15, 0.35),
-        a = ang + rand(-1, 1) * (1 + t * 0.2);
-      const nx = xx + Math.cos(a) * len,
-        ny = yy + Math.sin(a) * len,
-        cx = xx + Math.cos(a - 0.3) * len * 0.5,
-        cy = yy + Math.sin(a) * len * 0.5;
+      const len = Math.min(W, H) * rand(0.15, 0.35);
+      const a = ang + rand(-1, 1) * (1 + t * 0.2);
+      const nx = xx + Math.cos(a) * len;
+      const ny = yy + Math.sin(a) * len;
+      const cx = xx + Math.cos(a - 0.3) * len * 0.5;
+      const cy = yy + Math.sin(a) * len * 0.5;
       if (inside(nx, ny) && inside(cx, cy)) {
         ang = a;
         step(cx, cy, nx, ny);
@@ -189,10 +189,10 @@ function tex(n, kind, x, y, w, h, ink, sw) {
       }
     }
     // Boxed in: head for the centre. Every point on that segment is inside the box, midpoint included.
-    const mx = X + W / 2,
-      my = Y + H / 2,
-      nx = xx + (mx - xx) * 0.6,
-      ny = yy + (my - yy) * 0.6;
+    const mx = X + W / 2;
+    const my = Y + H / 2;
+    const nx = xx + (mx - xx) * 0.6;
+    const ny = yy + (my - yy) * 0.6;
     ang = Math.atan2(my - yy, mx - xx);
     step((xx + nx) / 2, (yy + ny) / 2, nx, ny);
   });
@@ -207,13 +207,13 @@ function tex(n, kind, x, y, w, h, ink, sw) {
 }
 export default function doodleGrid() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const paper = mix(ctx.P.bg, '#ffffff', ctx.P.dark ? 0.05 : 0.45),
-    inkD = mix(ctx.P.ink, ctx.P.bg, 0.05);
-  const cols = ri(4, 7),
-    rows = ri(4, 8),
-    cw = ctx.W / cols,
-    ch = ctx.H / rows,
-    s = svgRoot();
+  const paper = mix(ctx.P.bg, '#ffffff', ctx.P.dark ? 0.05 : 0.45);
+  const inkD = mix(ctx.P.ink, ctx.P.bg, 0.05);
+  const cols = ri(4, 7);
+  const rows = ri(4, 8);
+  const cw = ctx.W / cols;
+  const ch = ctx.H / rows;
+  const s = svgRoot();
   const kinds = [
     'dots',
     'checks',
@@ -227,8 +227,8 @@ export default function doodleGrid() {
   ];
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
-      const x0 = c * cw,
-        y0 = r * ch;
+      const x0 = c * cw;
+      const y0 = r * ch;
       const bg = chance(0.5) ? paper : chance(0.6) ? pick(cs) : inkD;
       s.node('rect', {x: x0, y: y0, width: cw + 1, height: ch + 1, fill: bg});
       // Dark ink on a light cell, light ink on a dark one — where "dark ink" really is dark. inkD is only dark on a

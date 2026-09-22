@@ -71,9 +71,9 @@ function corners(pts, closed) {
   const out = [];
   const n = pts.length;
   for (let i = 0; i < n; i++) {
-    const p = pts[i],
-      a = pts[(i - 1 + n) % n],
-      b = pts[(i + 1) % n];
+    const p = pts[i];
+    const a = pts[(i - 1 + n) % n];
+    const b = pts[(i + 1) % n];
     if (
       (!closed && (i === 0 || i === n - 1)) ||
       (a[0] - p[0]) * (b[1] - p[1]) !== (a[1] - p[1]) * (b[0] - p[0])
@@ -121,8 +121,8 @@ export default function meander() {
     ),
   );
   const vertical = layout !== 'frames' && chance(0.25);
-  const A = vertical ? CH : W,
-    B = vertical ? W : CH; // along-band / across-band canvas extents
+  const A = vertical ? CH : W;
+  const B = vertical ? W : CH; // along-band / across-band canvas extents
   const px = ([a, b]) => (vertical ? [b, a] : [a, b]);
 
   // ---- bands, in lattice coordinates (a along, b across; b grows down the screen), each an array of nodes.
@@ -132,13 +132,13 @@ export default function meander() {
     // Outer ring fitted to the canvas with a margin equal to the band spacing, then rings inset by d each.
     const d = H + 1 + g;
     const fit = n => n - ((((n - 2 * H - 1) % P) + P) % P); // largest side with a whole number of units
-    const X = fit(Math.floor(W / u - (1 + g))),
-      Y = fit(Math.floor(CH / u - (1 + g)));
-    const ox = (W - X * u) / 2,
-      oy = (CH - Y * u) / 2;
+    const X = fit(Math.floor(W / u - (1 + g)));
+    const Y = fit(Math.floor(CH / u - (1 + g)));
+    const ox = (W - X * u) / 2;
+    const oy = (CH - Y * u) / 2;
     for (let r = 0; ; r++) {
-      const nX = (X - 2 * r * d - 2 * H - 1) / P,
-        nY = (Y - 2 * r * d - 2 * H - 1) / P;
+      const nX = (X - 2 * r * d - 2 * H - 1) / P;
+      const nY = (Y - 2 * r * d - 2 * H - 1) / P;
       if (nX < 2 || nY < 2) break;
       const pts = [[r * d + H + 1, r * d]];
       for (let side = 0; side < 4; side++) {
@@ -156,8 +156,8 @@ export default function meander() {
       });
     }
   } else {
-    const pitch = H + 1 + g,
-      rows = Math.ceil(B / u / pitch) + 2;
+    const pitch = H + 1 + g;
+    const rows = Math.ceil(B / u / pitch) + 2;
     bandB0 = (B / u - (rows * pitch - g - 1)) / 2; // centre the stack across the canvas
     const nUnits = Math.ceil(A / u / P) + 4;
     for (let i = 0; i < rows; i++) {
@@ -240,11 +240,11 @@ export default function meander() {
   // gap on either side, so strips and ground alternate as equal registers.
   if (strips)
     for (let i = 0; i < nIdx; i += 2) {
-      const pitch = H + 1 + g,
-        lo = (bandB0 + i * pitch - (g + 1) / 2) * u,
-        size = (H + g + 1) * u;
-      const [x, y] = px([-u, lo]),
-        [w, hh] = px([A + 2 * u, size]);
+      const pitch = H + 1 + g;
+      const lo = (bandB0 + i * pitch - (g + 1) / 2) * u;
+      const size = (H + g + 1) * u;
+      const [x, y] = px([-u, lo]);
+      const [w, hh] = px([A + 2 * u, size]);
       make(
         'rect',
         {x: f(x), y: f(y), width: f(w), height: f(hh), fill: stripCols[0]},
@@ -257,8 +257,8 @@ export default function meander() {
     const d = `M${pts.map(p => `${f(p[0])} ${f(p[1])}`).join('L')}${b.closed ? 'Z' : ''}`;
     const delay =
       ((layout === 'frames' ? b.idx : b.idx + b.sub * 0.5) / nIdx) * 0.8;
-    const dir = b.idx % 2 ? -1 : 1,
-      slide = u * 2 * dir;
+    const dir = b.idx % 2 ? -1 : 1;
+    const slide = u * 2 * dir;
     const t0 =
       layout === 'frames'
         ? 'scale(1.02)'

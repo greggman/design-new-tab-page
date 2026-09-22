@@ -30,8 +30,8 @@ import {
 // small framed plates in order of increasing mode. One big plate is sized off the long side and cropped; the
 // cosine modes reflect cleanly across a plate edge, so a plate smaller than the canvas simply continues mirrored.
 
-const NS = 'http://www.w3.org/2000/svg',
-  PI = Math.PI;
+const NS = 'http://www.w3.org/2000/svg';
+const PI = Math.PI;
 const mk = (tag, attrs, parent) => {
   const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -64,23 +64,23 @@ const GROUPS = (() => {
 export function makeField(terms) {
   const P2 = PI * PI;
   return (u, v) => {
-    let f = 0,
-      fu = 0,
-      fv = 0,
-      fuu = 0,
-      fuv = 0,
-      fvv = 0;
+    let f = 0;
+    let fu = 0;
+    let fv = 0;
+    let fuu = 0;
+    let fuv = 0;
+    let fvv = 0;
     for (const [a, n, m, s] of terms) {
-      const cnu = Math.cos(n * PI * u),
-        cmv = Math.cos(m * PI * v),
-        cmu = Math.cos(m * PI * u),
-        cnv = Math.cos(n * PI * v);
-      const snu = Math.sin(n * PI * u),
-        smv = Math.sin(m * PI * v),
-        smu = Math.sin(m * PI * u),
-        snv = Math.sin(n * PI * v);
-      const p = cnu * cmv,
-        q = cmu * cnv;
+      const cnu = Math.cos(n * PI * u);
+      const cmv = Math.cos(m * PI * v);
+      const cmu = Math.cos(m * PI * u);
+      const cnv = Math.cos(n * PI * v);
+      const snu = Math.sin(n * PI * u);
+      const smv = Math.sin(m * PI * v);
+      const smu = Math.sin(m * PI * u);
+      const snv = Math.sin(n * PI * v);
+      const p = cnu * cmv;
+      const q = cmu * cnv;
       f += a * (p - s * q);
       fu += a * PI * (-n * snu * cmv + s * m * smu * cnv);
       fv += a * PI * (-m * cnu * smv + s * n * cmu * snv);
@@ -96,8 +96,8 @@ export function makeField(terms) {
 // the modes share one s and mix at equal strength (keeping the square's mirror lines); otherwise the weights are
 // free and the figure goes organic — still symmetric under a half-turn, since a group shares the parity of n+m.
 export function groupTerms(group) {
-  const sym = chance(0.75),
-    s0 = chance(0.5) ? 1 : -1;
+  const sym = chance(0.75);
+  const s0 = chance(0.5) ? 1 : -1;
   const w = group.modes.map(
     () => (sym ? 1 : rand(0.55, 1)) * (chance(0.5) ? 1 : -1),
   );
@@ -115,9 +115,9 @@ export function groupTerms(group) {
 // into one cell, so it always comes out as two arcs kissing about a cell apart — a pinch with a hook in it.
 // Found by Newton on ∇f = 0 from a seed lattice finer than the pattern, in plate units; returned in px.
 export function saddles(field, L, ox, oy, rect, lambda, step) {
-  const [rx, ry, rw, rh] = rect,
-    sp = lambda / 7,
-    out = [];
+  const [rx, ry, rw, rh] = rect;
+  const sp = lambda / 7;
+  const out = [];
   // Only crossings matter, and f is ~0 at those, so a seed where |f| is already a good part of its amplitude is
   // skipped: f ≈ κ·d₁·d₂ near a crossing, so at the nearest seed (≤ spacing/√2 away) |f| is under ~20% of it.
   let amp = 0;
@@ -125,21 +125,21 @@ export function saddles(field, L, ox, oy, rect, lambda, step) {
     amp = Math.max(amp, Math.abs(field(Math.random(), Math.random())[0]));
   for (let y = ry - sp / 2; y < ry + rh + sp; y += sp)
     for (let x = rx - sp / 2; x < rx + rw + sp; x += sp) {
-      let u = (x - ox) / L,
-        v = (y - oy) / L,
-        ok = false,
-        H = null,
-        g;
+      let u = (x - ox) / L;
+      let v = (y - oy) / L;
+      let ok = false;
+      let H = null;
+      let g;
       if (Math.abs(field(u, v)[0]) > 0.25 * amp) continue;
       for (let it = 0; it < 10; it++) {
         g = field(u, v);
         H = [g[3], g[4], g[5]];
         const det = H[0] * H[2] - H[1] * H[1];
         if (Math.abs(det) < 1e-12) break;
-        let du = -(H[2] * g[1] - H[1] * g[2]) / det,
-          dv = -(H[0] * g[2] - H[1] * g[1]) / det;
-        const m = Math.hypot(du, dv),
-          cap = sp / L;
+        let du = -(H[2] * g[1] - H[1] * g[2]) / det;
+        let dv = -(H[0] * g[2] - H[1] * g[1]) / det;
+        const m = Math.hypot(du, dv);
+        const cap = sp / L;
         if (m > cap) {
           du *= cap / m;
           dv *= cap / m;
@@ -155,15 +155,15 @@ export function saddles(field, L, ox, oy, rect, lambda, step) {
       g = field(u, v);
       const det = H[0] * H[2] - H[1] * H[1];
       if (det >= 0) continue; // an extremum, not a saddle
-      const tr = H[0] + H[2],
-        root = Math.sqrt((tr * tr) / 4 - det),
-        l1 = tr / 2 + root,
-        l2 = tr / 2 - root;
+      const tr = H[0] + H[2];
+      const root = Math.sqrt((tr * tr) / 4 - det);
+      const l1 = tr / 2 + root;
+      const l2 = tr / 2 - root;
       // f ≈ c + ½λ₁x² + ½λ₂y² about the saddle, so the two branches miss each other by 2√(2|c|/|λ|)
       const gap =
         2 * Math.sqrt((2 * Math.abs(g[0])) / Math.abs(g[0] > 0 ? l2 : l1)) * L;
-      const px = ox + u * L,
-        py = oy + v * L;
+      const px = ox + u * L;
+      const py = oy + v * L;
       if (
         gap > step * 1.2 ||
         px < rx - step ||
@@ -188,8 +188,8 @@ function throughSaddles(chains, sads, r) {
   ); // cut discs must not overlap
   for (const P of iso) {
     const near = q => Math.hypot(q[0] - P[0], q[1] - P[1]) < r;
-    const hit = [],
-      keep = [];
+    const hit = [];
+    const keep = [];
     for (const c of chains) (c.pts.some(near) ? hit : keep).push(c);
     if (!hit.length) continue;
     const pieces = []; // {pts, looseA, looseB}
@@ -247,8 +247,8 @@ function throughSaddles(chains, sads, r) {
         [ends[3], ends[1]],
       ].map(([a, b]) => [a.join(), b]),
     );
-    const used = new Set(),
-      out = [];
+    const used = new Set();
+    const out = [];
     const walk = (i, from) => {
       // enter piece i at end `from`, follow links through P
       const pts = [];
@@ -280,10 +280,10 @@ function throughSaddles(chains, sads, r) {
 // `outside` forces the outermost ring of samples negative, so every contour closes (for region fills). `sads`
 // are crossing points to route the lines through (see saddles()).
 export function contour(F, x0, y0, w, h, step, outside = false, sads = null) {
-  const nx = Math.ceil(w / step) + 1,
-    ny = Math.ceil(h / step) + 1,
-    sx = w / (nx - 1),
-    sy = h / (ny - 1);
+  const nx = Math.ceil(w / step) + 1;
+  const ny = Math.ceil(h / step) + 1;
+  const sx = w / (nx - 1);
+  const sy = h / (ny - 1);
   const val = new Float64Array(nx * ny);
   let amp = 0;
   for (let j = 0; j < ny; j++)
@@ -300,19 +300,19 @@ export function contour(F, x0, y0, w, h, step, outside = false, sads = null) {
   const pt = id => {
     let p = cross[id];
     if (p) return p;
-    const k = id >> 1,
-      i = k % nx,
-      j = (k / nx) | 0,
-      vert = id & 1;
-    const ax = x0 + i * sx,
-      ay = y0 + j * sy,
-      bx = vert ? ax : ax + sx,
-      by = vert ? ay + sy : ay;
-    let va = val[k],
-      vb = val[vert ? k + nx : k + 1];
-    let lo = 0,
-      hi = 1,
-      t;
+    const k = id >> 1;
+    const i = k % nx;
+    const j = (k / nx) | 0;
+    const vert = id & 1;
+    const ax = x0 + i * sx;
+    const ay = y0 + j * sy;
+    const bx = vert ? ax : ax + sx;
+    const by = vert ? ay + sy : ay;
+    let va = val[k];
+    let vb = val[vert ? k + nx : k + 1];
+    let lo = 0;
+    let hi = 1;
+    let t;
     const clampV = v => Math.max(-amp * 4, Math.min(amp * 4, v));
     va = clampV(va);
     vb = clampV(vb);
@@ -335,15 +335,15 @@ export function contour(F, x0, y0, w, h, step, outside = false, sads = null) {
   const segs = [];
   for (let j = 0; j < ny - 1; j++)
     for (let i = 0; i < nx - 1; i++) {
-      const k = j * nx + i,
-        a = pos(k),
-        b = pos(k + 1),
-        c = pos(k + nx + 1),
-        d = pos(k + nx);
-      const T = 2 * k,
-        R = 2 * (k + 1) + 1,
-        B = 2 * (k + nx),
-        L = 2 * k + 1;
+      const k = j * nx + i;
+      const a = pos(k);
+      const b = pos(k + 1);
+      const c = pos(k + nx + 1);
+      const d = pos(k + nx);
+      const T = 2 * k;
+      const R = 2 * (k + 1) + 1;
+      const B = 2 * (k + nx);
+      const L = 2 * k + 1;
       const e = [];
       if (a !== b) e.push(T);
       if (b !== c) e.push(R);
@@ -354,15 +354,15 @@ export function contour(F, x0, y0, w, h, step, outside = false, sads = null) {
         // The saddle of the cell's bilinear interpolant, checked against the real field there. Near a crossing
         // f ≈ κ·d₁·d₂, so a saddle value under ~10% of the corner values means the two branches pass within about a
         // third of a cell of each other — closer than a line is wide — and are drawn as the crossing they read as.
-        const va = val[k],
-          vb = val[k + 1],
-          vc2 = val[k + nx + 1],
-          vd = val[k + nx],
-          D = va - vb + vc2 - vd;
+        const va = val[k];
+        const vb = val[k + 1];
+        const vc2 = val[k + nx + 1];
+        const vd = val[k + nx];
+        const D = va - vb + vc2 - vd;
         const tx =
-            Math.abs(D) > 1e-12 ? Math.min(1, Math.max(0, (va - vd) / D)) : 0.5,
-          ty =
-            Math.abs(D) > 1e-12 ? Math.min(1, Math.max(0, (va - vb) / D)) : 0.5;
+          Math.abs(D) > 1e-12 ? Math.min(1, Math.max(0, (va - vd) / D)) : 0.5;
+        const ty =
+          Math.abs(D) > 1e-12 ? Math.min(1, Math.max(0, (va - vb) / D)) : 0.5;
         const big = Math.max(
           Math.abs(va),
           Math.abs(vb),
@@ -380,30 +380,30 @@ export function contour(F, x0, y0, w, h, step, outside = false, sads = null) {
       }
     }
   // each crossed edge is shared by at most two segments (one per cell either side)
-  const atA = new Int32Array(2 * nx * ny).fill(-1),
-    atB = new Int32Array(2 * nx * ny).fill(-1);
+  const atA = new Int32Array(2 * nx * ny).fill(-1);
+  const atB = new Int32Array(2 * nx * ny).fill(-1);
   segs.forEach((s, i) => {
     for (const id of s) {
       if (atA[id] < 0) atA[id] = i;
       else atB[id] = i;
     }
   });
-  const used = new Uint8Array(segs.length),
-    chains = [];
+  const used = new Uint8Array(segs.length);
+  const chains = [];
   const free = id => {
-    const a = atA[id],
-      b = atB[id];
+    const a = atA[id];
+    const b = atB[id];
     return a >= 0 && !used[a] ? a : b >= 0 && !used[b] ? b : null;
   };
   const walk = (si, from) => {
     // follow from segment si leaving through edge `from`'s opposite end
     const ids = [];
-    let cur = si,
-      enter = from;
+    let cur = si;
+    let enter = from;
     for (;;) {
       used[cur] = 1;
-      const s = segs[cur],
-        exit = s[0] === enter ? s[1] : s[0];
+      const s = segs[cur];
+      const exit = s[0] === enter ? s[1] : s[0];
       ids.push(exit);
       const nxt = free(exit);
       if (nxt == null) return ids;
@@ -435,13 +435,13 @@ export function contour(F, x0, y0, w, h, step, outside = false, sads = null) {
     // drop near-duplicate crossings (a line grazing a vertex) — they add wobble to the smoothing, not shape
     const pts = [];
     for (const id of ids) {
-      const p = pt(id),
-        q = pts[pts.length - 1];
+      const p = pt(id);
+      const q = pts[pts.length - 1];
       if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > step * 0.3) pts.push(p);
     }
     if (closed && pts.length > 2) {
-      const p = pts[0],
-        q = pts[pts.length - 1];
+      const p = pts[0];
+      const q = pts[pts.length - 1];
       if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= step * 0.3) pts.pop();
     }
     if (pts.length >= 2) chains.push({pts, closed});
@@ -454,8 +454,11 @@ export function contour(F, x0, y0, w, h, step, outside = false, sads = null) {
 // Smooth a chain into quadratic pieces through the midpoints of consecutive crossings, handing each piece to
 // `emit(start, ctrl, end)`. Open chains start and end exactly on their first and last points.
 export function pieces({pts, closed}, emit) {
-  const n = pts.length,
-    mid = (i, j) => [(pts[i][0] + pts[j][0]) / 2, (pts[i][1] + pts[j][1]) / 2];
+  const n = pts.length;
+  const mid = (i, j) => [
+    (pts[i][0] + pts[j][0]) / 2,
+    (pts[i][1] + pts[j][1]) / 2,
+  ];
   if (n < 3) {
     emit(pts[0], null, pts[n - 1]);
     return;
@@ -475,8 +478,8 @@ export function pieces({pts, closed}, emit) {
 
 // Accumulates curve pieces into per-band path strings, continuing a subpath while pieces stay in one band.
 function bandPaths(nb) {
-  const d = Array.from({length: nb}, () => ''),
-    last = new Array(nb).fill(null);
+  const d = Array.from({length: nb}, () => '');
+  const last = new Array(nb).fill(null);
   return {
     d,
     add(band, s, c, e) {
@@ -493,19 +496,18 @@ function bandPaths(nb) {
 
 // A thin-line colour for a surface: the candidate hues, swept across lightness, best worst-case contrast.
 function lineFor(surfaces, hues) {
-  let best = null,
-    sc = -1;
+  let best = null;
+  let sc = -1;
   for (const base of hues) {
     const [, C, H] = hexToOklch(base);
     for (let L = 0.08; L <= 0.97; L += 0.06) {
-      const c = oklchToHex(L, C * 0.7, H),
-        s = Math.min(
-          ...surfaces.map(
-            x =>
-              labDist(c, x) +
-              0.6 * Math.abs(hexToOklch(c)[0] - hexToOklch(x)[0]),
-          ),
-        );
+      const c = oklchToHex(L, C * 0.7, H);
+      const s = Math.min(
+        ...surfaces.map(
+          x =>
+            labDist(c, x) + 0.6 * Math.abs(hexToOklch(c)[0] - hexToOklch(x)[0]),
+        ),
+      );
       if (s > sc) {
         sc = s;
         best = c;
@@ -517,9 +519,9 @@ function lineFor(surfaces, hues) {
 
 export default function chladni() {
   const {ground, fg, ink, soft} = groundScheme();
-  const W = ctx.W,
-    H = ctx.H,
-    S = ctx.S;
+  const W = ctx.W;
+  const H = ctx.H;
+  const S = ctx.S;
   const layout = wpick([
     ['single', 5],
     ['plates', 2.4],
@@ -618,8 +620,8 @@ export default function chladni() {
       const defs = nb > 1 ? mk('defs', {}, parent) : null;
       if (nb > 1) mk('path', {id: uid, d, 'fill-rule': 'evenodd'}, defs);
       for (let b = 0; b < nb && nb > 1; b++) {
-        const r0 = Math.max(0, (b * rmax) / nb - 1),
-          r1 = b === nb - 1 ? rmax * 3 : ((b + 1) * rmax) / nb + 1;
+        const r0 = Math.max(0, (b * rmax) / nb - 1);
+        const r1 = b === nb - 1 ? rmax * 3 : ((b + 1) * rmax) / nb + 1;
         const ring = (r, cw) =>
           `M${f1(rcx + r)} ${f1(rcy)}A${f1(r)} ${f1(r)} 0 1 ${cw} ${f1(rcx - r)} ${f1(rcy)}A${f1(r)} ${f1(r)} 0 1 ${cw} ${f1(rcx + r)} ${f1(rcy)}Z`;
         const cp = mk('clipPath', {id: `${uid}b${b}`}, defs);
@@ -696,11 +698,11 @@ export default function chladni() {
       const [f, a, b] = field((x - ox) / L, (y - oy) / L);
       return Math.abs(f) / Math.hypot(Math.hypot(a, b) / L, 0.35 * gRms);
     };
-    const sigma = Math.max(1.5 * tick, lambda * dots.width),
-      p0 = dots.bg;
+    const sigma = Math.max(1.5 * tick, lambda * dots.width);
+    const p0 = dots.bg;
     const cs = Math.max(2, Math.min(9, sigma * 0.9));
-    const nxC = Math.ceil(rw / cs),
-      nyC = Math.ceil(rh / cs);
+    const nxC = Math.ceil(rw / cs);
+    const nyC = Math.ceil(rh / cs);
     const pm = new Float32Array(nxC * nyC);
     let tot = 0;
     for (let j = 0; j < nyC; j++)
@@ -714,16 +716,16 @@ export default function chladni() {
     // or complex the figure is; only an overall budget can thin it.
     const K =
       Math.min(dots.rho / (tick * tick), dots.max / (tot * cs * cs)) * cs * cs;
-    const bp = Array.from({length: nb}, () => []),
-      bp2 = Array.from({length: nb}, () => []);
+    const bp = Array.from({length: nb}, () => []);
+    const bp2 = Array.from({length: nb}, () => []);
     for (let j = 0; j < nyC; j++)
       for (let i = 0; i < nxC; i++) {
-        const pmax = pm[j * nxC + i],
-          lam = K * pmax;
+        const pmax = pm[j * nxC + i];
+        const lam = K * pmax;
         let k = Math.floor(lam + Math.random());
         while (k-- > 0) {
-          const x = rx + (i + Math.random()) * cs,
-            y = ry + (j + Math.random()) * cs;
+          const x = rx + (i + Math.random()) * cs;
+          const y = ry + (j + Math.random()) * cs;
           const p = Math.exp(-((dist(x, y) / sigma) ** 2)) + p0;
           if (Math.random() * pmax > p) continue;
           const b = band(x, y);
@@ -763,8 +765,8 @@ export default function chladni() {
     // A plate somewhat bigger than the canvas's long side, cropped — or a smaller plate continuing mirrored.
     const tiled = chance(0.3);
     const L = tiled ? S * rand(0.8, 1) : Math.max(W, H) * rand(1, 1.2);
-    const ox = (W - L) / 2,
-      oy = (H - L) / 2;
+    const ox = (W - L) / 2;
+    const oy = (H - L) / 2;
     // (0,m) on its own is just a diagonal lattice of straight lines — fine as one plate among many, flat as the whole canvas
     const cand = GROUPS.filter(
       g =>
@@ -776,8 +778,8 @@ export default function chladni() {
       ? pick(cand.filter(g => g.modes.length > 1))
       : pick(cand);
     const terms = groupTerms(group);
-    const nb = 10,
-      rmax = Math.hypot(W, H) / 2;
+    const nb = 10;
+    const rmax = Math.hypot(W, H) / 2;
     const common = {
       terms,
       ox,
@@ -823,20 +825,20 @@ export default function chladni() {
   }
 
   // ---- a scientific plate: a grid of square plates, both counts from one pitch, in order of increasing mode.
-  const across = ri(3, 5),
-    gap = rand(0.12, 0.22);
+  const across = ri(3, 5);
+  const gap = rand(0.12, 0.22);
   const pitch = S / (across + gap * 1.2);
-  const cols = Math.max(1, Math.floor((W - pitch * gap) / pitch)),
-    rows = Math.max(1, Math.floor((H - pitch * gap) / pitch));
+  const cols = Math.max(1, Math.floor((W - pitch * gap) / pitch));
+  const rows = Math.max(1, Math.floor((H - pitch * gap) / pitch));
   const plate = pitch * (1 - gap);
   if (style === 'sand' && plate < 120) style = 'lines'; // grains can't draw a figure on a postage stamp
-  const x0 = (W - (cols * pitch - pitch * gap)) / 2,
-    y0 = (H - (rows * pitch - pitch * gap)) / 2;
+  const x0 = (W - (cols * pitch - pitch * gap)) / 2;
+  const y0 = (H - (rows * pitch - pitch * gap)) / 2;
   const n = cols * rows;
   // Walk up the groups from a random start, taking each group's figures; ascending order reads as a catalogue.
-  const pool = GROUPS.filter(g => g.k >= 5 && g.k <= 170),
-    start = ri(2, 12),
-    list = [];
+  const pool = GROUPS.filter(g => g.k >= 5 && g.k <= 170);
+  const start = ri(2, 12);
+  const list = [];
   for (
     let gi = start;
     list.length < n;
@@ -854,8 +856,8 @@ export default function chladni() {
   let k = 0;
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++, k++) {
-      const px = x0 + c * pitch,
-        py = y0 + r * pitch;
+      const px = x0 + c * pitch;
+      const py = y0 + r * pitch;
       const delay0 = (r + c) * 0.07 * Math.min(1, 10 / (rows + cols));
       const g = mk('g', {}, svg);
       // plate fill and frame: the plate square is also the clip for grains and line caps

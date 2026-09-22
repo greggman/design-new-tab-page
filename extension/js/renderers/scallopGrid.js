@@ -16,11 +16,11 @@ import {
 // ground showing through the gaps. (Seigaiha is the concentric-arc cousin; these scales are flat colour.)
 export default function scallopGrid() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const cols = ri(4, 9),
-    s = ctx.W / cols; // horizontal step between scale centres
-  const h = s * rand(0.55, 0.85),
-    pr = rand(0.5, 0.7),
-    pitch = h * pr; // pitch < h ⇒ rows overlap vertically
+  const cols = ri(4, 9);
+  const s = ctx.W / cols; // horizontal step between scale centres
+  const h = s * rand(0.55, 0.85);
+  const pr = rand(0.5, 0.7);
+  const pitch = h * pr; // pitch < h ⇒ rows overlap vertically
   // Neighbouring domes have to meet ABOVE the previous row's baseline or a triangular notch of ground shows
   // between them. They meet at h·√(1−(s/w)²) above their own baseline, so that has to clear `pitch` — solve
   // for w and lap a little further still.
@@ -31,13 +31,13 @@ export default function scallopGrid() {
   // Every scale gets a slightly oversized dome behind it. Drawn in scale order, that rim lands on the
   // neighbour to the left and the row above, which is what separates one scale from the next — without it
   // any two same-ish colours melt into one blob and a smooth `gradient` field reads as a flat wash.
-  const lip = h * 0.045,
-    rimOf = c => mix(c, lum(c) > 0.45 ? '#000000' : '#ffffff', 0.22);
+  const lip = h * 0.045;
+  const rimOf = c => mix(c, lum(c) > 0.45 ? '#000000' : '#ffffff', 0.22);
   // Ramp across the WHOLE palette rather than between two endpoints — a two-colour ramp on a muted palette
   // washes the field out to nearly one flat tone.
   const ramp = t => {
-    const k = Math.min(Math.max(t, 0), 0.999) * (cs.length - 1),
-      i = Math.floor(k);
+    const k = Math.min(Math.max(t, 0), 0.999) * (cs.length - 1);
+    const i = Math.floor(k);
     return mix(cs[i], cs[i + 1] ?? cs[i], k - i);
   };
   // A ground behind the scales: the top row laps off-canvas, and a stray seam anywhere reads as a hole.
@@ -45,8 +45,8 @@ export default function scallopGrid() {
   bgFull({background: mix(at(-1), ctx.P.bg, 0.55)});
   // One unit half-ellipse in <defs>, instanced per scale and scaled to size. fill=currentColor so each <use>
   // can recolour it with a plain `color`, which is the only property <use> lets an instance override.
-  const svg = svgRoot(),
-    NS = 'http://www.w3.org/2000/svg';
+  const svg = svgRoot();
+  const NS = 'http://www.w3.org/2000/svg';
   const mk = (tag, attrs, parent) => {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -78,12 +78,12 @@ export default function scallopGrid() {
     return u;
   };
   const rows = Math.ceil(ctx.H / pitch) + 2;
-  let above = [],
-    left = null; // colours of the row above / the scale to the left
+  let above = [];
+  let left = null; // colours of the row above / the scale to the left
   for (let R = 0; R < rows; R++) {
-    const baseY = R * pitch,
-      off = R % 2 ? s / 2 : 0,
-      row = [];
+    const baseY = R * pitch;
+    const off = R % 2 ? s / 2 : 0;
+    const row = [];
     left = null;
     rowG = mk('g', {}, svg);
     rowG.style.setProperty('--t0', 'none');

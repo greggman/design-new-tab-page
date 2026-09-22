@@ -12,10 +12,10 @@ import {
 // Column stripes: the canvas split into vertical columns, each a flat field overlaid with fine
 // stripes running horizontal or vertical. Alternating stripe direction sets up a woven rhythm.
 export default function columnStripes() {
-  const cols = ri(3, 7),
-    cw = ctx.W / cols,
-    cs = shuffle([...ctx.POOL, ctx.P.accent]),
-    altDir = chance(0.6);
+  const cols = ri(3, 7);
+  const cw = ctx.W / cols;
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const altDir = chance(0.6);
   times(cols, c => {
     const base = cs[c % cs.length];
     box({

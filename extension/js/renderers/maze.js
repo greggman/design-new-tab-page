@@ -13,20 +13,20 @@ import {
 // Maze / circuit: each grid cell sprouts thick connectors toward a random subset of its neighbors,
 // so the marks fuse into continuous routed paths. Connectivity reads as intent, not noise.
 export default function maze() {
-  const cols = ri(6, 14),
-    cw = ctx.W / cols,
-    rows = Math.ceil(ctx.H / cw),
-    cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const thick = Math.max(3, cw * rand(0.14, 0.24)),
-    dirs = {N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0]},
-    grad = chance(0.6);
+  const cols = ri(6, 14);
+  const cw = ctx.W / cols;
+  const rows = Math.ceil(ctx.H / cw);
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const thick = Math.max(3, cw * rand(0.14, 0.24));
+  const dirs = {N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0]};
+  const grad = chance(0.6);
   times(rows, r =>
     times(cols, c => {
-      const x = (c + 0.5) * cw,
-        y = (r + 0.5) * cw,
-        col = grad
-          ? mix(cs[0], cs[cs.length - 1], (c / cols + r / rows) / 2)
-          : pick(cs);
+      const x = (c + 0.5) * cw;
+      const y = (r + 0.5) * cw;
+      const col = grad
+        ? mix(cs[0], cs[cs.length - 1], (c / cols + r / rows) / 2)
+        : pick(cs);
       shuffle(['N', 'S', 'E', 'W'])
         .slice(0, ri(2, 3))
         .forEach(k => {

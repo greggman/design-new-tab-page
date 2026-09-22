@@ -35,16 +35,16 @@ const add = (parent, tag, attrs) => {
 const f3 = v => v.toFixed(3);
 
 function makeBoteh() {
-  const L = rand(2.2, 2.8),
-    curl = rand(1.9, 3),
-    p = rand(0.75, 1.05),
-    n = 72,
-    sp = [];
-  let x = 0,
-    y = 0;
+  const L = rand(2.2, 2.8);
+  const curl = rand(1.9, 3);
+  const p = rand(0.75, 1.05);
+  const n = 72;
+  const sp = [];
+  let x = 0;
+  let y = 0;
   for (let i = 0; i <= n; i++) {
-    const u = i / n,
-      th = -Math.PI / 2 + curl * u * u;
+    const u = i / n;
+    const th = -Math.PI / 2 + curl * u * u;
     sp.push({u, x, y, nx: -Math.sin(th), ny: Math.cos(th)});
     x += (Math.cos(th) * L) / n;
     y += (Math.sin(th) * L) / n;
@@ -55,8 +55,8 @@ function makeBoteh() {
 
 // Closed contour at `inset` inside the outline (negative = outside it).
 function contour({sp, w}, inset) {
-  const A = [],
-    B = [];
+  const A = [];
+  const B = [];
   for (const q of sp) {
     const d = w(q.u) - inset;
     if (d <= 0.004) {
@@ -66,8 +66,8 @@ function contour({sp, w}, inset) {
     A.push([q.x + q.nx * d, q.y + q.ny * d]);
     B.push([q.x - q.nx * d, q.y - q.ny * d]);
   }
-  const r0 = w(0) - inset,
-    cap = [];
+  const r0 = w(0) - inset;
+  const cap = [];
   for (let i = 1; i < 28; i++) {
     const a = Math.PI - (i / 28) * Math.PI;
     cap.push([r0 * Math.cos(a), r0 * Math.sin(a)]);
@@ -87,8 +87,8 @@ const beads = (size, gap, color) => ({
 });
 
 function rosette(parent, x, y, r, c, ink) {
-  const n = ri(6, 10),
-    pr = r * 0.66;
+  const n = ri(6, 10);
+  const pr = r * 0.66;
   add(parent, 'circle', {
     cx: f3(x),
     cy: f3(y),
@@ -202,15 +202,15 @@ export default function paisley() {
       ? fg
       : [...fg, mix(fg[0], fg[fg.length - 1], 0.5), mix(fg[0], ink, 0.4)],
   );
-  const W = ctx.W,
-    H = ctx.H,
-    S = ctx.S,
-    svg = svgRoot();
+  const W = ctx.W;
+  const H = ctx.H;
+  const S = ctx.S;
+  const svg = svgRoot();
 
   // fine dot lattice over the ground: the last line of defence against bare background
-  const id = `pz${Math.random().toString(36).slice(2)}`,
-    pw = S * rand(0.012, 0.02),
-    pc = mix(ground, pick(cs), 0.4);
+  const id = `pz${Math.random().toString(36).slice(2)}`;
+  const pw = S * rand(0.012, 0.02);
+  const pc = mix(ground, pick(cs), 0.4);
   const pat = add(add(svg, 'defs', {}), 'pattern', {
     id,
     width: f3(pw),
@@ -234,8 +234,8 @@ export default function paisley() {
 
   // Occupied space as circles (botehs approximated by circles along the spine), bucketed in a coarse grid so the
   // thousands of packing attempts only test nearby circles.
-  const cell = S * 0.08,
-    buckets = new Map();
+  const cell = S * 0.08;
+  const buckets = new Map();
   const cells = (x, y, r, f) => {
     for (
       let i = Math.floor((x - r) / cell);
@@ -268,22 +268,22 @@ export default function paisley() {
   };
   // dense: smaller botehs packed tighter and the gaps filled down to specks — no ground left to see
   const mode = wpick([
-      ['packed', 2],
-      ['dense', 2],
-      ['rows', 1],
-    ]),
-    dense = mode === 'dense',
-    margin = dense ? 0.14 : 0.2;
+    ['packed', 2],
+    ['dense', 2],
+    ['rows', 1],
+  ]);
+  const dense = mode === 'dense';
+  const margin = dense ? 0.14 : 0.2;
   const place = (x, y, R, rot, flip, force) => {
-    const b = makeBoteh(),
-      a = (rot * Math.PI) / 180,
-      ca = Math.cos(a),
-      sa = Math.sin(a),
-      cir = [];
+    const b = makeBoteh();
+    const a = (rot * Math.PI) / 180;
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    const cir = [];
     for (let i = 0; i < b.sp.length; i += 6) {
-      const q = b.sp[i],
-        lx = q.x * flip * R,
-        ly = q.y * R;
+      const q = b.sp[i];
+      const lx = q.x * flip * R;
+      const ly = q.y * R;
       cir.push([
         x + lx * ca - ly * sa,
         y + lx * sa + ly * ca,
@@ -311,17 +311,17 @@ export default function paisley() {
       R *= 0.84;
     }
   } else {
-    const R = S * rand(0.07, 0.11),
-      sx = R * 2.7,
-      sy = R * 3.4,
-      tilt = rand(-25, 25),
-      flip = chance(0.5) ? 1 : -1;
+    const R = S * rand(0.07, 0.11);
+    const sx = R * 2.7;
+    const sy = R * 3.4;
+    const tilt = rand(-25, 25);
+    const flip = chance(0.5) ? 1 : -1;
     // Alternate rows turn 180°. A boteh's middle sits ~0.7R up the spine from the bulb it's positioned by, so
     // shift each one to put its MIDDLE on the grid point — else flipped rows pair up bulb-to-bulb with gaps between.
     for (let r = -1; r * sy < H + sy; r++)
       for (let c = -1; c * sx < W + sx; c++) {
-        const rot = tilt + (r % 2 ? 180 : 0),
-          a = (rot * Math.PI) / 180;
+        const rot = tilt + (r % 2 ? 180 : 0);
+        const a = (rot * Math.PI) / 180;
         botehs.push(
           place(
             c * sx + (r % 2 ? sx / 2 : 0) - 0.4 * R * Math.sin(a),
@@ -339,8 +339,8 @@ export default function paisley() {
   const fill = [];
   for (let r = S * 0.045; r > S * (dense ? 0.0035 : 0.006); r *= 0.8)
     for (let t = 0; t < (dense ? 2500 : 500); t++) {
-      const x = rand(0, W),
-        y = rand(0, H);
+      const x = rand(0, W);
+      const y = rand(0, H);
       if (fits(x, y, r)) {
         occupy([x, y, r]);
         fill.push([x, y, r]);
@@ -363,13 +363,13 @@ export default function paisley() {
     0,
     botehs.length,
     i => {
-      const bt = botehs[i],
-        o = ri(0, cs.length - 1),
-        col = k => cs[(o + k) % cs.length];
-      const outer = add(svg, 'g', {}),
-        g = add(outer, 'g', {
-          transform: `translate(${f3(bt.x)} ${f3(bt.y)}) rotate(${f3(bt.rot)}) scale(${f3(bt.flip * bt.R)} ${f3(bt.R)})`,
-        });
+      const bt = botehs[i];
+      const o = ri(0, cs.length - 1);
+      const col = k => cs[(o + k) % cs.length];
+      const outer = add(svg, 'g', {});
+      const g = add(outer, 'g', {
+        transform: `translate(${f3(bt.x)} ${f3(bt.y)}) rotate(${f3(bt.rot)}) scale(${f3(bt.flip * bt.R)} ${f3(bt.R)})`,
+      });
       drawBoteh(
         g,
         bt.b,
@@ -390,10 +390,10 @@ export default function paisley() {
     0,
     fill.length,
     i => {
-      const [x, y, r] = fill[i],
-        g = add(svg, 'g', {}),
-        o = ri(0, cs.length - 1),
-        c = [0, 1, 2].map(k => cs[(o + k) % cs.length]);
+      const [x, y, r] = fill[i];
+      const g = add(svg, 'g', {});
+      const o = ri(0, cs.length - 1);
+      const c = [0, 1, 2].map(k => cs[(o + k) % cs.length]);
       if (r > S * 0.012) rosette(g, x, y, r * 0.95, c, ink);
       else
         add(g, 'circle', {

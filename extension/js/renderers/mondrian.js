@@ -22,8 +22,8 @@ export default function mondrian() {
       );
     }
   });
-  const fills = shuffle([...ctx.POOL, ctx.P.accent]),
-    lw = Math.max(3, ctx.S * rand(0.008, 0.016));
+  const fills = shuffle([...ctx.POOL, ctx.P.accent]);
+  const lw = Math.max(3, ctx.S * rand(0.008, 0.016));
   rects.forEach(R =>
     box({
       x: R.x + R.w / 2,

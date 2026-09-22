@@ -35,13 +35,13 @@ export default function concentricPoly() {
     square: Math.PI / 4,
     tri: -Math.PI / 2,
   }[shape];
-  const R = Math.min(ctx.W, ctx.H) * rand(0.07, 0.14),
-    rings = ri(3, 7),
-    sw = Math.max(1, R * rand(0.04, 0.08));
-  const twoTone = chance(0.4),
-    c0 = pick(cs),
-    c1 = cs.find(c => c !== c0) || ctx.P.accent,
-    s = svgRoot();
+  const R = Math.min(ctx.W, ctx.H) * rand(0.07, 0.14);
+  const rings = ri(3, 7);
+  const sw = Math.max(1, R * rand(0.04, 0.08));
+  const twoTone = chance(0.4);
+  const c0 = pick(cs);
+  const c1 = cs.find(c => c !== c0) || ctx.P.accent;
+  const s = svgRoot();
   const tile = (cx, cy) => {
     for (let k = 1; k <= rings; k++)
       s.node('polygon', {
@@ -52,15 +52,15 @@ export default function concentricPoly() {
       });
   };
   if (shape === 'hex') {
-    const w = Math.sqrt(3) * R,
-      h = 1.5 * R;
+    const w = Math.sqrt(3) * R;
+    const h = 1.5 * R;
     for (let row = 0, y = 0; y < ctx.H + R; y += h, row++) {
       const ox = row % 2 ? w / 2 : 0;
       for (let x = -w; x < ctx.W + w; x += w) tile(x + ox, y);
     }
   } else {
-    const step = R * (shape === 'tri' ? 1.5 : 1.9),
-      off = shape === 'diamond';
+    const step = R * (shape === 'tri' ? 1.5 : 1.9);
+    const off = shape === 'diamond';
     for (let row = 0, y = 0; y < ctx.H + step; y += step, row++) {
       const ox = off && row % 2 ? step / 2 : 0;
       for (let x = -step; x < ctx.W + step; x += step) tile(x + ox, y);

@@ -14,14 +14,14 @@ import {
 // The ground in the gaps is any palette hue at any lightness; each row blends between two colours, so they all
 // sit on one side of the ground's lightness (oneSide) and no stretch of a row fades into it.
 export default function chevronRows() {
-  const rows = ri(4, 9),
-    rh = ctx.H / rows,
-    {ground, fg} = groundScheme(),
-    cs = oneSide(fg, ground);
-  const cols = ri(3, 7),
-    cw = ctx.W / cols,
-    flip = chance(0.5),
-    alt = chance(0.4);
+  const rows = ri(4, 9);
+  const rh = ctx.H / rows;
+  const {ground, fg} = groundScheme();
+  const cs = oneSide(fg, ground);
+  const cols = ri(3, 7);
+  const cw = ctx.W / cols;
+  const flip = chance(0.5);
+  const alt = chance(0.4);
   grid(cols + 1, rows, (c, r) => {
     box({
       x: c * cw,

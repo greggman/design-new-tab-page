@@ -28,8 +28,8 @@ const f1 = v => v.toFixed(1);
 
 // Treemap split into roughly square tiles; some stop early so tile sizes vary.
 function split(r, min, out) {
-  const wide = r.w > r.h,
-    L = wide ? r.w : r.h;
+  const wide = r.w > r.h;
+  const L = wide ? r.w : r.h;
   if (L < min * 2 || (L < min * 3.2 && chance(0.35))) {
     out.push(r);
     return out;
@@ -50,10 +50,10 @@ function split(r, min, out) {
 const MOTIFS = {
   nested(q, hw, hh) {
     // squares within squares: even-odd rings, sometimes a solid centre
-    const n = ri(2, 3),
-      solid = chance(0.5),
-      count = n * 2 + (solid ? 1 : 0),
-      t = Math.min(hw, hh) / (count + 0.6);
+    const n = ri(2, 3);
+    const solid = chance(0.5);
+    const count = n * 2 + (solid ? 1 : 0);
+    const t = Math.min(hw, hh) / (count + 0.6);
     let d = '';
     for (let k = 0; k < count; k++)
       d += q(-hw + k * t, -hh + k * t, hw - k * t, hh - k * t);
@@ -61,10 +61,10 @@ const MOTIFS = {
   },
   frame(q, hw, hh) {
     // a thick frame with a window, the window often off-centre
-    const m = Math.min(hw, hh),
-      s = m * rand(0.28, 0.5),
-      ox = rand(-1, 1) * (hw - s) * 0.25,
-      oy = rand(-1, 1) * (hh - s) * 0.25;
+    const m = Math.min(hw, hh);
+    const s = m * rand(0.28, 0.5);
+    const ox = rand(-1, 1) * (hw - s) * 0.25;
+    const oy = rand(-1, 1) * (hh - s) * 0.25;
     return {
       d:
         q(-hw, -hh, hw, hh) +
@@ -79,11 +79,11 @@ const MOTIFS = {
   },
   bars(q, hw, hh) {
     // a block of parallel bars
-    const vert = chance(0.5),
-      n = ri(3, 6),
-      L = vert ? hw : hh,
-      step = (2 * L) / n,
-      bw = step * rand(0.5, 0.65);
+    const vert = chance(0.5);
+    const n = ri(3, 6);
+    const L = vert ? hw : hh;
+    const step = (2 * L) / n;
+    const bw = step * rand(0.5, 0.65);
     let d = '';
     for (let k = 0; k < n; k++) {
       const a = -L + k * step + (step - bw) / 2;
@@ -93,10 +93,10 @@ const MOTIFS = {
   },
   comb(q, hw, hh) {
     // a spine with teeth — the E shapes
-    const n = ri(3, 4),
-      step = (2 * hh) / (n * 2 - 1),
-      sp = hw * rand(0.35, 0.55),
-      side = chance(0.5) ? 1 : -1;
+    const n = ri(3, 4);
+    const step = (2 * hh) / (n * 2 - 1);
+    const sp = hw * rand(0.35, 0.55);
+    const side = chance(0.5) ? 1 : -1;
     let d = side > 0 ? q(-hw, -hh, -hw + sp, hh) : q(hw - sp, -hh, hw, hh);
     for (let k = 0; k < n; k++) {
       const y = -hh + k * 2 * step;
@@ -106,9 +106,9 @@ const MOTIFS = {
   },
   diamond(q, hw, hh, P) {
     // a diamond with a square hole
-    const m = Math.min(hw, hh) * 0.98,
-      h = m * rand(0.25, 0.4),
-      j = () => rand(-1, 1) * m * 0.04;
+    const m = Math.min(hw, hh) * 0.98;
+    const h = m * rand(0.25, 0.4);
+    const j = () => rand(-1, 1) * m * 0.04;
     const dia = pts =>
       `M${pts.map(([x, y]) => P(x + j(), y + j())).join('L')}Z`;
     return {
@@ -130,9 +130,9 @@ const MOTIFS = {
   },
   punched(q, hw, hh, P) {
     // a solid block with a round hole
-    const r = Math.min(hw, hh) * rand(0.2, 0.38),
-      cx = rand(-1, 1) * (hw - r) * 0.4,
-      cy = rand(-1, 1) * (hh - r) * 0.4;
+    const r = Math.min(hw, hh) * rand(0.2, 0.38);
+    const cx = rand(-1, 1) * (hw - r) * 0.4;
+    const cy = rand(-1, 1) * (hh - r) * 0.4;
     const [a, b] = [P(cx - r, cy), P(cx + r, cy)];
     return {
       d:
@@ -143,13 +143,13 @@ const MOTIFS = {
   },
   spiral(q, hw, hh, P) {
     // a square spiral (the G shapes)
-    const m = Math.min(hw, hh),
-      sw = m * rand(0.16, 0.22),
-      pts = [];
-    let x0 = -hw + sw / 2,
-      y0 = -hh + sw / 2,
-      x1 = hw - sw / 2,
-      y1 = hh - sw / 2;
+    const m = Math.min(hw, hh);
+    const sw = m * rand(0.16, 0.22);
+    const pts = [];
+    let x0 = -hw + sw / 2;
+    let y0 = -hh + sw / 2;
+    let x1 = hw - sw / 2;
+    let y1 = hh - sw / 2;
     pts.push([x1, y0], [x0, y0], [x0, y1], [x1, y1]);
     for (let k = 0; k < 3 && y1 - y0 > sw * 3; k++) {
       y0 += sw * 2;
@@ -189,10 +189,10 @@ const WEIGHTS = [
 
 export default function blockPrint() {
   const {ground, fg, ink} = groundScheme();
-  const {W, H, S} = ctx,
-    svg = svgRoot(),
-    defs = add(svg, 'defs', {}),
-    id = `bp${Math.random().toString(36).slice(2)}`;
+  const {W, H, S} = ctx;
+  const svg = svgRoot();
+  const defs = add(svg, 'defs', {});
+  const id = `bp${Math.random().toString(36).slice(2)}`;
   // one ink, occasionally a second from the palette that also stands well clear of the ground
   const second = fg.filter(
     c => labDist(c, ground) > 0.3 && labDist(c, ink) > 0.15,
@@ -250,24 +250,24 @@ export default function blockPrint() {
     0,
     tiles.length,
     i => {
-      const t = tiles[i],
-        cx = t.x + t.w / 2,
-        cy = t.y + t.h / 2,
-        hw = t.w / 2 - gap / 2,
-        hh = t.h / 2 - gap / 2;
+      const t = tiles[i];
+      const cx = t.x + t.w / 2;
+      const cy = t.y + t.h / 2;
+      const hw = t.w / 2 - gap / 2;
+      const hh = t.h / 2 - gap / 2;
       if (hw < 4 || hh < 4) return;
-      const a = (rand(-8, 8) * Math.PI) / 180,
-        ca = Math.cos(a),
-        sa = Math.sin(a),
-        j = Math.min(hw, hh) * 0.06;
+      const a = (rand(-8, 8) * Math.PI) / 180;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const j = Math.min(hw, hh) * 0.06;
       const P = (x, y) =>
         `${f1(cx + x * ca - y * sa)} ${f1(cy + x * sa + y * ca)}`;
       const q = (x0, y0, x1, y1) => {
         const r = () => rand(-1, 1) * j;
         return `M${P(x0 + r(), y0 + r())}L${P(x1 + r(), y0 + r())}L${P(x1 + r(), y1 + r())}L${P(x0 + r(), y1 + r())}Z`;
       };
-      const m = MOTIFS[wpick(WEIGHTS)](q, hw, hh, P),
-        c = pick(inks);
+      const m = MOTIFS[wpick(WEIGHTS)](q, hw, hh, P);
+      const c = pick(inks);
       if (m.stroke)
         svg.node(
           'path',

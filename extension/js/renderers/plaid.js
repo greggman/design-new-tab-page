@@ -13,8 +13,8 @@ import {
 // Plaid / tartan: translucent vertical and horizontal bands overlaid with a multiply/screen blend,
 // so the crossings deepen into a woven third color. Order from layered transparency.
 export default function plaid() {
-  const cs = shuffle([...ctx.POOL, ctx.P.accent]),
-    bl = blendMode();
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const bl = blendMode();
   box({
     x: ctx.W / 2,
     y: ctx.H / 2,

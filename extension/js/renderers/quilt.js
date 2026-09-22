@@ -2,11 +2,11 @@ import {ctx, ri, clamp, shuffle, box, pick, grid} from '../utils.js';
 // Quilt: a patchwork grid where each cell is a pieced block — half-square triangles, four-patch,
 // hourglass, or solid. The shared vocabulary of blocks with random color makes a cohesive sampler.
 export default function quilt() {
-  const cols = ri(4, 8),
-    rows = clamp(Math.round((cols * ctx.H) / ctx.W), 3, 8),
-    cw = ctx.W / cols,
-    ch = ctx.H / rows,
-    cs = shuffle([...ctx.POOL, ctx.P.accent]);
+  const cols = ri(4, 8);
+  const rows = clamp(Math.round((cols * ctx.H) / ctx.W), 3, 8);
+  const cw = ctx.W / cols;
+  const ch = ctx.H / rows;
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]);
   // Every orientation is its own clip on the cell's box rather than one shape rotated. Rotating a cw×ch box by 90°
   // makes it ch×cw, and on a non-square cell that spills into the neighbours — whichever cell was drawn later then won
   // the overlap, so the picture depended on drawing order.
@@ -23,10 +23,10 @@ export default function quilt() {
     'polygon(0 100%,0 0,50% 50%)',
   ];
   grid(cols, rows, (c, r) => {
-    const x = (c + 0.5) * cw,
-      y = (r + 0.5) * ch,
-      a = pick(cs),
-      b = pick(cs);
+    const x = (c + 0.5) * cw;
+    const y = (r + 0.5) * ch;
+    const a = pick(cs);
+    const b = pick(cs);
     box({x, y, w: cw + 1, h: ch + 1, color: a});
     switch (pick(['solid', 'hst', 'hst', 'four', 'hour', 'diag'])) {
       case 'hst':

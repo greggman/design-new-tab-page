@@ -18,8 +18,8 @@ import {
 // filled regions instead of a silhouette against dead ground.
 export default function stepRamps() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const cols = ri(7, 16),
-    sw = ctx.W / cols;
+  const cols = ri(7, 16);
+  const sw = ctx.W / cols;
   const band = ctx.H / ri(5, 12);
   // How far the profile shifts per column, as a fraction of a band. The whole pattern turns on this ratio and
   // it has to sit NEAR 1 — that's what advances the colour index about one step per column and makes the eye
@@ -27,8 +27,8 @@ export default function stepRamps() {
   // exactly 1/2 realigns every other column into a checkerboard. Hence a list, not a range.
   const rise = band * pick([2 / 3, 3 / 4, 1, 1, 1, 5 / 4, 4 / 3]);
   const kind = pick(['ramp', 'ramp', 'v', 'zig']);
-  const flipX = chance(0.5),
-    flipY = chance(0.5);
+  const flipX = chance(0.5);
+  const flipY = chance(0.5);
   const period = ri(3, 7); // zigzag half-period, in columns
   // Several bands share a colour, so each diagonal stripe is a few tiles THICK. One-tile stripes only read as
   // a diagonal while the tiles touch and merge; once the gutter separates them, a palette of three or four
@@ -56,8 +56,8 @@ export default function stepRamps() {
     const p = profile(c);
     // Bands are indexed globally off the profile, so band k is the same colour in every column and its edge
     // steps from one column to the next. Run past both edges — the profile pushes bands off-canvas.
-    const lo = Math.floor(-p / band) - 1,
-      hi = Math.ceil((ctx.H - p) / band) + 1;
+    const lo = Math.floor(-p / band) - 1;
+    const hi = Math.ceil((ctx.H - p) / band) + 1;
     for (let k = lo; k <= hi; k++) {
       const y = p + (k + 0.5) * band;
       box({

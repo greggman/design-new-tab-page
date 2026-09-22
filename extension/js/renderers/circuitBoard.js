@@ -10,7 +10,7 @@ import {
   box,
   mix,
   chance,
-} from "../utils.js";
+} from '../utils.js';
 // Circuit board: orthogonal traces walking a grid with pads and vias, plus a few chip rectangles —
 // PCB artwork.
 function trace(gx, gy, step, cols, rows, steps, th, col) {
@@ -50,9 +50,8 @@ function trace(gx, gy, step, cols, rows, steps, th, col) {
 export default function circuitBoard() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
   const board = mix(ctx.P.bg, ctx.P.ink, 0.12),
-    trace1 = cs[0],
     pad = ctx.P.accent;
-  box({ x: ctx.W / 2, y: ctx.H / 2, w: ctx.W, h: ctx.H, color: board, z: -2 });
+  box({x: ctx.W / 2, y: ctx.H / 2, w: ctx.W, h: ctx.H, color: board, z: -2});
   const step = ctx.S * rand(0.04, 0.06),
     cols = Math.round(ctx.W / step),
     rows = Math.round(ctx.H / step);
@@ -68,7 +67,7 @@ export default function circuitBoard() {
       th,
       pick(cs),
     );
-    circle({ x: ex, y: ey, w: step * 0.5, h: step * 0.5, color: pad, z: 3 });
+    circle({x: ex, y: ey, w: step * 0.5, h: step * 0.5, color: pad, z: 3});
   });
   times(ri(3, 6), () => {
     const w = step * ri(2, 5),

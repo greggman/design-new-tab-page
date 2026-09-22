@@ -11,7 +11,7 @@ import {
   hexToOklch,
   oklchToHex,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Celtic knot: interlace built with the knot-grid method. A rectangle of m x n grid dots (dots on even
 // coordinates) puts a potential crossing at the midpoint of every dot-grid edge — the unit-lattice points with
 // exactly one odd coordinate — and strands run diagonally from crossing to crossing, which is the plain plait.
@@ -27,12 +27,12 @@ import {
 // vertical-edge site the "/" one. Walking a diagonal, the two kinds alternate; a break only ever joins two
 // faces of the same checkerboard colour, so the alternation survives any pattern of breaks.
 
-const NS = "http://www.w3.org/2000/svg";
+const NS = 'http://www.w3.org/2000/svg';
 const K = 0.25; // bézier handle for a turn, in site units along the 45° tangent
 
 // Break pattern over an m x n dot panel as Map(siteKey -> 'H'|'V'); unlisted interior sites cross.
 // `wrap` = [a, b] tiles a period cell of a x b dots instead (for the full field).
-function breaks(m, n, { sym, density, frame, wrap }) {
+function breaks(m, n, {sym, density, frame, wrap}) {
   const X2 = wrap ? 2 * wrap[0] : 2 * m,
     Y2 = wrap ? 2 * wrap[1] : 2 * n,
     st = new Map();
@@ -46,7 +46,7 @@ function breaks(m, n, { sym, density, frame, wrap }) {
     // Mirror images keep a site's parity (X2 - x ≡ x mod 2), so an H break reflects to an H break. The diagonal
     // mirror (square panels only) swaps x and y, which turns an H break into a V one.
     let im = [[x, y, v]];
-    if (sym.d) im.push([y, x, v === "H" ? "V" : "H"]);
+    if (sym.d) im.push([y, x, v === 'H' ? 'V' : 'H']);
     if (sym.x)
       im = im.flatMap(([a, b, w]) => [
         [a, b, w],
@@ -62,11 +62,9 @@ function breaks(m, n, { sym, density, frame, wrap }) {
         [a, b, w],
         [X2 - a, Y2 - b, w],
       ]);
-    for (let [a, b, w] of im) {
-      if (wrap) {
-        a = md(a, X2);
-        b = md(b, Y2);
-      }
+    for (const [ax, by, w] of im) {
+      const a = wrap ? md(ax, X2) : ax,
+        b = wrap ? md(by, Y2) : by;
       st.set(b * 4096 + a, w);
     }
   };
@@ -83,7 +81,7 @@ function breaks(m, n, { sym, density, frame, wrap }) {
     const c = 2 * ri(0, (horiz ? Y2 : X2) / 2),
       a = 2 * ri(0, (horiz ? X2 : Y2) / 2);
     for (let k = 0; k < L; k++)
-      horiz ? put(a + 1 + 2 * k, c, "H") : put(c, a + 1 + 2 * k, "V");
+      horiz ? put(a + 1 + 2 * k, c, 'H') : put(c, a + 1 + 2 * k, 'V');
   }
   if (frame) {
     // an inner wall ring, left open at its mid-points so the frame knot and the centre knot interlock
@@ -91,13 +89,13 @@ function breaks(m, n, { sym, density, frame, wrap }) {
       gap = chance(0.5);
     for (let x = t + 1; x < X2 - t; x += 2)
       if (!gap || Math.abs(x - m) > 1) {
-        put(x, t, "H");
-        put(x, Y2 - t, "H");
+        put(x, t, 'H');
+        put(x, Y2 - t, 'H');
       }
     for (let y = t + 1; y < Y2 - t; y += 2)
       if (!gap || Math.abs(y - n) > 1) {
-        put(t, y, "V");
-        put(X2 - t, y, "V");
+        put(t, y, 'V');
+        put(X2 - t, y, 'V');
       }
   }
   const key = wrap
@@ -115,7 +113,7 @@ export function traceKnot(m, n, brk) {
   const X2 = 2 * m,
     Y2 = 2 * n;
   const state = (x, y) =>
-    y === 0 || y === Y2 ? "H" : x === 0 || x === X2 ? "V" : (brk(x, y) ?? "X");
+    y === 0 || y === Y2 ? 'H' : x === 0 || x === X2 ? 'V' : (brk(x, y) ?? 'X');
   const used = new Set(),
     strands = [];
   const portKey = (x, y, c) => (2 * y + c[1] + 1) * 8192 + (2 * x + c[0] + 1); // doubled coordinate of the corner
@@ -145,12 +143,12 @@ export function traceKnot(m, n, brk) {
         for (let guard = 0; guard < 1e6; guard++) {
           const t = state(sx, sy);
           const e =
-            t === "X"
+            t === 'X'
               ? [-cc[0], -cc[1]]
-              : t === "H"
+              : t === 'H'
                 ? [-cc[0], cc[1]]
                 : [cc[0], -cc[1]];
-          segs.push({ x: sx, y: sy, c: cc, e, t });
+          segs.push({x: sx, y: sy, c: cc, e, t});
           const pk = portKey(sx, sy, e);
           used.add(pk);
           if (pk === start) break;
@@ -163,29 +161,29 @@ export function traceKnot(m, n, brk) {
   return strands;
 }
 // Is this strand on top at its crossing? "\" (c[0] === c[1]) wins at horizontal-edge sites.
-export const isOver = (s) => ((s.x & 1) === 1) === (s.c[0] === s.c[1]);
+export const isOver = s => ((s.x & 1) === 1) === (s.c[0] === s.c[1]);
 
 export default function celticKnot() {
-  const { ground, fg, ink } = groundScheme();
+  const {ground, fg, ink} = groundScheme();
   const W = ctx.W,
     H = ctx.H;
   const field = chance(0.45);
   const style = wpick([
-    ["band", 5],
-    ["hollow", 2],
-    ["gap", 2],
+    ['band', 5],
+    ['hollow', 2],
+    ['gap', 2],
   ]);
   const perStrand = chance(0.7);
 
   // ---- layout: one or more closed panels, or one oversized panel whose border lies off the canvas.
   const panels = []; // {ox, oy, m, n, brk}
   let u;
-  const symPick = (sq) =>
+  const symPick = sq =>
     wpick([
-      [{ x: 1, y: 1, d: sq }, 6],
-      [{ r: 1, d: sq }, 2],
-      [{ x: 1 }, 1.5],
-      [{ y: 1 }, 1],
+      [{x: 1, y: 1, d: sq}, 6],
+      [{r: 1, d: sq}, 2],
+      [{x: 1}, 1.5],
+      [{y: 1}, 1],
     ]);
   const makeBreaks = (m, n, opts, sx = 0, sy = 0) => {
     // Random walls now and then close off a tiny ring, or a loop that only turns and never interlaces. Rather than
@@ -200,7 +198,7 @@ export default function celticKnot() {
       let ok = false;
       for (let pass = 0; pass < 12 && !ok; pass++) {
         const bad = traceKnot(m, n, brk).filter(
-          (s) => s.length < 10 || !s.some((g) => g.t === "X"),
+          s => s.length < 10 || !s.some(g => g.t === 'X'),
         );
         ok = !bad.length;
         for (const s of bad) for (const g of s) b.del(g.x - sx, g.y - sy);
@@ -231,7 +229,7 @@ export default function celticKnot() {
         m,
         n,
         brk: makeBreaks(m, n, {
-          sym: { x: 1, y: 1 },
+          sym: {x: 1, y: 1},
           density: rand(0.1, 0.24),
         }),
       });
@@ -249,7 +247,7 @@ export default function celticKnot() {
           m,
           n,
           {
-            sym: { x: 1, y: 1, d: a === b && chance(0.7) },
+            sym: {x: 1, y: 1, d: a === b && chance(0.7)},
             density: rand(0.1, 0.22),
             wrap: [a, b],
           },
@@ -282,7 +280,7 @@ export default function celticKnot() {
       Math.min(m, n) >= 5 && chance(0.35)
         ? 2 * ri(1, Math.floor((Math.min(m, n) - 3) / 2))
         : 0;
-    const shared = makeBreaks(m, n, { sym, density, frame: frameOf() });
+    const shared = makeBreaks(m, n, {sym, density, frame: frameOf()});
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
         const cx = M + c * (pw + M) + pw / 2,
@@ -304,16 +302,16 @@ export default function celticKnot() {
   }
 
   // ---- strands, geometry in px
-  const bw = u * (style === "gap" ? rand(0.24, 0.34) : rand(0.38, 0.48)); // band width
+  const bw = u * (style === 'gap' ? rand(0.24, 0.34) : rand(0.38, 0.48)); // band width
   const edge = Math.max(
     1.3,
-    bw * (style === "hollow" ? rand(0.2, 0.28) : rand(0.14, 0.22)),
+    bw * (style === 'hollow' ? rand(0.2, 0.28) : rand(0.14, 0.22)),
   ); // outline thickness each side
   const gapW = Math.max(2, bw * rand(0.35, 0.6)); // 'gap' style: clearance around the over strand
   const all = []; // {segs, ox, oy}
   for (const p of panels)
     for (const segs of traceKnot(p.m, p.n, p.brk))
-      all.push({ segs, ox: p.ox, oy: p.oy });
+      all.push({segs, ox: p.ox, oy: p.oy});
 
   // Crossing graph between strands, then colour greedily so crossing strands differ where the palette allows.
   const siteOwner = new Map();
@@ -321,7 +319,7 @@ export default function celticKnot() {
     s.i = i;
     s.nb = new Set();
     for (const g of s.segs)
-      if (g.t === "X") {
+      if (g.t === 'X') {
         const k = `${s.ox | 0},${s.oy | 0},${g.x},${g.y}`,
           o = siteOwner.get(k);
         if (o != null && o !== i) {
@@ -335,13 +333,12 @@ export default function celticKnot() {
   let outline,
     fills,
     bgFill = null;
-  const spread = (cs) => {
+  const spread = cs => {
     const out = [];
-    for (const c of cs)
-      if (out.every((o) => labDist(o, c) >= 0.12)) out.push(c);
+    for (const c of cs) if (out.every(o => labDist(o, c) >= 0.12)) out.push(c);
     return out;
   };
-  if (style === "band") {
+  if (style === 'band') {
     // The outline is the band's edge on the ground: ink, or a palette colour pushed to the far end of lightness.
     outline = chance(0.6)
       ? ink
@@ -363,12 +360,12 @@ export default function celticKnot() {
         })();
     fills = spread(readable(shuffle(fg), outline, 0.22));
     if (!fills.length) fills = readable([ground], outline, 0.22);
-  } else if (style === "hollow") {
+  } else if (style === 'hollow') {
     // The band is just two thin edge lines on the ground, and a thin line needs LIGHTNESS contrast: a colour that
     // only differs from the ground in hue disappears at 1–2px. Push each one's lightness clear of the ground.
     const gL = hexToOklch(ground)[0];
     fills = spread(
-      fg.map((c) => {
+      fg.map(c => {
         const [L, C, Hh] = hexToOklch(c);
         return Math.abs(L - gL) >= 0.34
           ? c
@@ -390,7 +387,7 @@ export default function celticKnot() {
     use = fills.map(() => 0);
   for (const s of order) {
     const clash = fills.map(
-      (_, k) => [...s.nb].filter((j) => all[j].col === k).length,
+      (_, k) => [...s.nb].filter(j => all[j].col === k).length,
     );
     let k = 0;
     for (let j = 1; j < fills.length; j++)
@@ -404,25 +401,25 @@ export default function celticKnot() {
   // then every crossing patch — so a later band's base can't paint over an earlier band's crossings.
   const NB = 10,
     sweep = wpick([
-      ["radial", 2],
-      ["diag", 2],
-      ["down", 1],
+      ['radial', 2],
+      ['diag', 2],
+      ['down', 1],
     ]);
   const R = Math.hypot(W, H) / 2;
   const bandAt = (x, y) => {
     const v =
-      sweep === "radial"
+      sweep === 'radial'
         ? Math.hypot(x - W / 2, y - H / 2) / R
-        : sweep === "diag"
+        : sweep === 'diag'
           ? (x + y) / (W + H)
           : y / H;
     return Math.max(0, Math.min(NB - 1, Math.floor(v * NB)));
   };
-  const f = (v) => v.toFixed(1);
-  const base = Array.from({ length: NB }, () => fills.map(() => ""));
-  const over = Array.from({ length: NB }, () => ({
-    a: fills.map(() => ""),
-    b: fills.map(() => ""),
+  const f = v => v.toFixed(1);
+  const base = Array.from({length: NB}, () => fills.map(() => ''));
+  const over = Array.from({length: NB}, () => ({
+    a: fills.map(() => ''),
+    b: fills.map(() => ''),
   }));
   // Crossing patch half-lengths. The wide stroke only has to span the under strand's width; the narrow one runs a
   // little further so the wide stroke's butt end is always hidden beneath it.
@@ -433,7 +430,7 @@ export default function celticKnot() {
       s.ox + (g.x + c[0] * t) * u,
       s.oy + (g.y + c[1] * t) * u,
     ];
-    let run = "",
+    let run = '',
       runBand = -1,
       last = null;
     const flush = () => {
@@ -441,7 +438,7 @@ export default function celticKnot() {
       // nudge the run's end out along its 45° tangent so neighbouring runs overlap instead of leaving a seam
       const q = pt(last, last.e, 0.5 + 1.2 / u);
       base[runBand][s.col] += run + `L${f(q[0])} ${f(q[1])}`;
-      run = "";
+      run = '';
     };
     for (const g of s.segs) {
       const [cx, cy] = pt(g, [0, 0], 0),
@@ -454,12 +451,12 @@ export default function celticKnot() {
         run = `M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}`;
       }
       const p3 = pt(g, g.e);
-      if (g.t === "X") {
+      if (g.t === 'X') {
         run += `L${f(cx)} ${f(cy)}`;
         if (isOver(g)) {
           // Patch the crossing: a short piece of this strand repainted over the strand passing beneath.
           const d = [g.c[0] / Math.SQRT2, g.c[1] / Math.SQRT2];
-          const seg = (h) =>
+          const seg = h =>
             `M${f(cx + d[0] * h)} ${f(cy + d[1] * h)}L${f(cx - d[0] * h)} ${f(cy - d[1] * h)}`;
           over[b].a[s.col] += seg(halfA);
           over[b].b[s.col] += seg(halfB);
@@ -470,7 +467,7 @@ export default function celticKnot() {
           p2 = [p3[0] - g.e[0] * K * u, p3[1] - g.e[1] * K * u];
         run += `C${f(p1[0])} ${f(p1[1])} ${f(p2[0])} ${f(p2[1])} `;
       }
-      run += `${g.t === "X" ? "L" : ""}${f(p3[0])} ${f(p3[1])}`;
+      run += `${g.t === 'X' ? 'L' : ''}${f(p3[0])} ${f(p3[1])}`;
       last = g;
     }
     flush();
@@ -479,40 +476,40 @@ export default function celticKnot() {
   // ---- draw
   const svg = svgRoot();
   const mk = (d, attrs, band, t0) => {
-    const e = document.createElementNS(NS, "path");
-    e.setAttribute("d", d);
-    e.setAttribute("fill", "none");
+    const e = document.createElementNS(NS, 'path');
+    e.setAttribute('d', d);
+    e.setAttribute('fill', 'none');
     for (const k in attrs) e.setAttribute(k, attrs[k]);
-    e.style.setProperty("--t0", "none");
-    e.style.setProperty("--t1", "none");
-    e.style.setProperty("--op", "1");
+    e.style.setProperty('--t0', 'none');
+    e.style.setProperty('--t1', 'none');
+    e.style.setProperty('--op', '1');
     e.style.animation = `fin .5s ease ${(t0 + band * 0.09).toFixed(2)}s both`;
     svg.appendChild(e);
   };
-  const common = { "stroke-linecap": "butt", "stroke-linejoin": "round" };
-  const wide = style === "gap" ? null : bw,
+  const common = {'stroke-linecap': 'butt', 'stroke-linejoin': 'round'};
+  const wide = style === 'gap' ? null : bw,
     narrow =
-      style === "hollow"
+      style === 'hollow'
         ? bw - 2 * edge
-        : style === "band"
+        : style === 'band'
           ? bw - 2 * edge
           : bw;
   if (field === false && chance(0.5)) {
     // a ruled frame round each panel, like the borders of a manuscript carpet page
     const d = panels
-      .map((p) => {
+      .map(p => {
         const x = p.ox - u * 0.45,
           y = p.oy - u * 0.45,
           w = 2 * p.m * u + u * 0.9,
           h = 2 * p.n * u + u * 0.9;
         return `M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}Z`;
       })
-      .join("");
+      .join('');
     mk(
       d,
       {
-        stroke: style === "band" ? outline : fills[0],
-        "stroke-width": f(Math.max(1.2, bw * 0.12)),
+        stroke: style === 'band' ? outline : fills[0],
+        'stroke-width': f(Math.max(1.2, bw * 0.12)),
       },
       0,
       0,
@@ -520,39 +517,29 @@ export default function celticKnot() {
   }
   if (wide)
     for (let b = 0; b < NB; b++) {
-      if (style === "band") {
-        const d = base[b].join("");
+      if (style === 'band') {
+        const d = base[b].join('');
         if (d)
-          mk(d, { ...common, stroke: outline, "stroke-width": f(wide) }, b, 0);
+          mk(d, {...common, stroke: outline, 'stroke-width': f(wide)}, b, 0);
       } else
         base[b].forEach(
           (d, k) =>
             d &&
-            mk(
-              d,
-              { ...common, stroke: fills[k], "stroke-width": f(wide) },
-              b,
-              0,
-            ),
+            mk(d, {...common, stroke: fills[k], 'stroke-width': f(wide)}, b, 0),
         );
     }
   for (let b = 0; b < NB; b++) {
-    if (style === "hollow") {
-      const d = base[b].join("");
+    if (style === 'hollow') {
+      const d = base[b].join('');
       if (d)
-        mk(
-          d,
-          { ...common, stroke: bgFill, "stroke-width": f(narrow) },
-          b,
-          0.05,
-        );
+        mk(d, {...common, stroke: bgFill, 'stroke-width': f(narrow)}, b, 0.05);
     } else
       base[b].forEach(
         (d, k) =>
           d &&
           mk(
             d,
-            { ...common, stroke: fills[k], "stroke-width": f(narrow) },
+            {...common, stroke: fills[k], 'stroke-width': f(narrow)},
             b,
             0.05,
           ),
@@ -560,14 +547,14 @@ export default function celticKnot() {
   }
   for (let b = 0; b < NB; b++) {
     const o = over[b];
-    const da = o.a.join("");
+    const da = o.a.join('');
     if (!da) continue;
-    if (style === "band")
-      mk(da, { ...common, stroke: outline, "stroke-width": f(bw) }, b, 0.05);
-    else if (style === "gap")
+    if (style === 'band')
+      mk(da, {...common, stroke: outline, 'stroke-width': f(bw)}, b, 0.05);
+    else if (style === 'gap')
       mk(
         da,
-        { ...common, stroke: ground, "stroke-width": f(bw + 2 * gapW) },
+        {...common, stroke: ground, 'stroke-width': f(bw + 2 * gapW)},
         b,
         0.05,
       );
@@ -575,29 +562,19 @@ export default function celticKnot() {
       o.a.forEach(
         (d, k) =>
           d &&
-          mk(
-            d,
-            { ...common, stroke: fills[k], "stroke-width": f(bw) },
-            b,
-            0.05,
-          ),
+          mk(d, {...common, stroke: fills[k], 'stroke-width': f(bw)}, b, 0.05),
       );
-    if (style === "hollow") {
-      const d = o.b.join("");
+    if (style === 'hollow') {
+      const d = o.b.join('');
       if (d)
-        mk(
-          d,
-          { ...common, stroke: bgFill, "stroke-width": f(narrow) },
-          b,
-          0.05,
-        );
+        mk(d, {...common, stroke: bgFill, 'stroke-width': f(narrow)}, b, 0.05);
     } else
       o.b.forEach(
         (d, k) =>
           d &&
           mk(
             d,
-            { ...common, stroke: fills[k], "stroke-width": f(narrow) },
+            {...common, stroke: fills[k], 'stroke-width': f(narrow)},
             b,
             0.05,
           ),

@@ -1,15 +1,4 @@
-import {
-  ctx,
-  ri,
-  range,
-  rand,
-  times,
-  shuffle,
-  pick,
-  line,
-  mix,
-  chance,
-} from "../utils.js";
+import {ctx, ri, range, rand, shuffle, line, mix} from '../utils.js';
 // Guilloché / string art: pencils of straight lines connecting points on two segments. The lines are
 // straight but their envelope traces a smooth parabolic curve — the caustic look of banknotes.
 function pencil(A0, A1, B0, B1, n, th, col) {

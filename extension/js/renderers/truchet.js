@@ -9,7 +9,7 @@ import {
   labDist,
   readable,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Truchet tiles: a grid of diagonally-split squares in random orientation. Tonal two-tone field
 // that reads as a flowing maze — the appeal is local contrast resolving into a global rhythm.
 //
@@ -41,29 +41,29 @@ export default function truchet() {
     const ends = [
       ...new Set([
         ...cs,
-        ...[a, b].flatMap((c) => [
+        ...[a, b].flatMap(c => [
           c,
-          mix(c, "#ffffff", 0.45),
-          mix(c, "#000000", 0.45),
+          mix(c, '#ffffff', 0.45),
+          mix(c, '#000000', 0.45),
         ]),
       ]),
     ];
     const apart = (p, q) =>
       [0, 0.25, 0.5, 0.75, 1].every(
-        (t) => labDist(mix(a, p, t), mix(b, q, t)) >= NEED_GRAD,
+        t => labDist(mix(a, p, t), mix(b, q, t)) >= NEED_GRAD,
       );
-    const ramp = shuffle(ends.flatMap((p) => ends.map((q) => [p, q]))).find(
+    const ramp = shuffle(ends.flatMap(p => ends.map(q => [p, q]))).find(
       ([p, q]) => labDist(a, p) + labDist(b, q) >= 0.3 && apart(p, q),
     );
     if (ramp) [a2, b2] = ramp;
   }
-  const tri = "polygon(0 0,100% 0,0 100%)",
+  const tri = 'polygon(0 0,100% 0,0 100%)',
     rots = [0, 90, 180, 270];
   grid(cols, rows, (c, r) => {
     const x = (c + 0.5) * cw,
       y = (r + 0.5) * cw,
       t = (c / Math.max(1, cols - 1) + r / Math.max(1, rows - 1)) / 2;
-    box({ x, y, w: cw + 1, h: cw + 1, color: mix(a, a2, t) });
+    box({x, y, w: cw + 1, h: cw + 1, color: mix(a, a2, t)});
     box({
       x,
       y,

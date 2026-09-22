@@ -8,7 +8,7 @@ import {
   svgRoot,
   groundScheme,
   readable,
-} from "../utils.js";
+} from '../utils.js';
 // Apollonian gasket: start from mutually tangent circles and keep filling every curvilinear triangular gap with
 // the one circle tangent to all three sides of it, down to a minimum radius.
 //
@@ -24,7 +24,7 @@ import {
 // is a cropped section across many scales; or stacked strip gaskets (the gasket between two parallel lines)
 // filling the canvas at an angle. Gaps whose three tangency points lie entirely off-canvas aren't descended into.
 
-const NS = "http://www.w3.org/2000/svg";
+const NS = 'http://www.w3.org/2000/svg';
 const mk = (tag, attrs, parent) => {
   const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -32,9 +32,9 @@ const mk = (tag, attrs, parent) => {
   return e;
 };
 const fade = (e, delay, dur = 0.5) => {
-  e.style.setProperty("--t0", "none");
-  e.style.setProperty("--t1", "none");
-  e.style.setProperty("--op", "1");
+  e.style.setProperty('--t0', 'none');
+  e.style.setProperty('--t1', 'none');
+  e.style.setProperty('--op', '1');
   e.style.animation = `fin ${dur}s ease ${delay.toFixed(3)}s both`;
 };
 
@@ -150,7 +150,7 @@ export function boundedSeeds(cx, cy, R, a, b, theta, side) {
   const mod = Math.hypot(qx, qy),
     sr = Math.sqrt((mod + qx) / 2),
     si = Math.sign(qy || 1) * Math.sqrt(Math.max(0, (mod - qx) / 2));
-  const err = (c) =>
+  const err = c =>
     [
       [O, -1],
       [A, 1],
@@ -162,7 +162,7 @@ export function boundedSeeds(cx, cy, R, a, b, theta, side) {
       0,
     );
   const C = [1, -1]
-    .map((sg) => {
+    .map(sg => {
       const wx = O.wx + A.wx + B.wx + sg * 2 * sr,
         wy = O.wy + A.wy + B.wy + sg * 2 * si;
       return {
@@ -184,12 +184,12 @@ export function boundedSeeds(cx, cy, R, a, b, theta, side) {
     depth: 0,
     par: null,
   };
-  Object.assign(D, { r: 1 / D.k, x: D.wx / D.k, y: D.wy / D.k });
+  Object.assign(D, {r: 1 / D.k, x: D.wx / D.k, y: D.wy / D.k});
   const circles = [O, A, B, C, D];
   const seeds = [];
   for (const E of [C, D])
     seeds.push([O, A, E, B, 0], [O, B, E, A, 0], [A, B, E, O, 0]);
-  return { circles, seeds };
+  return {circles, seeds};
 }
 
 // A strip gasket between two parallel lines, as a chain of equal circles of radius r along direction (tx,ty)
@@ -214,16 +214,16 @@ export function stripSeeds(px, py, tx, ty, r, i0, i1, phase) {
       [L1, chain[i], chain[i + 1], L2, 0],
       [L2, chain[i], chain[i + 1], L1, 0],
     );
-  return { circles: chain, lines: [L1, L2], seeds };
+  return {circles: chain, lines: [L1, L2], seeds};
 }
 
-const f2 = (v) => (Math.abs(v) < 20 ? v.toFixed(2) : v.toFixed(1));
+const f2 = v => (Math.abs(v) < 20 ? v.toFixed(2) : v.toFixed(1));
 // A circle as two semicircular arcs. The chord is written from the ROUNDED radius: a semicircle is ill-conditioned,
 // and a radius a rounding δ short of half the chord moves the arc's centre by √(2rδ) — about 14px on a 1900px circle
 // at 0.05px of rounding, which is exactly the size of circle an off-centre crop is made of.
 const ring = (x, y, r) => {
   const rs = f2(r),
-    ds = (2 * +rs).toFixed(rs.length - rs.indexOf(".") - 1);
+    ds = (2 * +rs).toFixed(rs.length - rs.indexOf('.') - 1);
   return `M${f2(x - +rs)} ${f2(y)}a${rs} ${rs} 0 1 0 ${ds} 0a${rs} ${rs} 0 1 0 -${ds} 0`;
 };
 
@@ -231,11 +231,11 @@ const ring = (x, y, r) => {
 export function layout(W, H, comp, style) {
   const S = Math.min(W, H),
     box = [-2, -2, W + 2, H + 2];
+  const lines = [];
   let circles = [],
     seeds = [],
-    lines = [],
     bound = null;
-  if (comp === "strips") {
+  if (comp === 'strips') {
     const r = S * rand(0.2, 0.4),
       ang = chance(0.5)
         ? rand(-0.5, 0.5)
@@ -266,7 +266,7 @@ export function layout(W, H, comp, style) {
       lines.push(...st.lines);
     }
   } else {
-    const classic = comp === "whole" && chance(0.4);
+    const classic = comp === 'whole' && chance(0.4);
     const a = classic ? 1 / (1 + 2 / Math.sqrt(3)) : rand(0.3, 0.62);
     const b = classic ? a / (1 - a) : rand(0.45, 1);
     const theta = rand(0, Math.PI * 2),
@@ -274,7 +274,7 @@ export function layout(W, H, comp, style) {
     let cx = W / 2,
       cy = H / 2,
       R = S * rand(0.42, 0.47);
-    if (comp === "crop") {
+    if (comp === 'crop') {
       // Aim the crop. An arbitrary offset mostly frames the inside of one giant circle; instead build the same
       // gasket at unit size, centre the view on a mid-sized circle's tangency point, and zoom so the view spans a
       // few of that circle's radii — that's what puts a sweep of scales in frame.
@@ -284,11 +284,11 @@ export function layout(W, H, comp, style) {
         ...(fillGaps(unit.seeds, [-2, -2, 2, 2], 0.008, 6000) || []),
       ];
       const far = Math.hypot(W, H) / 2,
-        targets = pool.filter((q) => q.r > 0.03 && q.r < 0.3);
+        targets = pool.filter(q => q.r > 0.03 && q.r < 0.3);
       let best = -1;
       for (let t = 0; t < 40; t++) {
         const c = pick(targets) || pool[0];
-        const nb = c.par ? pick(c.par.filter((q) => q.k > 0)) : null;
+        const nb = c.par ? pick(c.par.filter(q => q.k > 0)) : null;
         const [tx, ty] = nb ? touch(c, nb) : [c.x, c.y];
         const span = Math.min(0.6, Math.max(0.06, c.r * rand(2.5, 6))),
           scale = far / span;
@@ -300,7 +300,7 @@ export function layout(W, H, comp, style) {
           ty + (py - H / 2) / scale,
         ];
         const huge = pool.filter(
-          (q) =>
+          q =>
             q.r * scale > S * 0.4 &&
             Math.hypot(q.x - tx, q.y - ty) < q.r + far / scale,
         );
@@ -315,7 +315,7 @@ export function layout(W, H, comp, style) {
               outside++;
               continue;
             }
-            if (!huge.some((q) => Math.hypot(u - q.x, v - q.y) < q.r)) busy++;
+            if (!huge.some(q => Math.hypot(u - q.x, v - q.y) < q.r)) busy++;
           }
         const score = busy / n - (outside / n > 0.25 ? 0.5 : 0) + rand(0, 0.08);
         if (score > best) {
@@ -334,7 +334,7 @@ export function layout(W, H, comp, style) {
   // A gasket holds ~(R/rmin)^1.31 circles — far fewer than it looks — so the floor can go to sub-pixel dust for
   // fills. Outlines stop earlier: below a couple of px a stroked ring is just a blob.
   let rmin =
-      style === "outline"
+      style === 'outline'
         ? Math.max(1.2, S * rand(0.0016, 0.0026))
         : Math.max(0.55, S * rand(0.0007, 0.0014)),
     gen = null;
@@ -346,7 +346,7 @@ export function layout(W, H, comp, style) {
     rmin *= 1.35;
   circles = [
     ...circles.filter(
-      (c) =>
+      c =>
         c.x + c.r > box[0] &&
         c.x - c.r < box[2] &&
         c.y + c.r > box[1] &&
@@ -354,44 +354,44 @@ export function layout(W, H, comp, style) {
     ),
     ...(gen || []),
   ];
-  return { circles, bound, lines, rmin };
+  return {circles, bound, lines, rmin};
 }
 
 export default function apollonian() {
-  const { ground, fg, ink, soft } = groundScheme();
+  const {ground, fg, ink, soft} = groundScheme();
   const W = ctx.W,
     H = ctx.H,
     S = ctx.S,
     tick = Math.max(1, S / 900);
   const comp = wpick([
-    ["crop", 4],
-    ["whole", 2],
-    ["strips", 2],
+    ['crop', 4],
+    ['whole', 2],
+    ['strips', 2],
   ]);
   const style = wpick([
-    ["filled", 4],
-    ["outline", 3],
-    ["mixed", 3],
+    ['filled', 4],
+    ['outline', 3],
+    ['mixed', 3],
   ]);
   const pal = shuffle(fg);
-  const { circles, bound, lines, rmin } = layout(W, H, comp, style);
+  const {circles, bound, lines, rmin} = layout(W, H, comp, style);
 
   // ---- colour. A filled enclosing disc is the surface every circle sits on; otherwise the ground is.
-  const discFill = bound && style !== "outline" && chance(0.45) ? pal[0] : null;
+  const discFill = bound && style !== 'outline' && chance(0.45) ? pal[0] : null;
   const surface = discFill || ground;
   let cols = readable(discFill ? pal.slice(1) : pal, surface, 0.2);
   if (cols.length < 2) cols = readable([...cols, ink, soft], surface, 0.2);
   const lineCol = readable([ink], surface, 0.35)[0];
-  const rmax = Math.min(S * 0.6, Math.max(...circles.map((c) => c.r))); // giant crop circles count as canvas-sized
-  const byDepth = comp !== "strips" && chance(0.35);
+  const rmax = Math.min(S * 0.6, Math.max(...circles.map(c => c.r))); // giant crop circles count as canvas-sized
+  const byDepth = comp !== 'strips' && chance(0.35);
   const q = rand(0.55, 1);
-  const colourOf = (c) =>
+  const colourOf = c =>
     cols[
       (byDepth ? c.depth : Math.max(0, Math.floor(Math.log2(rmax / c.r) * q))) %
         cols.length
     ];
   const NB = 8,
-    bandOf = (c) =>
+    bandOf = c =>
       Math.max(
         0,
         Math.min(
@@ -399,15 +399,15 @@ export default function apollonian() {
           Math.floor((Math.log(rmax / c.r) / Math.log(rmax / rmin)) * NB),
         ),
       );
-  const inset = style === "filled" && chance(0.55) ? rand(0.05, 0.12) : 0;
-  const fillCut = style === "mixed" ? S * rand(0.025, 0.07) : 0;
+  const inset = style === 'filled' && chance(0.55) ? rand(0.05, 0.12) : 0;
+  const fillCut = style === 'mixed' ? S * rand(0.025, 0.07) : 0;
 
   // ---- batch: one path per (band, colour) for fills, per (band, width) for outlines
   const layers = new Map();
-  const add = (key, d) => layers.set(key, (layers.get(key) || "") + d);
+  const add = (key, d) => layers.set(key, (layers.get(key) || '') + d);
   for (const c of circles) {
     const b = bandOf(c);
-    const filled = style === "filled" || (style === "mixed" && c.r > fillCut);
+    const filled = style === 'filled' || (style === 'mixed' && c.r > fillCut);
     if (filled) {
       const g = inset
         ? Math.min(c.r * inset, Math.max(0.5, S * 0.002)) + c.r * inset * 0.3
@@ -424,19 +424,19 @@ export default function apollonian() {
   if (bound) {
     if (discFill)
       fade(
-        mk("path", { d: ring(bound.x, bound.y, bound.r), fill: discFill }, svg),
+        mk('path', {d: ring(bound.x, bound.y, bound.r), fill: discFill}, svg),
         0,
         0.5,
       );
-    else if (style !== "filled")
+    else if (style !== 'filled')
       fade(
         mk(
-          "path",
+          'path',
           {
             d: ring(bound.x, bound.y, bound.r),
-            fill: "transparent",
+            fill: 'transparent',
             stroke: lineCol,
-            "stroke-width": (2.4 * tick).toFixed(1),
+            'stroke-width': (2.4 * tick).toFixed(1),
           },
           svg,
         ),
@@ -444,19 +444,19 @@ export default function apollonian() {
         0.5,
       );
   }
-  if (comp === "strips" && style !== "filled") {
+  if (comp === 'strips' && style !== 'filled') {
     const half = Math.hypot(W, H);
-    let d = "";
+    let d = '';
     for (const L of lines)
       d += `M${f2(L.x0 - L.wy * half)} ${f2(L.y0 + L.wx * half)}L${f2(L.x0 + L.wy * half)} ${f2(L.y0 - L.wx * half)}`;
     fade(
       mk(
-        "path",
+        'path',
         {
           d,
-          fill: "transparent",
+          fill: 'transparent',
           stroke: lineCol,
-          "stroke-width": (2 * tick).toFixed(1),
+          'stroke-width': (2 * tick).toFixed(1),
         },
         svg,
       ),
@@ -465,20 +465,20 @@ export default function apollonian() {
     );
   }
   const keys = [...layers.keys()].sort(
-    (p, q2) => +p.split("|")[1] - +q2.split("|")[1],
+    (p, q2) => +p.split('|')[1] - +q2.split('|')[1],
   );
   for (const key of keys) {
-    const [kind, b, v] = key.split("|");
+    const [kind, b, v] = key.split('|');
     const delay = 0.08 + +b * 0.13;
     const attrs =
-      kind === "f"
-        ? { d: layers.get(key), fill: v }
+      kind === 'f'
+        ? {d: layers.get(key), fill: v}
         : {
             d: layers.get(key),
-            fill: "transparent",
+            fill: 'transparent',
             stroke: lineCol,
-            "stroke-width": v,
+            'stroke-width': v,
           };
-    fade(mk("path", attrs, svg), delay, 0.5);
+    fade(mk('path', attrs, svg), delay, 0.5);
   }
 }

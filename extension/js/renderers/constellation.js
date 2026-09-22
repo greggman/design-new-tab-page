@@ -8,7 +8,7 @@ import {
   line,
   pick,
   mix,
-} from "../utils.js";
+} from '../utils.js';
 // Constellation: scattered nodes linked to their nearest neighbors by thin lines. A network graph
 // as composition — dots are accents, the connecting lines carry the eye between them.
 export default function constellation() {
@@ -23,7 +23,7 @@ export default function constellation() {
   pts.forEach((p, i) => {
     const near = pts
       .map((q, j) => [Math.hypot(p[0] - q[0], p[1] - q[1]), j])
-      .filter((d) => d[1] !== i)
+      .filter(d => d[1] !== i)
       .sort((a, b) => a[0] - b[0]);
     const k = ri(1, 2);
     for (let m = 0; m < k && m < near.length; m++) {
@@ -41,8 +41,8 @@ export default function constellation() {
       });
     }
   });
-  pts.forEach((p) => {
+  pts.forEach(p => {
     const d = ctx.S * rand(0.018, 0.045);
-    circle({ x: p[0], y: p[1], w: d, h: d, color: pick(cs), z: 2 });
+    circle({x: p[0], y: p[1], w: d, h: d, color: pick(cs), z: 2});
   });
 }

@@ -5,31 +5,29 @@ import {
   mix,
   CLIPS,
   chance,
-  ri,
   box,
-  POLY,
   rand,
   clamp,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 export default function tessellation() {
-  const mode = pick(["hex", "triangle", "diamond", "square"]),
+  const mode = pick(['hex', 'triangle', 'diamond', 'square']),
     cs = shuffle([...ctx.POOL, ctx.P.accent]),
     cA = cs[0],
     cB = cs[1] || ctx.P.accent,
     cC = cs[2] || ctx.P.ink;
-  const pol = pick(["gradient", "random", "banded"]);
+  const pol = pick(['gradient', 'random', 'banded']);
   const col = (cx, cy, nx, ny) =>
-    pol === "random"
+    pol === 'random'
       ? pick(cs)
-      : pol === "banded"
+      : pol === 'banded'
         ? cs[(cx + cy) % cs.length]
         : mix(
             mix(cA, cB, clamp((cx / nx + cy / ny) / 2, 0, 1)),
             cC,
             chance(0.2) ? rand(0, 0.35) : 0,
           );
-  if (mode === "hex") {
+  if (mode === 'hex') {
     const w = ctx.S * rand(0.09, 0.15),
       h = w * 1.1547,
       sy = h * 0.75,
@@ -46,7 +44,7 @@ export default function tessellation() {
         clip: CLIPS.hexagon,
       });
     });
-  } else if (mode === "triangle") {
+  } else if (mode === 'triangle') {
     const w = ctx.S * rand(0.11, 0.18),
       h = w * 0.9,
       R = Math.ceil(ctx.H / h) + 1,
@@ -63,7 +61,7 @@ export default function tessellation() {
         rot: c % 2 ? 180 : 0,
       });
     });
-  } else if (mode === "diamond") {
+  } else if (mode === 'diamond') {
     const w = ctx.S * rand(0.11, 0.17),
       R = Math.ceil(ctx.H / (w / 2)) + 2,
       C = Math.ceil(ctx.W / w) + 2;

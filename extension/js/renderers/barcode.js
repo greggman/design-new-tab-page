@@ -1,14 +1,4 @@
-import {
-  ctx,
-  rand,
-  ri,
-  times,
-  shuffle,
-  box,
-  pick,
-  chance,
-  mix,
-} from "../utils.js";
+import {ctx, rand, ri, times, box, pick, chance} from '../utils.js';
 // Barcode: full-bleed vertical bars of random width, mostly ink with stray color, crossed by a few
 // accent bands. The deadpan packaging/UPC motif that techno sleeves used as anti-design design.
 export default function barcode() {
@@ -41,7 +31,7 @@ export default function barcode() {
       bw = (ctx.W * 0.6) / n,
       y = rand(0.78, 0.92) * ctx.H,
       x0 = ctx.W * 0.2;
-    times(n, (i) => {
+    times(n, i => {
       if (chance(0.6))
         box({
           x: x0 + (i + 0.5) * bw,

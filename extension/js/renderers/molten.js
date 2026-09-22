@@ -1,4 +1,4 @@
-import { ctx, ri, rand, shuffle, chance, svgRoot } from "../utils.js";
+import {ctx, ri, rand, shuffle, chance, svgRoot} from '../utils.js';
 // Molten: twisted waves of solid colour. Plain solid bands are warped by an SVG turbulence displacement
 // map, so the straight edges fold and swirl into flowing, marbled liquid ribbons. The bands are drawn
 // oversized so the displacement never exposes the canvas edge.
@@ -6,41 +6,41 @@ let uid = 0;
 export default function molten() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent, ctx.P.ink]);
   const s = svgRoot(),
-    f = (v) => (+v).toFixed(1);
+    f = v => (+v).toFixed(1);
   const scale = Math.min(ctx.W, ctx.H) * rand(0.3, 0.6),
     bf = rand(0.006, 0.018),
     id = `mt${uid++}`;
-  const filt = s.node("filter", {
+  const filt = s.node('filter', {
     id,
-    x: "-30%",
-    y: "-30%",
-    width: "160%",
-    height: "160%",
-    "color-interpolation-filters": "sRGB",
+    x: '-30%',
+    y: '-30%',
+    width: '160%',
+    height: '160%',
+    'color-interpolation-filters': 'sRGB',
   });
   s.node(
-    "feTurbulence",
+    'feTurbulence',
     {
-      type: chance(0.5) ? "turbulence" : "fractalNoise",
+      type: chance(0.5) ? 'turbulence' : 'fractalNoise',
       baseFrequency: `${bf.toFixed(4)} ${(bf * rand(0.6, 1.5)).toFixed(4)}`,
       numOctaves: ri(2, 4),
       seed: ri(0, 999),
-      result: "n",
+      result: 'n',
     },
     filt,
   );
   s.node(
-    "feDisplacementMap",
+    'feDisplacementMap',
     {
-      in: "SourceGraphic",
-      in2: "n",
+      in: 'SourceGraphic',
+      in2: 'n',
       scale: f(scale),
-      xChannelSelector: "R",
-      yChannelSelector: "G",
+      xChannelSelector: 'R',
+      yChannelSelector: 'G',
     },
     filt,
   );
-  const g = s.node("g", { filter: `url(#${id})` });
+  const g = s.node('g', {filter: `url(#${id})`});
   const N = ri(8, 16),
     bh = (ctx.H + 2 * scale) / N;
   let y = -scale,
@@ -48,7 +48,7 @@ export default function molten() {
   while (y < ctx.H + scale) {
     const h = bh * rand(0.6, 1.5);
     s.node(
-      "rect",
+      'rect',
       {
         x: f(-scale),
         y: f(y),

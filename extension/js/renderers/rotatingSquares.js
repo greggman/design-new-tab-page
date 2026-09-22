@@ -8,7 +8,7 @@ import {
   mix,
   chance,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Rotating squares: a grid where each square's rotation grows with distance from center, producing
 // an op-art swirl. Systematic deformation of a regular grid — order bending into motion.
 export default function rotatingSquares() {

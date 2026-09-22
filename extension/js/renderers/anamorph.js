@@ -1,15 +1,4 @@
-import {
-  ctx,
-  ri,
-  rand,
-  shuffle,
-  pick,
-  box,
-  circle,
-  mix,
-  chance,
-  clamp,
-} from "../utils.js";
+import {ctx, ri, rand, shuffle, box, mix, chance, clamp} from '../utils.js';
 // Anamorphic bulge: a regular grid of dots/squares displaced and resized by a lens at the centre, so
 // the flat field appears to swell into a sphere (Vasarely / op-art).
 export default function anamorph() {
@@ -42,7 +31,7 @@ export default function anamorph() {
         y,
         w: sz,
         h: sz,
-        radius: dot ? "50%" : 0,
+        radius: dot ? '50%' : 0,
         color: mix(c0, c1, t),
         rot: dot ? 0 : 45,
       });

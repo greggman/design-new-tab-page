@@ -8,7 +8,7 @@ import {
   circle,
   mix,
   chance,
-} from "../utils.js";
+} from '../utils.js';
 // Dot sphere: a regular dot grid pushed outward and enlarged toward the center by a lens/bulge
 // function, so a flat array reads as a 3D orb. The fisheye distortion is peak Y2K cover graphics.
 export default function dotSphere() {
@@ -21,8 +21,8 @@ export default function dotSphere() {
   const R = Math.min(ctx.W, ctx.H) * rand(0.42, 0.55),
     push = rand(0.5, 1),
     grad = chance(0.6);
-  times(rows, (r) =>
-    times(cols + 1, (c) => {
+  times(rows, r =>
+    times(cols + 1, c => {
       const x0 = c * cw,
         y0 = (r + 0.5) * cw,
         dx = x0 - cx,

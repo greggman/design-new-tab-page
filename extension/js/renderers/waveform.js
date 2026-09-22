@@ -8,7 +8,7 @@ import {
   mix,
   chance,
   pick,
-} from "../utils.js";
+} from '../utils.js';
 // Waveform: a row of bars mirrored about a center axis, heights shaped by summed sines so it reads
 // as a captured audio signal / equalizer. The mirror symmetry is the spectrum-analyzer signature.
 export default function waveform() {
@@ -21,7 +21,7 @@ export default function waveform() {
     f2 = rand(2, 7),
     ph = rand(0, 6.28),
     grad = chance(0.5);
-  times(n, (i) => {
+  times(n, i => {
     const t = i / n,
       env = Math.sin(t * Math.PI),
       raw =

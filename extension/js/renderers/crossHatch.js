@@ -11,7 +11,7 @@ import {
   pick,
   rand,
   blendMode,
-} from "../utils.js";
+} from '../utils.js';
 export default function crossHatch() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]),
     layers = ri(2, 4),
@@ -41,7 +41,7 @@ export default function crossHatch() {
   if (chance(0.6)) {
     const [fx, fy] = thirds();
     shape(fx, fy, ctx.S * rand(0.2, 0.36), cs, {
-      kind: pick(["circle", "diamond", "square"]),
+      kind: pick(['circle', 'diamond', 'square']),
       blend: blendMode(),
     });
   }

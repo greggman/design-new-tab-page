@@ -8,11 +8,11 @@ import {
   mix,
   chance,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Stained glass: jewel-colored triangles set into a dark leading. Drawing the panes slightly
 // undersized over an ink ground turns the gaps into came lines — bold color caged by black.
 export default function stainedGlass() {
-  const cs = shuffle([...ctx.POOL, ctx.P.accent]).map((c) =>
+  const cs = shuffle([...ctx.POOL, ctx.P.accent]).map(c =>
     mix(c, ctx.P.accent, 0.08),
   );
   box({

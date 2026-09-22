@@ -10,7 +10,7 @@ import {
   groundScheme,
   grid,
   labDist,
-} from "../utils.js";
+} from '../utils.js';
 // Motif grid: a quilt of square tiles, each a bold flat emblem — four dots, a bar code, a sparkle, an eye, a
 // quarter disc, a coin stack, waves, an orbit, a clover, a rosette, a crescent — drawn from a handful of
 // strong colours, one of which is the tile's own ground.
@@ -20,8 +20,8 @@ import {
 // their contents, which lets motifs run off the edge — the quarter discs and stripes that make the style —
 // without spilling into the neighbours.
 
-const f1 = (v) => v.toFixed(1);
-const SVGNS = "http://www.w3.org/2000/svg";
+const f1 = v => v.toFixed(1);
+const SVGNS = 'http://www.w3.org/2000/svg';
 
 // Each motif gets (K, c) — the kit, and an array of colours for this tile, c[0] being its ground.
 const MOTIFS = {
@@ -100,11 +100,11 @@ const MOTIFS = {
       amp = 0.07;
     for (let i = 0; i < n; i++) {
       const y = (i + 0.5) / n,
-        pts = Array.from({ length: 25 }, (_, k) => [
+        pts = Array.from({length: 25}, (_, k) => [
           k / 24,
           y + Math.sin((k / 24) * Math.PI * 4) * amp,
         ]);
-      K.stroke(`M${pts.map((q) => K.p(...q)).join("L")}`, c[1], 0.07);
+      K.stroke(`M${pts.map(q => K.p(...q)).join('L')}`, c[1], 0.07);
     }
   },
   orbit: (K, c) => {
@@ -209,15 +209,15 @@ const MOTIFS = {
 const NAMES = Object.keys(MOTIFS);
 
 export default function motifGrid() {
-  const { ground, fg, ink } = groundScheme();
-  const { W, H, S } = ctx,
+  const {ground, fg, ink} = groundScheme();
+  const {W, H, S} = ctx,
     svg = svgRoot();
-  const defs = document.createElementNS(SVGNS, "defs");
+  const defs = document.createElementNS(SVGNS, 'defs');
   svg.appendChild(defs);
   const uid = `mg${Math.random().toString(36).slice(2)}`;
   // a small poster palette: the scheme's colours plus a pale one, all of them usable as a tile ground
   const pal = [...new Set([...fg, ink, mix(ground, ink, 0.08)])].filter(
-    (c, i, a) => a.findIndex((q) => labDist(q, c) < 0.1) === i,
+    (c, i, a) => a.findIndex(q => labDist(q, c) < 0.1) === i,
   );
   const cell = S / ri(3, 6),
     cols = Math.ceil(W / cell) + 1,
@@ -242,25 +242,25 @@ export default function motifGrid() {
         ...cols4.slice(1).sort((p, q) => labDist(q, bg) - labDist(p, bg)),
       ];
       const id = `${uid}-${i}-${j}`,
-        cp = document.createElementNS(SVGNS, "clipPath");
-      cp.setAttribute("id", id);
-      const cr = document.createElementNS(SVGNS, "rect");
+        cp = document.createElementNS(SVGNS, 'clipPath');
+      cp.setAttribute('id', id);
+      const cr = document.createElementNS(SVGNS, 'rect');
       for (const [k, v] of [
-        ["x", f1(x0)],
-        ["y", f1(y0)],
-        ["width", f1(s)],
-        ["height", f1(s)],
+        ['x', f1(x0)],
+        ['y', f1(y0)],
+        ['width', f1(s)],
+        ['height', f1(s)],
       ])
         cr.setAttribute(k, v);
       cp.appendChild(cr);
       defs.appendChild(cp);
-      const g = document.createElementNS(SVGNS, "g");
-      g.setAttribute("clip-path", `url(#${id})`);
+      const g = document.createElementNS(SVGNS, 'g');
+      g.setAttribute('clip-path', `url(#${id})`);
       svg.appendChild(g);
 
       svg.node(
-        "rect",
-        { x: f1(x0), y: f1(y0), width: f1(s), height: f1(s), fill: bg },
+        'rect',
+        {x: f1(x0), y: f1(y0), width: f1(s), height: f1(s), fill: bg},
         g,
       );
       // the drawing kit, in tile units
@@ -274,15 +274,15 @@ export default function motifGrid() {
         disc: (u, v, r, col) => {
           const q = P(u, v);
           svg.node(
-            "circle",
-            { cx: f1(q[0]), cy: f1(q[1]), r: f1(r * s), fill: col },
+            'circle',
+            {cx: f1(q[0]), cy: f1(q[1]), r: f1(r * s), fill: col},
             g,
           );
         },
         ellipse: (u, v, rx, ry, col) => {
           const q = P(u, v);
           svg.node(
-            "ellipse",
+            'ellipse',
             {
               cx: f1(q[0]),
               cy: f1(q[1]),
@@ -295,22 +295,22 @@ export default function motifGrid() {
         },
         ellipseRot: (u, v, rx, ry, deg, col, w) => {
           const q = P(u, v),
-            wrap = document.createElementNS(SVGNS, "g");
+            wrap = document.createElementNS(SVGNS, 'g');
           wrap.setAttribute(
-            "transform",
+            'transform',
             `rotate(${deg} ${f1(q[0])} ${f1(q[1])})`,
           );
           g.appendChild(wrap);
           svg.node(
-            "ellipse",
+            'ellipse',
             {
               cx: f1(q[0]),
               cy: f1(q[1]),
               rx: f1(rx * s),
               ry: f1(ry * s),
-              fill: "none",
+              fill: 'none',
               stroke: col,
-              "stroke-width": f1(w * s),
+              'stroke-width': f1(w * s),
             },
             wrap,
           );
@@ -318,7 +318,7 @@ export default function motifGrid() {
         rect: (u, v, w, h, col) => {
           const q = P(u, v);
           svg.node(
-            "rect",
+            'rect',
             {
               x: f1(q[0]),
               y: f1(q[1]),
@@ -332,7 +332,7 @@ export default function motifGrid() {
         round: (u, v, w, h, r, col) => {
           const q = P(u, v);
           svg.node(
-            "rect",
+            'rect',
             {
               x: f1(q[0]),
               y: f1(q[1]),
@@ -346,20 +346,20 @@ export default function motifGrid() {
         },
         poly: (pts, col) =>
           svg.node(
-            "path",
-            { d: `M${pts.map((q) => K.p(...q)).join("L")}Z`, fill: col },
+            'path',
+            {d: `M${pts.map(q => K.p(...q)).join('L')}Z`, fill: col},
             g,
           ),
-        path: (d, col) => svg.node("path", { d, fill: col }, g),
+        path: (d, col) => svg.node('path', {d, fill: col}, g),
         stroke: (d, col, w) =>
           svg.node(
-            "path",
+            'path',
             {
               d,
-              fill: "none",
+              fill: 'none',
               stroke: col,
-              "stroke-width": f1(w * s),
-              "stroke-linecap": "round",
+              'stroke-width': f1(w * s),
+              'stroke-linecap': 'round',
             },
             g,
           ),
@@ -377,16 +377,16 @@ export default function motifGrid() {
             rr = R * 0.62 * s,
             w = (2 * Math.PI * rr) / n;
           svg.node(
-            "circle",
+            'circle',
             {
               cx: f1(q[0]),
               cy: f1(q[1]),
               r: f1(rr),
-              fill: "none",
+              fill: 'none',
               stroke: col,
-              "stroke-width": f1(R * 0.72 * s),
-              "stroke-dasharray": `0 ${f1(w)}`,
-              "stroke-linecap": "round",
+              'stroke-width': f1(R * 0.72 * s),
+              'stroke-dasharray': `0 ${f1(w)}`,
+              'stroke-linecap': 'round',
             },
             g,
           );
@@ -408,7 +408,7 @@ export default function motifGrid() {
             v + [1, 0, -1, 0][corner] * R,
           );
           svg.node(
-            "path",
+            'path',
             {
               d: `M${f1(q[0])} ${f1(q[1])}L${f1(e1[0])} ${f1(e1[1])}A${f1(R * s)} ${f1(R * s)} 0 0 1 ${f1(e2[0])} ${f1(e2[1])}Z`,
               fill: col,
@@ -419,6 +419,6 @@ export default function motifGrid() {
       };
       MOTIFS[pick(vocab)](K, c);
     },
-    { dur: 1.1 },
+    {dur: 1.1},
   );
 }

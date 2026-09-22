@@ -9,7 +9,7 @@ import {
   mix,
   group,
   CLIPS,
-} from "../utils.js";
+} from '../utils.js';
 // Sierpiński: a self-similar fractal — either the triangle gasket or the square carpet. The whole
 // figure is then framed by a random zoom / rotation / off-centre pan so each render shows a different
 // slice of the fractal instead of the same centred image.
@@ -17,7 +17,7 @@ import {
 // Transform for the wrapping group: map a focal point of the figure onto a near-centre screen point at
 // a random zoom & rotation (origin is the group's 0,0 corner). Occasionally the plain centred view.
 function frameT(cx, cy, ext) {
-  if (chance(0.16)) return "translate(0px,0px)";
+  if (chance(0.16)) return 'translate(0px,0px)';
   const zoom = chance(0.72) ? rand(1.15, 2.9) : 1;
   const rot = chance(0.55)
     ? chance(0.7)
@@ -48,7 +48,7 @@ export default function sierpinski() {
   group(
     {
       transform: frameT(ctx.W / 2, ctx.H / 2, base * 0.5),
-      transformOrigin: "0px 0px",
+      transformOrigin: '0px 0px',
     },
     null,
     null,
@@ -58,7 +58,7 @@ export default function sierpinski() {
           S = base * rand(0.8, 0.95);
         const rec = (x, y, s, d) => {
           if (d === 0) {
-            box({ x, y, w: s * 0.98, h: s * 0.98, color: colorAt(x, y) });
+            box({x, y, w: s * 0.98, h: s * 0.98, color: colorAt(x, y)});
             return;
           }
           const ns = s / 3;

@@ -1,15 +1,4 @@
-import {
-  ctx,
-  ri,
-  rand,
-  times,
-  shuffle,
-  box,
-  mix,
-  chance,
-  pick,
-  grid,
-} from "../utils.js";
+import {ctx, ri, times, shuffle, box, mix, grid} from '../utils.js';
 // Basketweave: cells alternate horizontal and vertical slats over a recessed groove, like a woven
 // mat. The alternating direction creates an over-under rhythm that implies real depth.
 export default function weave() {
@@ -25,8 +14,8 @@ export default function weave() {
     const x = (c + 0.5) * unit,
       y = (r + 0.5) * unit,
       horiz = (r + c) % 2 === 0;
-    box({ x, y, w: unit + 1, h: unit + 1, color: groove });
-    times(slats, (k) => {
+    box({x, y, w: unit + 1, h: unit + 1, color: groove});
+    times(slats, k => {
       const t = (k + 0.5) / slats,
         col = k % 2 ? a : b;
       if (horiz)

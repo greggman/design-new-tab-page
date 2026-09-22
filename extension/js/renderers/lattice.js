@@ -1,15 +1,4 @@
-import {
-  ctx,
-  rand,
-  ri,
-  times,
-  shuffle,
-  line,
-  circle,
-  mix,
-  chance,
-  choice,
-} from "../utils.js";
+import {ctx, rand, times, shuffle, line, circle, choice} from '../utils.js';
 // Lattice: two families of thin parallel lines crossing at ±θ to weave a diamond trellis, with a
 // node dot at every intersection. Open and airy — a structural grid that lets the background read.
 export default function lattice() {
@@ -24,7 +13,7 @@ export default function lattice() {
     half = Math.ceil(D / g / 2) + 1;
   const cx = ctx.W / 2,
     cy = ctx.H / 2;
-  times(half * 2 + 1, (ii) => {
+  times(half * 2 + 1, ii => {
     const i = ii - half;
     line({
       x: cx + i * g * n1[0],
@@ -36,7 +25,7 @@ export default function lattice() {
       z: 1,
     });
   });
-  times(half * 2 + 1, (ii) => {
+  times(half * 2 + 1, ii => {
     const i = ii - half;
     line({
       x: cx + i * g * n2[0],
@@ -54,6 +43,6 @@ export default function lattice() {
       const x = cx + ((j - i) * g) / (2 * Math.sin(A)),
         y = cy + ((i + j) * g) / (2 * Math.cos(A));
       if (x < -nd || x > ctx.W + nd || y < -nd || y > ctx.H + nd) continue;
-      circle({ x, y, w: nd, h: nd, color: ctx.P.accent, z: 2 });
+      circle({x, y, w: nd, h: nd, color: ctx.P.accent, z: 2});
     }
 }

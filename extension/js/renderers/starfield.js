@@ -9,7 +9,7 @@ import {
   pick,
   chance,
   mix,
-} from "../utils.js";
+} from '../utils.js';
 // Starfield: stars and points scattered across a range of sizes, with a few large focal bursts.
 // Size variation creates a depth hierarchy — the eye reads the big ones as near, small ones as far.
 export default function starfield() {
@@ -21,7 +21,7 @@ export default function starfield() {
       big = chance(0.14),
       sz = ctx.S * (big ? rand(0.06, 0.12) : rand(0.01, 0.032));
     shape(x, y, sz, cs, {
-      kind: chance(0.68) ? "star" : "circle",
+      kind: chance(0.68) ? 'star' : 'circle',
       color: big ? ctx.P.accent : pick(cs),
       rot: rand(0, 72),
     });

@@ -10,7 +10,7 @@ import {
   groundScheme,
   grid,
   smoothPath,
-} from "../utils.js";
+} from '../utils.js';
 // Two West African cloths (Kente and Mudcloth have their own renderers):
 //
 // Adinkra (Asante, Ghana): the cloth is ruled into square panels by bands — either stamped with a multi-toothed
@@ -23,19 +23,19 @@ import {
 // painted with one motif — concentric rings, spirals, dot fields, scales (Olokun), ferns, hatching — and a few
 // motifs alternate across the grid. Every line is freehand, so all of it wobbles slightly.
 
-const SVGNS = "http://www.w3.org/2000/svg";
+const SVGNS = 'http://www.w3.org/2000/svg';
 const add = (parent, tag, attrs) => {
   const e = document.createElementNS(SVGNS, tag);
   for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
   parent.appendChild(e);
   return e;
 };
-const f2 = (v) => v.toFixed(2);
+const f2 = v => v.toFixed(2);
 // Fade in without svg.node(): its animation sets CSS transform, which would override a transform attribute.
 const fade = (e, delay, op = 1) => {
-  e.style.setProperty("--t0", "none");
-  e.style.setProperty("--t1", "none");
-  e.style.setProperty("--op", String(op));
+  e.style.setProperty('--t0', 'none');
+  e.style.setProperty('--t1', 'none');
+  e.style.setProperty('--op', String(op));
   e.style.animation = `fin .45s ease ${delay.toFixed(3)}s both`;
   return e;
 };
@@ -54,42 +54,42 @@ const spiral = (cx, cy, r0, a0, turns, dir = 1, n = 40) => {
 
 // Stamp silhouettes in a 100×100 box. Each draws into a <symbol>; `cloth` is for cut-outs.
 const HEART =
-  "M50 90C20 68 6 52 6 33C6 18 17 8 30 8C40 8 47 14 50 22C53 14 60 8 70 8C83 8 94 18 94 33C94 52 80 68 50 90Z";
+  'M50 90C20 68 6 52 6 33C6 18 17 8 30 8C40 8 47 14 50 22C53 14 60 8 70 8C83 8 94 18 94 33C94 52 80 68 50 90Z';
 const SYMBOLS = {
   adinkrahene(s) {
     for (const r of [44, 30, 16])
-      add(s, "circle", {
+      add(s, 'circle', {
         cx: 50,
         cy: 50,
         r,
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": 7,
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': 7,
       });
   },
   akoma(s) {
-    add(s, "path", { d: HEART, fill: "currentColor" });
+    add(s, 'path', {d: HEART, fill: 'currentColor'});
   },
   sankofa(s) {
-    add(s, "path", {
+    add(s, 'path', {
       d: HEART,
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 7,
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 7,
     });
-    add(s, "path", {
+    add(s, 'path', {
       d: smoothPath(spiral(33, 36, 18, -Math.PI / 2, 1.1, 1)),
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 6,
-      "stroke-linecap": "round",
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 6,
+      'stroke-linecap': 'round',
     });
-    add(s, "path", {
+    add(s, 'path', {
       d: smoothPath(spiral(67, 36, 18, -Math.PI / 2, 1.1, -1)),
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 6,
-      "stroke-linecap": "round",
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 6,
+      'stroke-linecap': 'round',
     });
   },
   dwennimmen(s) {
@@ -103,68 +103,68 @@ const SYMBOLS = {
       const cx = 50 + sx * 23,
         cy = 50 + sy * 23,
         a0 = Math.atan2(50 - cy, 50 - cx);
-      add(s, "path", {
+      add(s, 'path', {
         d: smoothPath(spiral(cx, cy, 30, a0, 1.25, sx * sy)),
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": 7,
-        "stroke-linecap": "round",
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': 7,
+        'stroke-linecap': 'round',
       });
     }
   },
   nsoromma(s) {
     // star: a disc with eight rays
-    add(s, "circle", { cx: 50, cy: 50, r: 14, fill: "currentColor" });
-    let d = "";
+    add(s, 'circle', {cx: 50, cy: 50, r: 14, fill: 'currentColor'});
+    let d = '';
     for (let k = 0; k < 8; k++) {
       const a = (k * Math.PI) / 4,
         p = (r, da) =>
           `${f2(50 + Math.cos(a + da) * r)} ${f2(50 + Math.sin(a + da) * r)}`;
       d += `M${p(19, -0.2)}L${p(47, 0)}L${p(19, 0.2)}Z`;
     }
-    add(s, "path", { d, fill: "currentColor" });
+    add(s, 'path', {d, fill: 'currentColor'});
   },
   nkyinkyim(s) {
-    add(s, "path", {
-      d: "M28 6L72 20L28 35L72 50L28 65L72 80L28 94",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 9,
-      "stroke-linejoin": "round",
-      "stroke-linecap": "round",
+    add(s, 'path', {
+      d: 'M28 6L72 20L28 35L72 50L28 65L72 80L28 94',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 9,
+      'stroke-linejoin': 'round',
+      'stroke-linecap': 'round',
     });
   },
   eban(s) {
     // fence: a square inside a square, braced at the corners
-    add(s, "rect", {
+    add(s, 'rect', {
       x: 8,
       y: 8,
       width: 84,
       height: 84,
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 7,
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 7,
     });
-    add(s, "rect", {
+    add(s, 'rect', {
       x: 32,
       y: 32,
       width: 36,
       height: 36,
-      fill: "currentColor",
+      fill: 'currentColor',
     });
-    add(s, "path", {
-      d: "M8 8L32 32M92 8L68 32M92 92L68 68M8 92L32 68",
-      stroke: "currentColor",
-      "stroke-width": 7,
+    add(s, 'path', {
+      d: 'M8 8L32 32M92 8L68 32M92 92L68 68M8 92L32 68',
+      stroke: 'currentColor',
+      'stroke-width': 7,
     });
   },
   mpatapo(s) {
     // knot of reconciliation: a diamond with a loop at each point
-    add(s, "path", {
-      d: "M50 18L82 50L50 82L18 50Z",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 7,
+    add(s, 'path', {
+      d: 'M50 18L82 50L50 82L18 50Z',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 7,
     });
     for (const [x, y] of [
       [50, 13],
@@ -172,63 +172,63 @@ const SYMBOLS = {
       [50, 87],
       [13, 50],
     ])
-      add(s, "circle", {
+      add(s, 'circle', {
         cx: x,
         cy: y,
         r: 9,
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": 6,
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': 6,
       });
   },
   hwemudua(s) {
     // measuring stick: a cross with crossbars
-    add(s, "path", {
-      d: "M50 6V94M6 50H94M38 20H62M38 80H62M20 38V62M80 38V62",
-      stroke: "currentColor",
-      "stroke-width": 8,
-      "stroke-linecap": "round",
+    add(s, 'path', {
+      d: 'M50 6V94M6 50H94M38 20H62M38 80H62M20 38V62M80 38V62',
+      stroke: 'currentColor',
+      'stroke-width': 8,
+      'stroke-linecap': 'round',
     });
-    add(s, "circle", { cx: 50, cy: 50, r: 10, fill: "currentColor" });
+    add(s, 'circle', {cx: 50, cy: 50, r: 10, fill: 'currentColor'});
   },
   aya(s) {
     // fern: a stem with paired fronds
-    let d = "M50 4V96";
+    let d = 'M50 4V96';
     for (let y = 16; y <= 84; y += 11)
       d += `M50 ${y}L${f2(26 + y * 0.08)} ${y - 12}M50 ${y}L${f2(74 - y * 0.08)} ${y - 12}`;
-    add(s, "path", {
+    add(s, 'path', {
       d,
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 6,
-      "stroke-linecap": "round",
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 6,
+      'stroke-linecap': 'round',
     });
   },
   osram(s, cloth) {
     // moon and star
-    add(s, "circle", { cx: 46, cy: 52, r: 40, fill: "currentColor" });
-    add(s, "circle", { cx: 60, cy: 44, r: 33, fill: cloth });
-    add(s, "path", {
-      d: "M70 30L73 40L83 40L75 46L78 56L70 50L62 56L65 46L57 40L67 40Z",
-      fill: "currentColor",
+    add(s, 'circle', {cx: 46, cy: 52, r: 40, fill: 'currentColor'});
+    add(s, 'circle', {cx: 60, cy: 44, r: 33, fill: cloth});
+    add(s, 'path', {
+      d: 'M70 30L73 40L83 40L75 46L78 56L70 50L62 56L65 46L57 40L67 40Z',
+      fill: 'currentColor',
     });
   },
 };
 
 export function adinkra() {
-  const { ground, fg, ink } = groundScheme();
+  const {ground, fg, ink} = groundScheme();
   const svg = svgRoot(),
-    { W, H, S } = ctx,
+    {W, H, S} = ctx,
     cs = shuffle(fg);
-  const defs = add(svg, "defs", {}),
+  const defs = add(svg, 'defs', {}),
     uid = Math.random().toString(36).slice(2);
   const names = shuffle(Object.keys(SYMBOLS));
   for (const n of names)
     SYMBOLS[n](
-      add(defs, "symbol", {
+      add(defs, 'symbol', {
         id: `${n}-${uid}`,
-        viewBox: "0 0 100 100",
-        overflow: "visible",
+        viewBox: '0 0 100 100',
+        overflow: 'visible',
       }),
       ground,
     );
@@ -256,12 +256,12 @@ export function adinkra() {
         const s = sz * rand(0.72, 0.8),
           cx = x0 + (i + 0.5) * sz + rand(-1, 1) * sz * 0.03,
           cy = y0 + (j + 0.5) * sz + rand(-1, 1) * sz * 0.03;
-        const g = add(svg, "g", {
+        const g = add(svg, 'g', {
           transform: `rotate(${f2(rand(-5, 5))} ${f2(cx)} ${f2(cy)})`,
           color: ink,
         });
         fade(
-          add(g, "use", {
+          add(g, 'use', {
             href: `#${(i + j) % 2 ? b : a}-${uid}`,
             x: f2(cx - s / 2),
             y: f2(cy - s / 2),
@@ -299,7 +299,7 @@ export function adinkra() {
               width: f2(w),
               height: f2(f * h + 0.5),
             };
-        fade(add(svg, "rect", { ...e, fill: cols3[i] }), delay);
+        fade(add(svg, 'rect', {...e, fill: cols3[i]}), delay);
         t += f;
       });
       // a running stitch down the middle
@@ -307,17 +307,17 @@ export function adinkra() {
         ? `M${f2(x + w / 2)} ${f2(y)}V${f2(y + h)}`
         : `M${f2(x)} ${f2(y + h / 2)}H${f2(x + w)}`;
       fade(
-        add(svg, "path", {
+        add(svg, 'path', {
           d: mid,
           stroke: ink,
-          "stroke-width": f2(bw * 0.08),
-          "stroke-dasharray": `${f2(bw * 0.25)} ${f2(bw * 0.18)}`,
-          fill: "none",
+          'stroke-width': f2(bw * 0.08),
+          'stroke-dasharray': `${f2(bw * 0.25)} ${f2(bw * 0.18)}`,
+          fill: 'none',
         }),
         delay + 0.2,
       );
     } else {
-      let d = "";
+      let d = '';
       const teeth = ri(4, 6);
       for (let i = 0; i < teeth; i++) {
         const f = (i + 0.5) / teeth;
@@ -326,11 +326,11 @@ export function adinkra() {
           : `M${f2(x)} ${f2(y + f * h)}H${f2(x + w)}`;
       }
       fade(
-        add(svg, "path", {
+        add(svg, 'path', {
           d,
           stroke: ink,
-          "stroke-width": f2(Math.max(1, (bw / teeth) * 0.45)),
-          fill: "none",
+          'stroke-width': f2(Math.max(1, (bw / teeth) * 0.45)),
+          fill: 'none',
         }),
         delay,
         rand(0.8, 1),
@@ -346,9 +346,9 @@ export function adinkra() {
 /* ---------------- Adire eleko ---------------- */
 
 export function adire() {
-  const { ground, ink } = groundScheme();
+  const {ground, ink} = groundScheme();
   const svg = svgRoot(),
-    { W, H, S } = ctx;
+    {W, H, S} = ctx;
   const paste = ink,
     soft = mix(ink, ground, 0.35);
   const c = S / rand(2.6, 4.2),
@@ -358,12 +358,12 @@ export function adire() {
     oy = (H - rows * c) / 2,
     lw = Math.max(1.2, c * rand(0.022, 0.032)),
     jit = c * 0.006;
-  const wob = (pts) =>
+  const wob = pts =>
     pts.map(([x, y]) => [x + rand(-jit, jit), y + rand(-jit, jit)]);
   const line = (x1, y1, x2, y2, n = 6) =>
     smoothPath(
       wob(
-        Array.from({ length: n + 1 }, (_, i) => [
+        Array.from({length: n + 1}, (_, i) => [
           x1 + ((x2 - x1) * i) / n,
           y1 + ((y2 - y1) * i) / n,
         ]),
@@ -372,7 +372,7 @@ export function adire() {
   const circ = (x, y, r, n = 28) =>
     smoothPath(
       wob(
-        Array.from({ length: n + 3 }, (_, i) => {
+        Array.from({length: n + 3}, (_, i) => {
           const a = (i / n) * Math.PI * 2;
           return [x + Math.cos(a) * r, y + Math.sin(a) * r];
         }),
@@ -380,25 +380,25 @@ export function adire() {
     );
   const stroke = (d, delay, w = lw, col = paste) =>
     fade(
-      add(svg, "path", {
+      add(svg, 'path', {
         d,
-        fill: "none",
+        fill: 'none',
         stroke: col,
-        "stroke-width": f2(w),
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
+        'stroke-width': f2(w),
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
       }),
       delay,
     );
   const dots = (d, delay, col = paste) =>
-    fade(add(svg, "path", { d, fill: col }), delay);
+    fade(add(svg, 'path', {d, fill: col}), delay);
   const dot = (x, y, r) =>
     `M${f2(x - r)} ${f2(y)}a${f2(r)} ${f2(r)} 0 1 0 ${f2(2 * r)} 0a${f2(r)} ${f2(r)} 0 1 0 ${f2(-2 * r)} 0`;
 
   const MOTIFS = {
     rings(x, y, dl, s) {
       const m = ri(4, 6);
-      let d = "";
+      let d = '';
       for (let i = 1; i <= m; i++)
         d += circ(x + s / 2, y + s / 2, (s * 0.42 * i) / m);
       stroke(d, dl);
@@ -424,7 +424,7 @@ export function adire() {
     },
     dotfield(x, y, dl, s) {
       const m = ri(5, 7);
-      let d = "";
+      let d = '';
       for (let i = 0; i < m; i++)
         for (let j = 0; j < m; j++)
           d += dot(
@@ -436,7 +436,7 @@ export function adire() {
     },
     hatch(x, y, dl, s) {
       const m = ri(7, 11);
-      let d = "";
+      let d = '';
       for (let i = 1; i < m; i++) {
         const t = (i / m) * 2 * s;
         d +=
@@ -450,7 +450,7 @@ export function adire() {
       // Olokun: rows of overlapping arcs, like scales or waves
       const m = ri(3, 5),
         r = s / m / 2;
-      let d = "";
+      let d = '';
       for (let j = 0; j < m * 2; j++)
         for (let i = 0; i <= m; i++) {
           const cx = x + (i + (j % 2 ? 0 : 0.5)) * 2 * r,
@@ -458,7 +458,7 @@ export function adire() {
           if (cx - r < x - 1 || cx + r > x + s + 1) continue;
           d += smoothPath(
             wob(
-              Array.from({ length: 11 }, (_, k) => {
+              Array.from({length: 11}, (_, k) => {
                 const a = Math.PI + (k / 10) * Math.PI;
                 return [cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9];
               }),
@@ -499,8 +499,8 @@ export function adire() {
     checks(x, y, dl, s) {
       const m = 3,
         q = s / m;
-      let d = "",
-        dd = "";
+      let d = '',
+        dd = '';
       for (let i = 0; i < m; i++)
         for (let j = 0; j < m; j++) {
           const px = x + i * q,
@@ -516,13 +516,13 @@ export function adire() {
     },
     waves(x, y, dl, s) {
       const m = ri(5, 7);
-      let d = "";
+      let d = '';
       for (let j = 1; j < m; j++) {
         const yy = y + (j * s) / m,
           amp = (s / m) * 0.28;
         d += smoothPath(
           wob(
-            Array.from({ length: 25 }, (_, k) => [
+            Array.from({length: 25}, (_, k) => [
               x + s * 0.04 + (k / 24) * s * 0.92,
               yy + Math.sin((k / 24) * Math.PI * 4) * amp,
             ]),
@@ -534,17 +534,17 @@ export function adire() {
   };
   // a small vocabulary per cloth — two to four motifs — laid out in a checker, by row, or scattered
   const vocab = shuffle(Object.keys(MOTIFS)).slice(0, ri(2, 4)),
-    layout = pick(["checker", "rows", "diag", "random"]);
+    layout = pick(['checker', 'rows', 'diag', 'random']);
   grid(cols, rows, (i, j) => {
     const x = ox + i * c,
       y = oy + j * c,
       dl = ctx.cellDelay;
     const k =
-      layout === "checker"
+      layout === 'checker'
         ? (i + j) % vocab.length
-        : layout === "rows"
+        : layout === 'rows'
           ? j % vocab.length
-          : layout === "diag"
+          : layout === 'diag'
             ? (i + j * 2) % vocab.length
             : ri(0, vocab.length - 1);
     // each motif is painted a little inside its cell, clear of the doubled grid rules
@@ -552,7 +552,7 @@ export function adire() {
     MOTIFS[vocab[k]](x + pad, y + pad, dl, c - pad * 2);
   });
   // the panel grid: doubled freehand rules
-  let d = "";
+  let d = '';
   for (let i = 0; i <= cols; i++) {
     const x = ox + i * c;
     d +=

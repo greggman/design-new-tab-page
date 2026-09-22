@@ -1,14 +1,4 @@
-import {
-  ctx,
-  ri,
-  rand,
-  times,
-  shuffle,
-  pick,
-  chance,
-  box,
-  mix,
-} from "../utils.js";
+import {ctx, ri, rand, times, shuffle, pick, chance, box} from '../utils.js';
 // Pixel sprite: a symmetric 8-bit "invader" — a random on/off pattern on the left half mirrored to the
 // right, tiled a few times across the canvas.
 export default function pixelSprite() {
@@ -23,9 +13,9 @@ export default function pixelSprite() {
     gap = (ctx.W - reps * spriteW) / (reps + 1);
   const h = ri(1, 3);
   const sh = gh * cellPx;
-  times(reps, (rep) => {
+  times(reps, rep => {
     const rh = rep % h;
-    const rhh = rh == 2 ? -1 : rh;
+    const rhh = rh === 2 ? -1 : rh;
     const col = pick(cs),
       ox = gap + rep * (spriteW + gap),
       oy = (ctx.H - sh) / 2 + rhh * (sh / h);

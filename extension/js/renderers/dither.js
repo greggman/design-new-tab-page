@@ -1,11 +1,11 @@
-import { ctx, ri, rand, times, box, contrastPair } from "../utils.js";
+import {ctx, ri, rand, times, box, contrastPair} from '../utils.js';
 // Dither: an ordered (Bayer-matrix) gradient between two tones — the classic 1-bit / EGA way to
 // fake a smooth ramp with hard pixels. The diagonal threshold weave is the signature retro texture.
 export default function dither() {
   const [a, b] =
     rand(0, 3) < 1
-      ? ["#ffffff20", "#00000020"]
-      : contrastPair([...ctx.POOL, ctx.P.accent]).map((c) => `${c}80`);
+      ? ['#ffffff20', '#00000020']
+      : contrastPair([...ctx.POOL, ctx.P.accent]).map(c => `${c}80`);
   const cols = ri(40, 64),
     cw = ctx.W / cols,
     rows = Math.ceil(ctx.H / cw);
@@ -22,8 +22,8 @@ export default function dither() {
   // across the screen, regardless of direction (otherwise a "negative" direction clamps to solid).
   const minP = Math.min(0, ctx.W * c) + Math.min(0, ctx.H * s),
     span = Math.abs(ctx.W * c) + Math.abs(ctx.H * s) || 1;
-  times(rows, (r) =>
-    times(cols, (q) => {
+  times(rows, r =>
+    times(cols, q => {
       const x = (q + 0.5) * cw,
         y = (r + 0.5) * cw,
         t = (x * c + y * s - minP) / span;

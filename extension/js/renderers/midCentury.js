@@ -14,7 +14,7 @@ import {
   hexToOklch,
   oklchToHex,
   hexToRgb,
-} from "../utils.js";
+} from '../utils.js';
 // Mid-century abstract: the modern-retro print — muted inks (navy, cream, rust, mustard, sage, slate), soft
 // organic forms, a little print texture, and nothing left empty. Three renderers share the palette and grain:
 //   ribbons — fat meandering tubes and discs overprinted translucently on grid paper; some carry a fine mesh,
@@ -26,15 +26,15 @@ import {
 //             leaves, with sprigs and little stars in the gaps.
 // A paper grain goes over everything.
 
-const SVGNS = "http://www.w3.org/2000/svg";
+const SVGNS = 'http://www.w3.org/2000/svg';
 const add = (parent, tag, attrs) => {
   const e = document.createElementNS(SVGNS, tag);
   for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
   parent.appendChild(e);
   return e;
 };
-const f1 = (v) => v.toFixed(1);
-const closed = (pts) => `${smoothPath([...pts, pts[0], pts[1]])}Z`;
+const f1 = v => v.toFixed(1);
+const closed = pts => `${smoothPath([...pts, pts[0], pts[1]])}Z`;
 const uid = () => `mc${Math.random().toString(36).slice(2)}`;
 
 // a soft, roughly round outline
@@ -57,14 +57,14 @@ function pebble(x, y, R, wob = 0.1) {
 // dot-screen / mesh patterns, returned as url(#id)
 function dotPattern(defs, size, r, color) {
   const id = uid(),
-    p = add(defs, "pattern", {
+    p = add(defs, 'pattern', {
       id,
       width: f1(size),
       height: f1(size),
-      patternUnits: "userSpaceOnUse",
+      patternUnits: 'userSpaceOnUse',
       patternTransform: `rotate(${ri(0, 45)})`,
     });
-  add(p, "circle", {
+  add(p, 'circle', {
     cx: f1(size / 2),
     cy: f1(size / 2),
     r: f1(r),
@@ -74,60 +74,60 @@ function dotPattern(defs, size, r, color) {
 }
 function meshPattern(defs, size, color, w) {
   const id = uid(),
-    p = add(defs, "pattern", {
+    p = add(defs, 'pattern', {
       id,
       width: f1(size),
       height: f1(size),
-      patternUnits: "userSpaceOnUse",
+      patternUnits: 'userSpaceOnUse',
     });
-  add(p, "path", {
+  add(p, 'path', {
     d: `M0 0H${f1(size)}M0 0V${f1(size)}`,
     stroke: color,
-    "stroke-width": f1(w),
-    fill: "none",
+    'stroke-width': f1(w),
+    fill: 'none',
   });
   return `url(#${id})`;
 }
 
 function grain(svg, defs, color, opacity) {
   const id = uid(),
-    [r, g, b] = hexToRgb(color).map((v) => (v / 255).toFixed(3));
-  const f = add(defs, "filter", {
+    [r, g, b] = hexToRgb(color).map(v => (v / 255).toFixed(3));
+  const f = add(defs, 'filter', {
     id,
     x: 0,
     y: 0,
-    width: "100%",
-    height: "100%",
+    width: '100%',
+    height: '100%',
   });
-  add(f, "feTurbulence", {
-    type: "fractalNoise",
-    baseFrequency: ".85",
+  add(f, 'feTurbulence', {
+    type: 'fractalNoise',
+    baseFrequency: '.85',
     numOctaves: 2,
-    stitchTiles: "stitch",
+    stitchTiles: 'stitch',
   });
-  add(f, "feColorMatrix", {
-    type: "matrix",
+  add(f, 'feColorMatrix', {
+    type: 'matrix',
     values: `0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 1.8 0 0 0 -.9`,
   });
-  return add(svg, "rect", {
+  return add(svg, 'rect', {
     x: 0,
     y: 0,
     width: ctx.W,
     height: ctx.H,
     filter: `url(#${id})`,
     opacity,
-    "pointer-events": "none",
+    'pointer-events': 'none',
   });
 }
 
 /* ---------- ribbons ---------- */
 function ribbons(svg, defs, P) {
-  const { W, H, S } = ctx;
+  const {W, H, S} = ctx;
   // grid paper: the pale (or, on a dark scheme, the deep) anchor colour, ruled faintly
   const paper = P.gL > 0.45 ? P.light : P.dark,
     rule = P.contrast(paper);
-  svg.node("rect", { x: 0, y: 0, width: W, height: H, fill: paper });
-  svg.node("rect", {
+  svg.node('rect', {x: 0, y: 0, width: W, height: H, fill: paper});
+  svg.node('rect', {
     x: 0,
     y: 0,
     width: W,
@@ -145,7 +145,7 @@ function ribbons(svg, defs, P) {
     mix(rule, paper, 0.2),
     Math.max(0.6, S * 0.0009),
   );
-  P = { ...P, cs: P.cs.filter((c) => c !== paper) };
+  P = {...P, cs: P.cs.filter(c => c !== paper)};
   const walk = (n, step) => {
     let x = rand(-0.1, 1.1) * W,
       y = rand(-0.1, 1.1) * H,
@@ -161,45 +161,45 @@ function ribbons(svg, defs, P) {
   };
   const items = [];
   for (let i = Math.round(((W * H) / (S * S)) * rand(18, 26)); i > 0; i--)
-    items.push(pick(["tube", "tube", "tube", "disc", "blob"]));
+    items.push(pick(['tube', 'tube', 'tube', 'disc', 'blob']));
   rrange(
     0,
     items.length,
-    (i) => {
+    i => {
       const c = pick(P.cs),
         op = rand(0.72, 0.92);
-      if (items[i] === "tube") {
+      if (items[i] === 'tube') {
         const d = smoothPath(walk(ri(3, 6), S * rand(0.12, 0.22))),
           w = S * rand(0.06, 0.15);
-        svg.node("path", {
+        svg.node('path', {
           d,
-          fill: "none",
+          fill: 'none',
           stroke: c,
-          "stroke-width": f1(w),
-          "stroke-linecap": "round",
-          "stroke-linejoin": "round",
+          'stroke-width': f1(w),
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
           opacity: op,
         });
         if (chance(0.3))
-          svg.node("path", {
+          svg.node('path', {
             d,
-            fill: "none",
+            fill: 'none',
             stroke: mesh,
-            "stroke-width": f1(w),
-            "stroke-linecap": "round",
+            'stroke-width': f1(w),
+            'stroke-linecap': 'round',
             opacity: 0.55,
           });
-      } else if (items[i] === "blob") {
+      } else if (items[i] === 'blob') {
         const d = closed(
           pebble(rand(0, W), rand(0, H), S * rand(0.08, 0.16), 0.22),
         );
-        svg.node("path", { d, fill: c, opacity: op });
-        if (chance(0.3)) svg.node("path", { d, fill: mesh, opacity: 0.5 });
+        svg.node('path', {d, fill: c, opacity: op});
+        if (chance(0.3)) svg.node('path', {d, fill: mesh, opacity: 0.5});
       } else {
         const x = rand(0, W),
           y = rand(0, H),
           r = S * rand(0.04, 0.11);
-        svg.node("circle", {
+        svg.node('circle', {
           cx: f1(x),
           cy: f1(y),
           r: f1(r),
@@ -207,7 +207,7 @@ function ribbons(svg, defs, P) {
           opacity: op,
         });
         if (chance(0.3))
-          svg.node("circle", {
+          svg.node('circle', {
             cx: f1(x),
             cy: f1(y),
             r: f1(r),
@@ -216,20 +216,20 @@ function ribbons(svg, defs, P) {
           });
       }
     },
-    { dur: 1 },
+    {dur: 1},
   );
   // a tendril or two, and specks
   for (let i = ri(1, 2); i > 0; i--)
-    svg.node("path", {
+    svg.node('path', {
       d: smoothPath(walk(ri(8, 12), S * 0.07)),
-      fill: "none",
+      fill: 'none',
       stroke: pick(P.cs),
-      "stroke-width": f1(S * rand(0.006, 0.01)),
-      "stroke-linecap": "round",
+      'stroke-width': f1(S * rand(0.006, 0.01)),
+      'stroke-linecap': 'round',
       opacity: 0.9,
     });
   for (let i = ri(15, 30); i > 0; i--)
-    svg.node("circle", {
+    svg.node('circle', {
       cx: f1(rand(0, W)),
       cy: f1(rand(0, H)),
       r: f1(S * rand(0.004, 0.012)),
@@ -239,10 +239,10 @@ function ribbons(svg, defs, P) {
 
 /* ---------- layers ---------- */
 function layers(svg, defs, P) {
-  const { W, H, S } = ctx,
+  const {W, H, S} = ctx,
     D = Math.hypot(W, H),
     ang = pick([rand(-50, -25), rand(25, 50), rand(-12, 12)]);
-  const g = add(svg, "g", {
+  const g = add(svg, 'g', {
     transform: `rotate(${f1(ang)} ${f1(W / 2)} ${f1(H / 2)})`,
   });
   const x0 = W / 2 - D / 2,
@@ -250,8 +250,8 @@ function layers(svg, defs, P) {
     n = ri(10, 16),
     sp = D / n;
   svg.node(
-    "rect",
-    { x: f1(x0), y: f1(y0), width: f1(D), height: f1(D), fill: pick(P.cs) },
+    'rect',
+    {x: f1(x0), y: f1(y0), width: f1(D), height: f1(D), fill: pick(P.cs)},
     g,
   );
   // one shared slow swell, plus each curve's own waves, so neighbours run roughly together but interlock
@@ -260,7 +260,7 @@ function layers(svg, defs, P) {
   rrange(
     0,
     n,
-    (k) => {
+    k => {
       const base = y0 + (k + 0.6) * sp,
         A = sp * rand(0.3, 0.7),
         f = [rand(1.2, 2.6), rand(2.5, 4.5)],
@@ -280,10 +280,10 @@ function layers(svg, defs, P) {
       const top = smoothPath(pts),
         d = `${top}L${f1(x0 + D)} ${f1(y0 + D)}L${f1(x0)} ${f1(y0 + D)}Z`,
         c = order[k % order.length];
-      svg.node("path", { d, fill: c }, g);
+      svg.node('path', {d, fill: c}, g);
       if (chance(0.35))
         svg.node(
-          "path",
+          'path',
           {
             d,
             fill: dotPattern(
@@ -299,23 +299,23 @@ function layers(svg, defs, P) {
       if (chance(0.35)) {
         const off = sp * rand(0.15, 0.35);
         svg.node(
-          "path",
+          'path',
           {
             d: smoothPath(pts.map(([x, y]) => [x, y + off])),
-            fill: "none",
+            fill: 'none',
             stroke: P.contrast(c),
-            "stroke-width": f1(Math.max(0.8, S * 0.0015)),
+            'stroke-width': f1(Math.max(0.8, S * 0.0015)),
             opacity: 0.7,
           },
           g,
         );
       }
     },
-    { order: "forward", dur: 0.9 },
+    {order: 'forward', dur: 0.9},
   ); // forward: each layer must be painted over the one above it
   for (let i = Math.round(((W * H) / (S * S)) * rand(6, 12)); i > 0; i--) {
     const r = S * (chance(0.8) ? rand(0.008, 0.025) : rand(0.04, 0.09));
-    svg.node("circle", {
+    svg.node('circle', {
       cx: f1(rand(0, W)),
       cy: f1(rand(0, H)),
       r: f1(r),
@@ -327,12 +327,12 @@ function layers(svg, defs, P) {
 
 /* ---------- garden ---------- */
 function garden(svg, defs, P) {
-  const { W, H, S } = ctx;
+  const {W, H, S} = ctx;
   // under-layer: big soft shapes covering the whole cloth
   const cell = S * rand(0.2, 0.26);
   for (let i = -1; i * cell < W + cell; i++)
     for (let j = -1; j * cell < H + cell; j++)
-      svg.node("path", {
+      svg.node('path', {
         d: closed(
           pebble(
             (i + rand(0.2, 0.8)) * cell,
@@ -347,65 +347,65 @@ function garden(svg, defs, P) {
   // decorated pebbles, packed
   const peb = [],
     fits = (x, y, r) =>
-      peb.every((p) => Math.hypot(p.x - x, p.y - y) >= (p.r + r) * 0.92);
+      peb.every(p => Math.hypot(p.x - x, p.y - y) >= (p.r + r) * 0.92);
   for (let r = S * rand(0.12, 0.16); r > S * 0.05; r *= 0.85)
     for (let t = 0; t < 80; t++) {
       const x = rand(-0.05, 1.05) * W,
         y = rand(-0.05, 1.05) * H;
-      if (fits(x, y, r)) peb.push({ x, y, r });
+      if (fits(x, y, r)) peb.push({x, y, r});
     }
   const lw = Math.max(1, S * 0.0022);
   rrange(
     0,
     peb.length,
-    (i) => {
-      const { x, y, r } = peb[i],
+    i => {
+      const {x, y, r} = peb[i],
         c = pick([P.dark, P.light, ...P.cs]),
         k = P.contrast(c),
-        k2 = pick(P.cs.filter((q) => q !== c)) ?? k;
-      svg.node("path", { d: closed(pebble(x, y, r, 0.07)), fill: c });
-      const kind = pick(["sun", "sun", "flower", "leaf", "plain"]);
-      if (kind === "sun") {
+        k2 = pick(P.cs.filter(q => q !== c)) ?? k;
+      svg.node('path', {d: closed(pebble(x, y, r, 0.07)), fill: c});
+      const kind = pick(['sun', 'sun', 'flower', 'leaf', 'plain']);
+      if (kind === 'sun') {
         const n = ri(20, 36);
-        let d = "";
+        let d = '';
         for (let q = 0; q < n; q++) {
           const a = (q / n) * Math.PI * 2;
           d += `M${f1(x + Math.cos(a) * r * 0.2)} ${f1(y + Math.sin(a) * r * 0.2)}L${f1(x + Math.cos(a) * r * 0.82)} ${f1(y + Math.sin(a) * r * 0.82)}`;
         }
-        svg.node("path", {
+        svg.node('path', {
           d,
-          fill: "none",
+          fill: 'none',
           stroke: k,
-          "stroke-width": f1(lw * 0.8),
-          "stroke-linecap": "round",
+          'stroke-width': f1(lw * 0.8),
+          'stroke-linecap': 'round',
         });
-        svg.node("circle", {
+        svg.node('circle', {
           cx: f1(x),
           cy: f1(y),
           r: f1(r * 0.13),
           fill: k2,
           stroke: k,
-          "stroke-width": f1(lw * 0.6),
+          'stroke-width': f1(lw * 0.6),
         });
-      } else if (kind === "flower") {
+      } else if (kind === 'flower') {
         for (const [rr, w, col] of [
           [r * 0.62, r * 0.34, k2],
           [r * 0.38, r * 0.22, k],
         ]) {
           const n = Math.max(8, Math.round((2 * Math.PI * rr) / (w * 0.75)));
-          svg.node("circle", {
+          svg.node('circle', {
             cx: f1(x),
             cy: f1(y),
             r: f1(rr),
-            fill: "none",
+            fill: 'none',
             stroke: col,
-            "stroke-width": f1(w),
-            "stroke-dasharray": `0 ${f1((2 * Math.PI * rr) / n)}`,
-            "stroke-linecap": "round",
+            'stroke-width': f1(w),
+            'stroke-dasharray': `0 ${f1((2 * Math.PI * rr) / n)}`,
+            'stroke-linecap': 'round',
           });
         }
-        svg.node("circle", { cx: f1(x), cy: f1(y), r: f1(r * 0.16), fill: k });
-      } else if (kind === "leaf") {
+        svg.node('circle', {cx: f1(x), cy: f1(y), r: f1(r * 0.16), fill: k});
+      } else if (kind === 'leaf') {
         const a = rand(0, 6.3),
           ca = Math.cos(a),
           sa = Math.sin(a);
@@ -417,16 +417,16 @@ function garden(svg, defs, P) {
           for (const s of [1, -1])
             d += `M${f1(px)} ${f1(py)}L${f1(px + ca * l * 0.6 - s * sa * l)} ${f1(py + sa * l * 0.6 + s * ca * l)}`;
         }
-        svg.node("path", {
+        svg.node('path', {
           d,
-          fill: "none",
+          fill: 'none',
           stroke: k,
-          "stroke-width": f1(lw),
-          "stroke-linecap": "round",
+          'stroke-width': f1(lw),
+          'stroke-linecap': 'round',
         });
       }
     },
-    { dur: 1 },
+    {dur: 1},
   );
 
   // sprigs and stars in the gaps
@@ -436,16 +436,16 @@ function garden(svg, defs, P) {
       s = S * rand(0.03, 0.06),
       c = pick([P.light, P.dark, ...P.cs]);
     if (chance(0.5)) {
-      const pts = Array.from({ length: 5 }, (_, q) => {
+      const pts = Array.from({length: 5}, (_, q) => {
         const a = -Math.PI / 2 + (q * Math.PI * 4) / 5;
         return `${f1(x + Math.cos(a) * s * 0.35)} ${f1(y + Math.sin(a) * s * 0.35)}`;
       });
-      svg.node("path", {
-        d: `M${pts.join("L")}Z`,
+      svg.node('path', {
+        d: `M${pts.join('L')}Z`,
         fill: c,
         stroke: c,
-        "stroke-width": f1(lw),
-        "stroke-linejoin": "round",
+        'stroke-width': f1(lw),
+        'stroke-linejoin': 'round',
       });
     } else {
       const a = rand(-2.2, -0.9);
@@ -456,12 +456,12 @@ function garden(svg, defs, P) {
         for (const sd of [0.7, -0.7])
           d += `M${f1(px)} ${f1(py)}L${f1(px + Math.cos(a + sd) * s * 0.35)} ${f1(py + Math.sin(a + sd) * s * 0.35)}`;
       }
-      svg.node("path", {
+      svg.node('path', {
         d,
-        fill: "none",
+        fill: 'none',
         stroke: c,
-        "stroke-width": f1(lw * 1.4),
-        "stroke-linecap": "round",
+        'stroke-width': f1(lw * 1.4),
+        'stroke-linecap': 'round',
       });
     }
   }
@@ -469,10 +469,10 @@ function garden(svg, defs, P) {
 
 // Shared by all three: the period palette, the SVG, and the paper grain over the finished print.
 function print(draw) {
-  const { ground, fg, ink, gL } = groundScheme();
+  const {ground, fg, ink, gL} = groundScheme();
   // period inks: a little chalkier than the palette, plus a deep and a pale member so every design has its
   // navy-and-cream anchors
-  const mute = (c) => {
+  const mute = c => {
     const [L, C, H] = hexToOklch(c);
     return oklchToHex(L, C * 0.62, H);
   };
@@ -485,7 +485,7 @@ function print(draw) {
     light = oklchToHex(rand(0.93, 0.96), 0.025, H0 + rand(-20, 20));
   const cs = [...new Set(shuffle(fg).map(mute))];
   const all = [...cs, dark, light, ink];
-  const contrast = (c) =>
+  const contrast = c =>
     all.reduce((b, q) => (labDist(q, c) > labDist(b, c) ? q : b), all[0]);
   const P = {
     ground,
@@ -498,9 +498,9 @@ function print(draw) {
   };
 
   const svg = svgRoot(),
-    defs = add(svg, "defs", {});
+    defs = add(svg, 'defs', {});
   draw(svg, defs, P);
-  grain(svg, defs, gL > 0.5 ? "#000000" : "#ffffff", gL > 0.5 ? 0.1 : 0.07);
+  grain(svg, defs, gL > 0.5 ? '#000000' : '#ffffff', gL > 0.5 ? 0.1 : 0.07);
 }
 export const midCenturyRibbons = () => print(ribbons);
 export const midCenturyWaves = () => print(layers);

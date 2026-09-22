@@ -8,7 +8,7 @@ import {
   groundScheme,
   oneSide,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Gradient grid: a field of flat tiles bilinearly interpolated between four corner colors. A pure
 // color study — adjacent low-contrast steps blend into a smooth wash while staying crisply gridded.
 // The ground between the tiles is any palette hue at any lightness. The corners all sit on one side of its
@@ -21,7 +21,7 @@ export default function gradientGrid() {
     rows = clamp(Math.round((cols * ctx.H) / ctx.W), 5, 12),
     cw = ctx.W / cols,
     ch = ctx.H / rows;
-  const { ground, fg } = groundScheme(),
+  const {ground, fg} = groundScheme(),
     cs = oneSide(fg, ground);
   const c00 = cs[0],
     c10 = cs[1 % cs.length],

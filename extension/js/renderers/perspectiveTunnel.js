@@ -8,7 +8,7 @@ import {
   box,
   mix,
   CLIPS,
-} from "../utils.js";
+} from '../utils.js';
 // Perspective tunnel: concentric shapes shrinking by a fixed ratio toward an (often off-centre)
 // vanishing point, so the spacing tightens with depth — a receding tunnel. Optional per-ring twist
 // turns it into a spiral.
@@ -17,16 +17,16 @@ export default function perspectiveTunnel() {
   const vpx = rand(0.3, 0.7) * ctx.W,
     vpy = rand(0.3, 0.7) * ctx.H;
   const shape = pick([
-    "square",
-    "square",
-    "circle",
-    "hexagon",
-    "diamond",
-    "octagon",
+    'square',
+    'square',
+    'circle',
+    'hexagon',
+    'diamond',
+    'octagon',
   ]);
   const clip =
-    shape === "square" || shape === "circle" ? undefined : CLIPS[shape];
-  const radius = shape === "circle" ? "50%" : 0;
+    shape === 'square' || shape === 'circle' ? undefined : CLIPS[shape];
+  const radius = shape === 'circle' ? '50%' : 0;
   const layers = ri(16, 32),
     ratio = rand(0.82, 0.9);
   const twist = chance(0.5) ? rand(1, 6) * (chance(0.5) ? 1 : -1) : 0;

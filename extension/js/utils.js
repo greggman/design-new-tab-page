@@ -13,16 +13,16 @@ export const ctx = {
 /* ---------- random ---------- */
 export const rand = (a, b) => a + Math.random() * (b - a);
 export const ri = (a, b) => Math.floor(rand(a, b + 1));
-export const chance = (p) => Math.random() < p;
-export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+export const chance = p => Math.random() < p;
+export const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 export const choice = pick;
-export const wpick = (pairs) => {
+export const wpick = pairs => {
   const t = pairs.reduce((s, x) => s + x[1], 0);
   let r = Math.random() * t;
   for (const [v, w] of pairs) if ((r -= w) <= 0) return v;
   return pairs[0][0];
 };
-export const shuffle = (a) => {
+export const shuffle = a => {
   a = a.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = ri(0, i);
@@ -43,7 +43,7 @@ export const GRID_ORDERS = {
   random: () => Math.random(),
   edgesInH: (X, Y, W) => W / 2 - Math.abs(X),
   edgesInV: (X, Y, W, H) => H / 2 - Math.abs(Y),
-  centreOutH: (X) => Math.abs(X),
+  centreOutH: X => Math.abs(X),
   centreOutV: (X, Y) => Math.abs(Y),
   radialOut: (X, Y) => Math.hypot(X, Y),
   radialIn: (X, Y) => -Math.hypot(X, Y),
@@ -58,9 +58,9 @@ export const GRID_ORDERS = {
   quadrantsOut: Q,
   quadrantsIn: (X, Y, W, H) => -Q(X, Y, W, H),
 };
-const GRID_ORDER_WEIGHTS = Object.keys(GRID_ORDERS).map((k) => [
+const GRID_ORDER_WEIGHTS = Object.keys(GRID_ORDERS).map(k => [
   k,
-  k === "random" ? 3 : 1,
+  k === 'random' ? 3 : 1,
 ]);
 
 // Visit every cell of a cols×rows grid in reveal order, as fn(c, r, rank, t): rank 0…n−1 in visiting order, t 0…1 the
@@ -84,7 +84,7 @@ export function grid(
   cols,
   rows,
   fn,
-  { dur = 0.8, order = wpick(GRID_ORDER_WEIGHTS), jitter = 0.12 } = {},
+  {dur = 0.8, order = wpick(GRID_ORDER_WEIGHTS), jitter = 0.12} = {},
 ) {
   const key = GRID_ORDERS[order],
     W = ctx.W || 1,
@@ -94,7 +94,7 @@ export function grid(
     for (let c = 0; c < cols; c++) {
       const x = (c + 0.5) / cols,
         y = (r + 0.5) / rows;
-      cells.push({ c, r, k: key((x - 0.5) * W, (y - 0.5) * H, W, H) });
+      cells.push({c, r, k: key((x - 0.5) * W, (y - 0.5) * H, W, H)});
     }
   let lo = Infinity,
     hi = -Infinity;
@@ -121,14 +121,14 @@ export function grid(
 // increasing key.
 export const RANGE_ORDERS = {
   random: () => Math.random(),
-  forward: (u) => u,
-  backward: (u) => -u,
-  edgesIn: (u) => 0.5 - Math.abs(u - 0.5),
-  centreOut: (u) => Math.abs(u - 0.5),
+  forward: u => u,
+  backward: u => -u,
+  edgesIn: u => 0.5 - Math.abs(u - 0.5),
+  centreOut: u => Math.abs(u - 0.5),
 };
-const RANGE_ORDER_WEIGHTS = Object.keys(RANGE_ORDERS).map((k) => [
+const RANGE_ORDER_WEIGHTS = Object.keys(RANGE_ORDERS).map(k => [
   k,
-  k === "random" ? 2 : 1,
+  k === 'random' ? 2 : 1,
 ]);
 
 // grid()'s 1-D sibling: a drop-in for `for (let i = start; i < end; i++)` that visits every i in reveal order, as
@@ -139,13 +139,13 @@ export function rrange(
   start,
   end,
   fn,
-  { dur = 0.8, order = wpick(RANGE_ORDER_WEIGHTS), jitter = 0.12 } = {},
+  {dur = 0.8, order = wpick(RANGE_ORDER_WEIGHTS), jitter = 0.12} = {},
 ) {
   const key = RANGE_ORDERS[order],
     n = end - start,
     items = [];
   for (let i = start; i < end; i++)
-    items.push({ i, k: key(n > 1 ? (i - start) / (n - 1) : 0.5) });
+    items.push({i, k: key(n > 1 ? (i - start) / (n - 1) : 0.5)});
   let lo = Infinity,
     hi = -Infinity;
   for (const e of items) {
@@ -167,14 +167,14 @@ export function rrange(
     ctx.cellDelay = outer;
   }
 }
-export const safe = (fn) => {
+export const safe = fn => {
   try {
     fn();
   } catch (e) {
-    console.warn("layer skipped:", e);
+    console.warn('layer skipped:', e);
   }
 };
-export const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
+export const range = (n, fn) => Array.from({length: n}, (_, i) => fn(i));
 
 /* ---------- color ---------- */
 export function hslToHex(h, s, l) {
@@ -183,31 +183,31 @@ export function hslToHex(h, s, l) {
   l /= 100;
   l = clamp(l, 0, 1);
   s = clamp(s, 0, 1);
-  const k = (n) => (n + h / 30) % 12,
+  const k = n => (n + h / 30) % 12,
     a = s * Math.min(l, 1 - l);
-  const f = (n) =>
+  const f = n =>
     l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-  const to = (x) =>
+  const to = x =>
     Math.round(255 * x)
       .toString(16)
-      .padStart(2, "0");
+      .padStart(2, '0');
   return `#${to(f(0))}${to(f(8))}${to(f(4))}`;
 }
-export const hexToRgb = (h) => {
-  h = h.replace("#", "");
+export const hexToRgb = h => {
+  h = h.replace('#', '');
   if (h.length === 3)
     h = h
-      .split("")
-      .map((c) => c + c)
-      .join("");
-  return [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16));
+      .split('')
+      .map(c => c + c)
+      .join('');
+  return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16));
 };
 export const mix = (a, b, t) =>
   `#${hexToRgb(a)
     .map((v, i) => Math.round(v + (hexToRgb(b)[i] - v) * t))
-    .map((v) => v.toString(16).padStart(2, "0"))
-    .join("")}`;
-export const lum = (hex) => {
+    .map(v => v.toString(16).padStart(2, '0'))
+    .join('')}`;
+export const lum = hex => {
   const [r, g, b] = hexToRgb(hex);
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 };
@@ -215,13 +215,13 @@ export const lum = (hex) => {
 // If the random pair is too close in value, push them apart so two-tone patterns stay legible.
 export function contrastPair(colors) {
   const s = shuffle(colors);
-  let c1 = s[0],
+  const c1 = s[0],
     c2 = s[1] || s[0];
   let a = lum(c1) >= lum(c2) ? c1 : c2,
     b = a === c1 ? c2 : c1;
   if (lum(a) - lum(b) < 0.3) {
-    a = mix(a, "#ffffff", 0.4);
-    b = mix(b, "#000000", 0.4);
+    a = mix(a, '#ffffff', 0.4);
+    b = mix(b, '#000000', 0.4);
   }
   return [a, b];
 }
@@ -236,9 +236,9 @@ export function contrastPair(colors) {
 // Sampling a curve and joining the samples with `L` draws a visible polygon — the reason flow field's
 // streamlines and Blobs' spirals both read as vector segments rather than curves.
 export function smoothPath(pts) {
-  const f = (v) => v.toFixed(1);
+  const f = v => v.toFixed(1);
   if (pts.length < 3)
-    return pts.map((q, i) => `${i ? "L" : "M"}${f(q[0])} ${f(q[1])}`).join(" ");
+    return pts.map((q, i) => `${i ? 'L' : 'M'}${f(q[0])} ${f(q[1])}`).join(' ');
   let d = `M ${f(pts[0][0])} ${f(pts[0][1])}`;
   for (let i = 1; i < pts.length - 1; i++)
     d += ` Q ${f(pts[i][0])} ${f(pts[i][1])} ${f((pts[i][0] + pts[i + 1][0]) / 2)} ${f((pts[i][1] + pts[i + 1][1]) / 2)}`;
@@ -256,7 +256,7 @@ export function smoothPath(pts) {
 // OKLab distance between two colours. It counts a lightness difference and a hue/chroma difference together,
 // so contrast can come from either — a mid-grey ground can carry a colour of the same lightness if the hue
 // is different enough, and a muted ground can carry its own hue if the lightness is.
-const _lab = (hex) => {
+const _lab = hex => {
   const [L, C, H] = hexToOklch(hex),
     h = (H * Math.PI) / 180;
   return [L, C * Math.cos(h), C * Math.sin(h)];
@@ -273,10 +273,10 @@ export const labDist = (x, y) => {
 // the move creates are dropped.
 export function readable(colors, base, minDist = 0.2) {
   const [bL] = hexToOklch(base);
-  const fix = (c) => {
+  const fix = c => {
     if (labDist(c, base) >= minDist) return c;
     const [L, C, H] = hexToOklch(c);
-    const toward = (dir) => {
+    const toward = dir => {
       for (let s = 0.04; s <= 1; s += 0.03) {
         const nL = bL + dir * s;
         if (nL < 0.04 || nL > 0.985) return null;
@@ -294,11 +294,11 @@ export function readable(colors, base, minDist = 0.2) {
       return null;
     };
     const side = L === bL ? (bL < 0.55 ? 1 : -1) : Math.sign(L - bL);
-    return toward(side) || toward(-side) || (bL < 0.55 ? "#ffffff" : "#000000");
+    return toward(side) || toward(-side) || (bL < 0.55 ? '#ffffff' : '#000000');
   };
   const out = [];
   for (const c of colors.map(fix))
-    if (out.every((o) => labDist(o, c) >= 0.06)) out.push(c);
+    if (out.every(o => labDist(o, c) >= 0.06)) out.push(c);
   return out;
 }
 
@@ -316,7 +316,7 @@ export function oneSide(colors, base, minL = 0.2) {
     [1, 0.97 - bL],
     [-1, bL - 0.06],
   ].filter(([, room]) => room >= minL + 0.08);
-  const cost = (s) =>
+  const cost = s =>
     lch.reduce((t, [L]) => t + Math.max(0, minL - s * (L - bL)), 0);
   const [s, room] =
     sides.sort((p, q) => cost(p[0]) - cost(q[0]))[0] ??
@@ -347,7 +347,7 @@ export function oneSide(colors, base, minL = 0.2) {
 //   ink    — a line colour. Thin strokes need LIGHTNESS contrast specifically — a hue difference that carries
 //            a filled shape vanishes in a one-pixel line — so this is always far from the ground in lightness.
 //   soft   — ink eased a little toward the ground, for outlines that shouldn't shout.
-export function groundScheme({ minDist = 0.2, paint = true } = {}) {
+export function groundScheme({minDist = 0.2, paint = true} = {}) {
   const src = [...new Set([ctx.P.accent, ...ctx.P.colors])];
   const [, C0, H] = hexToOklch(pick(src));
   // uniform over the whole range, except for dark-mode users: mostly the darker half (see prefersDark)
@@ -377,104 +377,104 @@ export function groundScheme({ minDist = 0.2, paint = true } = {}) {
     H,
   );
   if (paint && ctx.root) ctx.root.style.background = ground;
-  return { ground, fg, ink, soft: mix(ink, ground, 0.3), gL };
+  return {ground, fg, ink, soft: mix(ink, ground, 0.3), gL};
 }
 
 export const CURATED = [
   {
-    name: "BAUHAUS",
-    bg: "#ece6d6",
-    ink: "#1c1a17",
-    colors: ["#d6402c", "#1f4e9b", "#e8b923"],
-    accent: "#d6402c",
+    name: 'BAUHAUS',
+    bg: '#ece6d6',
+    ink: '#1c1a17',
+    colors: ['#d6402c', '#1f4e9b', '#e8b923'],
+    accent: '#d6402c',
     dark: false,
   },
   {
-    name: "MID-CENTURY",
-    bg: "#efe7d3",
-    ink: "#2a2620",
-    colors: ["#d98b3a", "#2f7e7e", "#c75b39", "#3c5a4a"],
-    accent: "#c75b39",
+    name: 'MID-CENTURY',
+    bg: '#efe7d3',
+    ink: '#2a2620',
+    colors: ['#d98b3a', '#2f7e7e', '#c75b39', '#3c5a4a'],
+    accent: '#c75b39',
     dark: false,
   },
   {
-    name: "SWISS",
-    bg: "#f3f1ec",
-    ink: "#111111",
-    colors: ["#e0301e", "#111111", "#8a8a8a"],
-    accent: "#e0301e",
+    name: 'SWISS',
+    bg: '#f3f1ec',
+    ink: '#111111',
+    colors: ['#e0301e', '#111111', '#8a8a8a'],
+    accent: '#e0301e',
     dark: false,
   },
   {
-    name: "RISO",
-    bg: "#f4ece4",
-    ink: "#33312e",
-    colors: ["#ef6ea0", "#3f72c9", "#f2c14e"],
-    accent: "#ef6ea0",
+    name: 'RISO',
+    bg: '#f4ece4',
+    ink: '#33312e',
+    colors: ['#ef6ea0', '#3f72c9', '#f2c14e'],
+    accent: '#ef6ea0',
     dark: false,
   },
   {
-    name: "MIDNIGHT",
-    bg: "#10172a",
-    ink: "#e7ecf5",
-    colors: ["#e8b04b", "#ef6f5b", "#39a8a0", "#6f7fd1"],
-    accent: "#e8b04b",
+    name: 'MIDNIGHT',
+    bg: '#10172a',
+    ink: '#e7ecf5',
+    colors: ['#e8b04b', '#ef6f5b', '#39a8a0', '#6f7fd1'],
+    accent: '#e8b04b',
     dark: true,
   },
   {
-    name: "FOREST",
-    bg: "#1d2620",
-    ink: "#e8ead8",
-    colors: ["#9bbf6a", "#3f7d56", "#e0b13e", "#cf7d4a"],
-    accent: "#e0b13e",
+    name: 'FOREST',
+    bg: '#1d2620',
+    ink: '#e8ead8',
+    colors: ['#9bbf6a', '#3f7d56', '#e0b13e', '#cf7d4a'],
+    accent: '#e0b13e',
     dark: true,
   },
   {
-    name: "SUNSET",
-    bg: "#2a1430",
-    ink: "#f6e7d8",
-    colors: ["#ff7a59", "#ffb347", "#d34b8f", "#7b4fb0"],
-    accent: "#ffb347",
+    name: 'SUNSET',
+    bg: '#2a1430',
+    ink: '#f6e7d8',
+    colors: ['#ff7a59', '#ffb347', '#d34b8f', '#7b4fb0'],
+    accent: '#ffb347',
     dark: true,
   },
   {
-    name: "CORAL/TEAL",
-    bg: "#f0ece2",
-    ink: "#22302f",
-    colors: ["#ff6f61", "#0d8a8a", "#ffc14d", "#1f3b3a"],
-    accent: "#ff6f61",
+    name: 'CORAL/TEAL',
+    bg: '#f0ece2',
+    ink: '#22302f',
+    colors: ['#ff6f61', '#0d8a8a', '#ffc14d', '#1f3b3a'],
+    accent: '#ff6f61',
     dark: false,
   },
   {
-    name: "PLUM",
-    bg: "#f2e9ee",
-    ink: "#2c1d2a",
-    colors: ["#7a3b69", "#c9617e", "#e8a05a", "#3d5a80"],
-    accent: "#c9617e",
+    name: 'PLUM',
+    bg: '#f2e9ee',
+    ink: '#2c1d2a',
+    colors: ['#7a3b69', '#c9617e', '#e8a05a', '#3d5a80'],
+    accent: '#c9617e',
     dark: false,
   },
   {
-    name: "COBALT",
-    bg: "#0e1b3a",
-    ink: "#e6ecff",
-    colors: ["#ffd23f", "#ff5964", "#3ad0c8", "#ffffff"],
-    accent: "#ffd23f",
+    name: 'COBALT',
+    bg: '#0e1b3a',
+    ink: '#e6ecff',
+    colors: ['#ffd23f', '#ff5964', '#3ad0c8', '#ffffff'],
+    accent: '#ffd23f',
     dark: true,
   },
   {
-    name: "EMBER",
-    bg: "#1a1413",
-    ink: "#f3e3d0",
-    colors: ["#e8552d", "#f2a541", "#7a9e7e", "#d8c39a"],
-    accent: "#e8552d",
+    name: 'EMBER',
+    bg: '#1a1413',
+    ink: '#f3e3d0',
+    colors: ['#e8552d', '#f2a541', '#7a9e7e', '#d8c39a'],
+    accent: '#e8552d',
     dark: true,
   },
   {
-    name: "ICE",
-    bg: "#eef3f6",
-    ink: "#1f2d3a",
-    colors: ["#3a6ea5", "#6fb1c4", "#c0d6df", "#27384a"],
-    accent: "#ef8354",
+    name: 'ICE',
+    bg: '#eef3f6',
+    ink: '#1f2d3a',
+    colors: ['#3a6ea5', '#6fb1c4', '#c0d6df', '#27384a'],
+    accent: '#ef8354',
     dark: false,
   },
 ];
@@ -482,12 +482,12 @@ export const CURATED = [
 // Dark-mode users get dark grounds more often — never exclusively, since plenty of designs are at their best on
 // light paper — so a new tab mostly doesn't flash bright at them. Light-mode users stay unbiased.
 export const prefersDark = () =>
-  globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+  globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 const DARK_LEAN = 0.78; // share of dark grounds for dark-mode users
 
 export function generatedPalette() {
   const baseH = ri(0, 359),
-    scheme = pick(["analog", "comp", "triad", "split", "tetrad"]);
+    scheme = pick(['analog', 'comp', 'triad', 'split', 'tetrad']);
   const hues = {
     analog: [baseH, baseH + 30, baseH - 30, baseH + 60],
     comp: [baseH, baseH + 180, baseH + 20, baseH + 200],
@@ -526,7 +526,7 @@ export function generatedPalette() {
       ? hslToHex(baseH + ri(-20, 20), rand(18, 35), rand(8, 14))
       : hslToHex(baseH + ri(-20, 20), rand(12, 28), rand(91, 96)),
     ink: dark ? hslToHex(baseH, 12, 90) : hslToHex(baseH, 20, 12),
-    colors: hues.map((h) => hslToHex(h, rand(...m[0]), rand(...m[1]))),
+    colors: hues.map(h => hslToHex(h, rand(...m[0]), rand(...m[1]))),
     accent: hslToHex(baseH + 180, rand(78, 92), dark ? 58 : 52),
     dark,
   };
@@ -534,10 +534,10 @@ export function generatedPalette() {
 const curated = () => {
   if (!prefersDark()) return pick(CURATED);
   const dark = chance(DARK_LEAN);
-  return pick(CURATED.filter((p) => p.dark === dark));
+  return pick(CURATED.filter(p => p.dark === dark));
 };
 export const makePalette = () =>
-  chance(0.5) ? { ...curated() } : generatedPalette();
+  chance(0.5) ? {...curated()} : generatedPalette();
 
 /* ---------- OKLCH (perceptually-uniform color) ----------
    OKLCH is what CSS Color 4 exposes as oklch(L C H). We generate palettes in this space because, unlike
@@ -546,9 +546,9 @@ export const makePalette = () =>
    the math here and emit sRGB hex so the rest of the code (mix/lum/renderers) is unchanged. Coefficients
    are Björn Ottosson's. Out-of-gamut colors are mapped in by reducing chroma at constant L and H — the
    same strategy the CSS engine uses for oklch(). */
-const _srgbToLinear = (c) =>
+const _srgbToLinear = c =>
   c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-const _linearToSrgb = (c) =>
+const _linearToSrgb = c =>
   c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
 function _linearToOklab(r, g, b) {
   const l = Math.cbrt(
@@ -582,9 +582,9 @@ function _oklabToLinear(L, a, b) {
 }
 // hex → [L (0–1), C (≈0–0.37), H (0–360°)]
 export function hexToOklch(hex) {
-  const [r, g, b] = hexToRgb(hex).map((v) => _srgbToLinear(v / 255));
+  const [r, g, b] = hexToRgb(hex).map(v => _srgbToLinear(v / 255));
   const [L, a, bb] = _linearToOklab(r, g, b);
-  let H = (Math.atan2(bb, a) * 180) / Math.PI;
+  const H = (Math.atan2(bb, a) * 180) / Math.PI;
   return [L, Math.hypot(a, bb), H < 0 ? H + 360 : H];
 }
 const _inGamut = ([r, g, b]) =>
@@ -598,7 +598,7 @@ const _inGamut = ([r, g, b]) =>
 export function oklchToHex(L, C, H) {
   L = clamp(L, 0, 1);
   const hr = (H * Math.PI) / 180,
-    lin = (c) => _oklabToLinear(L, c * Math.cos(hr), c * Math.sin(hr));
+    lin = c => _oklabToLinear(L, c * Math.cos(hr), c * Math.sin(hr));
   let lo = 0,
     hi = Math.max(0, C);
   if (!_inGamut(lin(hi))) {
@@ -608,17 +608,17 @@ export function oklchToHex(L, C, H) {
       else hi = mid;
     }
   } else lo = hi;
-  const to = (x) =>
+  const to = x =>
     Math.round(clamp(_linearToSrgb(clamp(x, 0, 1)), 0, 1) * 255)
       .toString(16)
-      .padStart(2, "0");
+      .padStart(2, '0');
   const [r, g, b] = lin(lo);
   return `#${to(r)}${to(g)}${to(b)}`;
 }
 
 // Inverse of hslToHex: returns [h(0-360), s(0-100), l(0-100)] for a hex color.
 export function hexToHsl(hex) {
-  const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
+  const [r, g, b] = hexToRgb(hex).map(v => v / 255);
   const max = Math.max(r, g, b),
     min = Math.min(r, g, b),
     d = max - min;
@@ -654,15 +654,15 @@ export function paletteFromBase(hex) {
   // below is what keeps a multi-hue scheme looking curated rather than like a clown palette.
   const fan = (a, b, k) =>
     Array.from(
-      { length: k },
+      {length: k},
       (_, i) => a + (b - a) * (k === 1 ? 0.5 : i / (k - 1)),
     );
   const d = () => choice([1, -1]);
   const [schemeName, schemeFn] = wpick([
-    [["ANALOG", () => fan(-rand(20, 40), rand(20, 55), ri(3, 5))], 3], // tight arc
+    [['ANALOG', () => fan(-rand(20, 40), rand(20, 55), ri(3, 5))], 3], // tight arc
     [
       [
-        "SWEEP",
+        'SWEEP',
         () => {
           const s = d() * rand(70, 150),
             o = rand(0, 1);
@@ -673,22 +673,22 @@ export function paletteFromBase(hex) {
     ], // wide arc through base
     [
       [
-        "COMPLEMENT",
+        'COMPLEMENT',
         () => [0, d() * rand(15, 35), d() * rand(20, 50), rand(155, 200)],
       ],
       2.5,
     ], // 3 near-base + a teal/green jump
     [
-      ["SPLIT", () => [0, d() * rand(18, 40), rand(150, 172), rand(188, 212)]],
+      ['SPLIT', () => [0, d() * rand(18, 40), rand(150, 172), rand(188, 212)]],
       1.6,
     ], // base + green + teal
-    [["WARM", () => [0, rand(35, 70), rand(75, 110), rand(115, 150)]], 2], // purple→red→orange→gold
+    [['WARM', () => [0, rand(35, 70), rand(75, 110), rand(115, 150)]], 2], // purple→red→orange→gold
     [
-      ["TRIAD", () => [0, d() * rand(18, 40), rand(110, 140), rand(225, 250)]],
+      ['TRIAD', () => [0, d() * rand(18, 40), rand(110, 140), rand(225, 250)]],
       1.2,
     ], // base + green + orange
   ]);
-  const hues = schemeFn().map((o) => bH + o);
+  const hues = schemeFn().map(o => bH + o);
   const n = hues.length;
 
   // value ramp — a light (cream/pastel), a dark, and mids — SHUFFLED across the hues so brightness
@@ -756,43 +756,43 @@ export function paletteFromBase(hex) {
 // typically pass it bare). Returns a normalized '#rrggbb' string, or null if not a valid hex.
 export function normalizeHex(v) {
   if (!v) return null;
-  let h = v.trim().replace(/^#/, "");
+  let h = v.trim().replace(/^#/, '');
   if (/^[0-9a-f]{3}$/i.test(h))
     h = h
-      .split("")
-      .map((c) => c + c)
-      .join("");
+      .split('')
+      .map(c => c + c)
+      .join('');
   return /^[0-9a-f]{6}$/i.test(h) ? `#${h.toLowerCase()}` : null;
 }
 
 /* ---------- clip-path shapes ---------- */
 export const CLIPS = {
-  triangle: "polygon(50% 0%,100% 100%,0% 100%)",
-  diamond: "polygon(50% 0%,100% 50%,50% 100%,0% 50%)",
-  pentagon: "polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%)",
-  hexagon: "polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)",
+  triangle: 'polygon(50% 0%,100% 100%,0% 100%)',
+  diamond: 'polygon(50% 0%,100% 50%,50% 100%,0% 50%)',
+  pentagon: 'polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%)',
+  hexagon: 'polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)',
   octagon:
-    "polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%)",
-  star: "polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)",
+    'polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%)',
+  star: 'polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)',
   cross:
-    "polygon(35% 0%,65% 0%,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0% 65%,0% 35%,35% 35%)",
-  chevron: "polygon(0% 0%,50% 50%,100% 0%,100% 35%,50% 85%,0% 35%)",
-  kite: "polygon(50% 0%,100% 40%,50% 100%,0% 40%)",
-  parallelogram: "polygon(25% 0%,100% 0%,75% 100%,0% 100%)",
-  trapezoid: "polygon(20% 0%,80% 0%,100% 100%,0% 100%)",
+    'polygon(35% 0%,65% 0%,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0% 65%,0% 35%,35% 35%)',
+  chevron: 'polygon(0% 0%,50% 50%,100% 0%,100% 35%,50% 85%,0% 35%)',
+  kite: 'polygon(50% 0%,100% 40%,50% 100%,0% 40%)',
+  parallelogram: 'polygon(25% 0%,100% 0%,75% 100%,0% 100%)',
+  trapezoid: 'polygon(20% 0%,80% 0%,100% 100%,0% 100%)',
 };
 export const POLY = [
-  "triangle",
-  "diamond",
-  "pentagon",
-  "hexagon",
-  "octagon",
-  "star",
-  "cross",
-  "chevron",
-  "kite",
-  "parallelogram",
-  "trapezoid",
+  'triangle',
+  'diamond',
+  'pentagon',
+  'hexagon',
+  'octagon',
+  'star',
+  'cross',
+  'chevron',
+  'kite',
+  'parallelogram',
+  'trapezoid',
 ];
 
 /* ---------- focal points ---------- */
@@ -804,17 +804,17 @@ export const loosePt = () => [
   choice([0.25, 0.33, 0.5, 0.67, 0.75]) * ctx.W,
   choice([0.25, 0.33, 0.5, 0.67, 0.75]) * ctx.H,
 ];
-export const blendMode = () => (ctx.P && ctx.P.dark ? "screen" : "multiply");
+export const blendMode = () => (ctx.P && ctx.P.dark ? 'screen' : 'multiply');
 
 /* ---------- element factory ---------- */
 export function el(style, t0, t1, anim = true) {
-  const d = document.createElement("div");
-  d.className = "piece";
+  const d = document.createElement('div');
+  d.className = 'piece';
   Object.assign(d.style, style);
   if (anim && t1) {
-    d.style.setProperty("--t0", t0 || "scale(.85)");
-    d.style.setProperty("--t1", t1);
-    d.style.setProperty("--op", String(style.opacity ?? 1));
+    d.style.setProperty('--t0', t0 || 'scale(.85)');
+    d.style.setProperty('--t1', t1);
+    d.style.setProperty('--op', String(style.opacity ?? 1));
     d.style.transform = t1;
     d.style.animation = `fin .55s cubic-bezier(.2,.7,.25,1) ${(ctx.cellDelay ?? Math.min(ctx.idx * 0.006, 0.4)).toFixed(3)}s both`;
   } else if (t1) d.style.transform = t1;
@@ -836,7 +836,7 @@ export function group(style, t0, t1, fn) {
    do well. svgRoot() appends a full-canvas <svg> that scales with #art; node(tag, attrs) adds a child.
    Each visual child reveals with its own staggered fade (via the `fin` keyframe, opacity only) so the
    design cascades in like the div renderers instead of appearing whole. */
-const SVGNS = "http://www.w3.org/2000/svg";
+const SVGNS = 'http://www.w3.org/2000/svg';
 const SVG_VIS = {
   path: 1,
   circle: 1,
@@ -846,19 +846,19 @@ const SVG_VIS = {
   polyline: 1,
   rect: 1,
 };
-const SVG_DRAW = { path: 1, line: 1, polyline: 1, polygon: 1 }; // shapes that support a stroke draw-on
+const SVG_DRAW = {path: 1, line: 1, polyline: 1, polygon: 1}; // shapes that support a stroke draw-on
 export function svgRoot() {
-  const s = document.createElementNS(SVGNS, "svg");
-  s.setAttribute("class", "piece"); // compose() counts .piece to tell whether a renderer drew anything
-  s.setAttribute("viewBox", `0 0 ${ctx.W} ${ctx.H}`);
-  s.setAttribute("preserveAspectRatio", "none");
+  const s = document.createElementNS(SVGNS, 'svg');
+  s.setAttribute('class', 'piece'); // compose() counts .piece to tell whether a renderer drew anything
+  s.setAttribute('viewBox', `0 0 ${ctx.W} ${ctx.H}`);
+  s.setAttribute('preserveAspectRatio', 'none');
   Object.assign(s.style, {
-    position: "absolute",
-    left: "0px",
-    top: "0px",
+    position: 'absolute',
+    left: '0px',
+    top: '0px',
     width: `${ctx.W}px`,
     height: `${ctx.H}px`,
-    overflow: "visible",
+    overflow: 'visible',
   });
   ctx.root.appendChild(s);
   ctx.idx++;
@@ -866,13 +866,13 @@ export function svgRoot() {
   // is drawn as two butt ends — a V-notch at the corner the outline started from — instead of a mitred corner.
   // The dash exists only to animate the draw-on below, so strip it once that animation has finished and the
   // shape closes properly. One delegated listener on the root rather than one per shape.
-  s.addEventListener("animationend", (ev) => {
-    if (ev.animationName !== "draw") return;
+  s.addEventListener('animationend', ev => {
+    if (ev.animationName !== 'draw') return;
     const t = ev.target;
-    t.style.animation = "";
-    t.style.strokeDasharray = "";
-    t.style.strokeDashoffset = "";
-    t.removeAttribute("pathLength");
+    t.style.animation = '';
+    t.style.strokeDasharray = '';
+    t.style.strokeDashoffset = '';
+    t.removeAttribute('pathLength');
   });
   let n = 0;
   s.node = (tag, attrs, parent = s) => {
@@ -885,19 +885,19 @@ export function svgRoot() {
       // stroked line art (no fill) draws itself on; everything else fades in — both staggered.
       const stroked =
         attrs.stroke &&
-        (tag === "line" || tag === "polyline" || attrs.fill === "none") &&
+        (tag === 'line' || tag === 'polyline' || attrs.fill === 'none') &&
         SVG_DRAW[tag];
       if (stroked) {
-        e.setAttribute("pathLength", "1");
-        e.style.strokeDasharray = "1 1";
-        e.style.strokeDashoffset = "1";
+        e.setAttribute('pathLength', '1');
+        e.style.strokeDasharray = '1 1';
+        e.style.strokeDashoffset = '1';
         e.style.animation = `draw .6s ease ${delay}s both`;
       } else {
-        e.style.setProperty("--t0", "none");
-        e.style.setProperty("--t1", "none");
+        e.style.setProperty('--t0', 'none');
+        e.style.setProperty('--t1', 'none');
         e.style.setProperty(
-          "--op",
-          attrs.opacity != null ? String(attrs.opacity) : "1",
+          '--op',
+          attrs.opacity != null ? String(attrs.opacity) : '1',
         );
         e.style.animation = `fin .45s cubic-bezier(.2,.7,.25,1) ${delay}s both`;
       }
@@ -927,36 +927,36 @@ export function box({
       top: `${y}px`,
       width: `${w}px`,
       height: `${h}px`,
-      background: color || "transparent",
-      borderRadius: typeof radius === "number" ? `${radius}px` : radius,
+      background: color || 'transparent',
+      borderRadius: typeof radius === 'number' ? `${radius}px` : radius,
       opacity,
-      mixBlendMode: blend || "normal",
+      mixBlendMode: blend || 'normal',
       zIndex: z,
-      clipPath: clip || "none",
-      border: border || "none",
+      clipPath: clip || 'none',
+      border: border || 'none',
     },
     `translate(-50%,-50%) rotate(${rot}deg) scale(.82)`,
     `translate(-50%,-50%) rotate(${rot}deg)`,
   );
 }
-export const circle = (o) => box({ ...o, radius: "50%" });
-export const ring = ({ x, y, d, w, color, z = 1 }) =>
-  box({ x, y, w: d, h: d, radius: "50%", border: `${w}px solid ${color}`, z });
-export const wedge = ({ x, y, r, color, start = 0, sweep = 90, z = 1 }) =>
+export const circle = o => box({...o, radius: '50%'});
+export const ring = ({x, y, d, w, color, z = 1}) =>
+  box({x, y, w: d, h: d, radius: '50%', border: `${w}px solid ${color}`, z});
+export const wedge = ({x, y, r, color, start = 0, sweep = 90, z = 1}) =>
   el(
     {
       left: `${x}px`,
       top: `${y}px`,
       width: `${r * 2}px`,
       height: `${r * 2}px`,
-      borderRadius: "50%",
+      borderRadius: '50%',
       zIndex: z,
       background: `conic-gradient(from ${start}deg, ${color} 0 ${sweep}deg, transparent ${sweep}deg)`,
     },
-    "translate(-50%,-50%) scale(.8)",
-    "translate(-50%,-50%)",
+    'translate(-50%,-50%) scale(.8)',
+    'translate(-50%,-50%)',
   );
-export const halfDisc = ({ x, y, r, color, rot = 0, z = 1 }) =>
+export const halfDisc = ({x, y, r, color, rot = 0, z = 1}) =>
   el(
     {
       left: `${x}px`,
@@ -970,9 +970,9 @@ export const halfDisc = ({ x, y, r, color, rot = 0, z = 1 }) =>
     `translate(-50%,-50%) rotate(${rot}deg) scale(.8)`,
     `translate(-50%,-50%) rotate(${rot}deg)`,
   );
-export const line = ({ x, y, len, rot, thick, color, z = 2 }) =>
-  box({ x, y, w: len, h: thick, color, rot, z });
-export const stripe = ({ x, y, w, h, rot, color, lw, gap }) =>
+export const line = ({x, y, len, rot, thick, color, z = 2}) =>
+  box({x, y, w: len, h: thick, color, rot, z});
+export const stripe = ({x, y, w, h, rot, color, lw, gap}) =>
   el(
     {
       left: `${x}px`,
@@ -987,7 +987,7 @@ export const stripe = ({ x, y, w, h, rot, color, lw, gap }) =>
 // Concentric rings around (x, y): a solid centre disc plus stroked SVG bands, each band one circle (or square)
 // whose stroke spans exactly that band — so nothing is stacked or overdrawn. The bands reveal via rrange(), so
 // they come in inside-out, outside-in, from the middle band, or scattered.
-export function rings({ x, y, r, colors, rw = null, square = false }) {
+export function rings({x, y, r, colors, rw = null, square = false}) {
   const inner = Math.max(6, Math.round(r * rand(0.08, 0.16)));
   const bands = [];
   let cur = inner,
@@ -995,7 +995,7 @@ export function rings({ x, y, r, colors, rw = null, square = false }) {
     g = 0;
   while (cur < r && g++ < 80) {
     const w = Math.max(3, rw || Math.round(r * rand(0.04, 0.1)));
-    bands.push({ mid: cur + w / 2, w, color: colors[i % colors.length] });
+    bands.push({mid: cur + w / 2, w, color: colors[i % colors.length]});
     cur += w;
     i++;
   }
@@ -1004,7 +1004,7 @@ export function rings({ x, y, r, colors, rw = null, square = false }) {
     svg = svgRoot();
   // shrink the full-canvas svg down to the rings' bounding square (√2 larger when a square is turned 45°)
   const B = rot ? R * Math.SQRT2 : R;
-  svg.setAttribute("viewBox", `${x - B} ${y - B} ${B * 2} ${B * 2}`);
+  svg.setAttribute('viewBox', `${x - B} ${y - B} ${B * 2} ${B * 2}`);
   Object.assign(svg.style, {
     left: `${x - B}px`,
     top: `${y - B}px`,
@@ -1012,33 +1012,30 @@ export function rings({ x, y, r, colors, rw = null, square = false }) {
     height: `${B * 2}px`,
     zIndex: 1,
   });
-  const g0 = rot
-    ? svg.node("g", { transform: `rotate(${rot} ${x} ${y})` })
-    : svg;
+  const g0 = rot ? svg.node('g', {transform: `rotate(${rot} ${x} ${y})`}) : svg;
   // strokes are 1px wider than their band so neighbours overlap by ½px, hiding anti-aliasing seams
   const draw = (rad, attrs) =>
     square
       ? svg.node(
-          "rect",
-          { x: x - rad, y: y - rad, width: rad * 2, height: rad * 2, ...attrs },
+          'rect',
+          {x: x - rad, y: y - rad, width: rad * 2, height: rad * 2, ...attrs},
           g0,
         )
-      : svg.node("circle", { cx: x, cy: y, r: rad, ...attrs }, g0);
+      : svg.node('circle', {cx: x, cy: y, r: rad, ...attrs}, g0);
   rrange(
     0,
     bands.length + 1,
-    (k) => {
-      if (k === 0)
-        return draw(inner + 0.5, { fill: colors[i % colors.length] });
+    k => {
+      if (k === 0) return draw(inner + 0.5, {fill: colors[i % colors.length]});
       const b = bands[k - 1];
-      draw(b.mid, { fill: "none", stroke: b.color, "stroke-width": b.w + 1 });
+      draw(b.mid, {fill: 'none', stroke: b.color, 'stroke-width': b.w + 1});
     },
-    { dur: 0.5 },
+    {dur: 0.5},
   );
   return svg;
 }
-export function nested({ x, y, r, clip, colors, layers = 4, rot = 0 }) {
-  times(layers, (i) => {
+export function nested({x, y, r, clip, colors, layers = 4, rot = 0}) {
+  times(layers, i => {
     const s = r * 2 * (1 - i / (layers + 0.5));
     box({
       x,
@@ -1060,17 +1057,17 @@ export function shape(x, y, size, pool, opts = {}) {
   const k =
     opts.kind ||
     pick([
-      "circle",
-      "ring",
-      "donut",
-      "square",
-      "half",
-      "wedge",
-      "rings",
+      'circle',
+      'ring',
+      'donut',
+      'square',
+      'half',
+      'wedge',
+      'rings',
       ...POLY,
     ]);
   switch (k) {
-    case "circle":
+    case 'circle':
       return circle({
         x,
         y,
@@ -1080,10 +1077,10 @@ export function shape(x, y, size, pool, opts = {}) {
         blend: opts.blend,
         opacity: opts.opacity,
       });
-    case "ring":
-      return ring({ x, y, d: size, w: size * rand(0.1, 0.2), color: col });
-    case "donut":
-      circle({ x, y, w: size, h: size, color: col, blend: opts.blend });
+    case 'ring':
+      return ring({x, y, d: size, w: size * rand(0.1, 0.2), color: col});
+    case 'donut':
+      circle({x, y, w: size, h: size, color: col, blend: opts.blend});
       return circle({
         x,
         y,
@@ -1092,7 +1089,7 @@ export function shape(x, y, size, pool, opts = {}) {
         color: ctx.P.bg,
         z: 2,
       });
-    case "square":
+    case 'square':
       return box({
         x,
         y,
@@ -1103,9 +1100,9 @@ export function shape(x, y, size, pool, opts = {}) {
         blend: opts.blend,
         opacity: opts.opacity,
       });
-    case "half":
-      return halfDisc({ x, y, r, color: col, rot });
-    case "wedge":
+    case 'half':
+      return halfDisc({x, y, r, color: col, rot});
+    case 'wedge':
       return wedge({
         x,
         y,
@@ -1114,7 +1111,7 @@ export function shape(x, y, size, pool, opts = {}) {
         start: rot,
         sweep: choice([60, 90, 120, 180, 270]),
       });
-    case "rings":
+    case 'rings':
       return rings({
         x,
         y,
@@ -1122,12 +1119,12 @@ export function shape(x, y, size, pool, opts = {}) {
         colors: shuffle([col, ...pool]),
         rw: Math.max(3, size * 0.08),
       });
-    case "nested":
+    case 'nested':
       return nested({
         x,
         y,
         r,
-        clip: CLIPS[pick(["triangle", "diamond", "hexagon", "pentagon"])],
+        clip: CLIPS[pick(['triangle', 'diamond', 'hexagon', 'pentagon'])],
         colors: shuffle([col, ...pool]),
         layers: ri(3, 5),
         rot,
@@ -1148,7 +1145,7 @@ export function shape(x, y, size, pool, opts = {}) {
 }
 
 /* ---------- backgrounds (clean; no harsh patterns) ---------- */
-export const bgFull = (style) =>
+export const bgFull = style =>
   el(
     {
       left: 0,
@@ -1164,39 +1161,39 @@ export const bgFull = (style) =>
   );
 export function setBg(forceSolid = false) {
   const kind = forceSolid
-    ? "solid"
+    ? 'solid'
     : wpick([
-        ["solid", 4],
-        ["split", 2],
-        ["bands", 2],
-        ["gradient", 2.5],
-        ["quadrants", 1.5],
+        ['solid', 4],
+        ['split', 2],
+        ['bands', 2],
+        ['gradient', 2.5],
+        ['quadrants', 1.5],
       ]);
   ctx.root.style.background = chance(0.7)
     ? ctx.P.bg
     : mix(ctx.P.bg, pick(ctx.POOL), 0.1);
-  if (kind === "solid") return 0;
+  if (kind === 'solid') return 0;
   // Background treatments are always MUTED toward bg. The foreground renderer draws from the same POOL
   // colours at full strength, so a full-strength patterned background would swallow thin/sparse marks that
   // land on a matching band. Mixing every treatment ~halfway to bg keeps it a legible ground, not a rival.
-  const mute = (c) => mix(c, ctx.P.bg, 0.5);
-  if (kind === "split") {
+  const mute = c => mix(c, ctx.P.bg, 0.5);
+  if (kind === 'split') {
     const [a, b] = shuffle(
       ctx.POOL.length > 1 ? ctx.POOL : [ctx.POOL[0], ctx.P.ink],
     ).map(mute);
     const at = ri(35, 65);
     bgFull({
-      background: `linear-gradient(${pick(["90deg", "0deg", "45deg", "135deg"])}, ${a} 0 ${at}%, ${b} ${at}% 100%)`,
+      background: `linear-gradient(${pick(['90deg', '0deg', '45deg', '135deg'])}, ${a} 0 ${at}%, ${b} ${at}% 100%)`,
     });
     return 0.25;
   }
-  if (kind === "bands") {
+  if (kind === 'bands') {
     const horiz = chance(0.5),
       n = ri(3, 7),
       cs = shuffle([...ctx.POOL, ctx.POOL[0]]).map(mute);
-    let p = 0,
-      st = [];
-    times(n, (i) => {
+    const st = [];
+    let p = 0;
+    times(n, i => {
       const seg = rand(0.6, 1.6);
       st.push([p, p + seg, cs[i % cs.length]]);
       p += seg;
@@ -1206,20 +1203,20 @@ export function setBg(forceSolid = false) {
         ([s, e, c]) =>
           `${c} ${((s / p) * 100).toFixed(1)}% ${((e / p) * 100).toFixed(1)}%`,
       )
-      .join(",");
+      .join(',');
     bgFull({
-      background: `linear-gradient(${horiz ? "0deg" : "90deg"}, ${css})`,
+      background: `linear-gradient(${horiz ? '0deg' : '90deg'}, ${css})`,
     });
     return 0.4;
   }
-  if (kind === "gradient") {
+  if (kind === 'gradient') {
     const cs = shuffle(ctx.POOL)
       .slice(0, ri(2, 3))
-      .map((c) => mix(c, ctx.P.bg, 0.35));
+      .map(c => mix(c, ctx.P.bg, 0.35));
     bgFull({
       background: chance(0.5)
-        ? `linear-gradient(${ri(0, 360)}deg, ${cs.join(",")})`
-        : `radial-gradient(circle at ${ri(20, 80)}% ${ri(20, 80)}%, ${cs.join(",")})`,
+        ? `linear-gradient(${ri(0, 360)}deg, ${cs.join(',')})`
+        : `radial-gradient(circle at ${ri(20, 80)}% ${ri(20, 80)}%, ${cs.join(',')})`,
     });
     return 0.2;
   }
@@ -1229,8 +1226,8 @@ export function setBg(forceSolid = false) {
     ch = ctx.H / r,
     cs = shuffle([...ctx.POOL, ctx.P.accent]).map(mute);
   let k = 0;
-  times(r, (ry) =>
-    times(c, (cx) =>
+  times(r, ry =>
+    times(c, cx =>
       box({
         x: (cx + 0.5) * cw,
         y: (ry + 0.5) * ch,
@@ -1248,7 +1245,7 @@ export function overlay() {
   //
 }
 
-export const coverScale = (deg) => {
+export const coverScale = deg => {
   const r = (Math.abs(deg) * Math.PI) / 180,
     c = Math.cos(r),
     s = Math.sin(r);
@@ -1264,29 +1261,29 @@ export function isoCube(x, y, s, base) {
     y,
     w: s,
     h: s,
-    color: mix(base, "#ffffff", 0.18),
-    clip: "polygon(50% 0%,100% 25%,50% 50%,0% 25%)",
+    color: mix(base, '#ffffff', 0.18),
+    clip: 'polygon(50% 0%,100% 25%,50% 50%,0% 25%)',
   });
   box({
     x,
     y,
     w: s,
     h: s,
-    color: mix(base, "#000000", 0.28),
-    clip: "polygon(0% 25%,50% 50%,50% 100%,0% 75%)",
+    color: mix(base, '#000000', 0.28),
+    clip: 'polygon(0% 25%,50% 50%,50% 100%,0% 75%)',
   });
   box({
     x,
     y,
     w: s,
     h: s,
-    color: mix(base, "#000000", 0.08),
-    clip: "polygon(50% 50%,100% 25%,100% 75%,50% 100%)",
+    color: mix(base, '#000000', 0.08),
+    clip: 'polygon(50% 50%,100% 25%,100% 75%,50% 100%)',
   });
 }
 
 export function rawCornerArc(px, py, R, color, corner, z) {
-  const br = ["0 0 100% 0", "0 0 0 100%", "100% 0 0 0", "0 100% 0 0"][corner];
+  const br = ['0 0 100% 0', '0 0 0 100%', '100% 0 0 0', '0 100% 0 0'][corner];
   const lt = [
     [px, py],
     [px - R, py],
@@ -1303,7 +1300,7 @@ export function rawCornerArc(px, py, R, color, corner, z) {
       borderRadius: br,
       zIndex: z || 0,
     },
-    "scale(.9)",
-    "none",
+    'scale(.9)',
+    'none',
   );
 }

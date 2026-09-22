@@ -1,13 +1,4 @@
-import {
-  ctx,
-  rand,
-  ri,
-  chance,
-  pick,
-  shuffle,
-  clamp,
-  svgRoot,
-} from "../utils.js";
+import {ctx, rand, ri, chance, shuffle, clamp, svgRoot} from '../utils.js';
 // Spirograph: hypotrochoids — the curve traced by a pen in a small gear rolling inside a big one. Two to
 // four of them, concentric, at different weights, drawing themselves on in sequence.
 //
@@ -83,16 +74,16 @@ export default function spirograph() {
     for (let j = 0; j < arcs; j++) {
       const a = Math.floor((j * pts) / arcs),
         b = Math.floor(((j + 1) * pts) / arcs);
-      let path = "";
+      let path = '';
       for (let i = a; i <= b; i++)
-        path += `${i === a ? "M" : "L"}${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)}`;
-      const e = svg.node("path", {
+        path += `${i === a ? 'M' : 'L'}${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)}`;
+      const e = svg.node('path', {
         d: path,
-        fill: "transparent",
+        fill: 'transparent',
         stroke,
-        "stroke-width": width,
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
+        'stroke-width': width,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
         opacity: op,
       });
       // Overwrite svgRoot's own stagger: arcs must come in ALONG the curve, and each curve after the last.

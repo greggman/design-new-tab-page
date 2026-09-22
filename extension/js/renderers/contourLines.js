@@ -8,7 +8,7 @@ import {
   svgRoot,
   smoothPath,
   rrange,
-} from "../utils.js";
+} from '../utils.js';
 // Contour lines: stacked horizontal lines warped by a shared sine, like a topographic map or a
 // raked-sand garden. Smooth parallel curves read as a single continuous surface.
 export default function contourLines() {
@@ -23,7 +23,7 @@ export default function contourLines() {
   const svg = svgRoot(),
     rtl = chance(0.5); // one SVG path per line; they draw on left→right or right→left
   svg.style.zIndex = 1;
-  rrange(0, n, (i) => {
+  rrange(0, n, i => {
     const y0 = ((i + 0.5) / n) * ctx.H,
       ph = phase0 + i * dphase,
       col = mix(cs[0], cs[cs.length - 1], i / n);
@@ -34,11 +34,11 @@ export default function contourLines() {
       pts.push([x, y0 + amp * Math.sin(freq * x + ph)]);
     }
     if (rtl) pts.reverse();
-    svg.node("path", {
+    svg.node('path', {
       d: smoothPath(pts),
-      fill: "none",
+      fill: 'none',
       stroke: col,
-      "stroke-width": thick.toFixed(2),
+      'stroke-width': thick.toFixed(2),
     });
   });
 }

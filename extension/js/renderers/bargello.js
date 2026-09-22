@@ -1,4 +1,4 @@
-import { ctx, ri, rand, shuffle, box, chance, grid } from "../utils.js";
+import {ctx, ri, rand, shuffle, box, grid} from '../utils.js';
 // Bargello / flame stitch: columns of stacked blocks whose vertical offset follows a peak-and-valley
 // wave, so equal colours line up into rippling diagonal flames.
 export default function bargello() {
@@ -10,7 +10,7 @@ export default function bargello() {
   // per-column vertical shift traces a zigzag → the flame silhouette
   const peaks = ri(2, 5),
     amp = ctx.S * rand(0.06, 0.16);
-  const shift = Array.from({ length: cols }, (_, c) =>
+  const shift = Array.from({length: cols}, (_, c) =>
     Math.round((Math.sin((c / cols) * peaks * Math.PI * 2) * amp) / bh),
   );
   grid(cols, rowsNeeded + cs.length, (c, j) => {

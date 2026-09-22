@@ -8,7 +8,7 @@ import {
   el,
   box,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Retro frames: a dense scatter of rounded-rectangle frames (somewhere between a rounded rect and an
 // oval), each an outline whose hole is offset — the four border widths differ, so the frame is thicker
 // on some sides than others. Transparent centres let overlapping frames show through. 1960s mod look.
@@ -20,9 +20,9 @@ function frame(cx, cy, w, h, rot, col, base) {
       top: `${cy}px`,
       width: `${w}px`,
       height: `${h}px`,
-      boxSizing: "border-box",
-      background: "transparent",
-      borderStyle: "solid",
+      boxSizing: 'border-box',
+      background: 'transparent',
+      borderStyle: 'solid',
       borderColor: col,
       borderTopWidth: bw(),
       borderRightWidth: bw(),
@@ -37,7 +37,7 @@ function frame(cx, cy, w, h, rot, col, base) {
 export default function retroFrames() {
   // Any palette hue at any lightness for the ground, frame colours made to read against it. This used to be
   // "the lighter of bg and ink", so every Retro frames was a cream design.
-  const { fg: cs } = groundScheme();
+  const {fg: cs} = groundScheme();
   times(ri(45, 95), () => {
     const w = ctx.S * rand(0.09, 0.3),
       h = w * rand(0.5, 1.5),

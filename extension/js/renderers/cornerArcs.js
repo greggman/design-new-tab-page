@@ -1,4 +1,4 @@
-import { ctx, ri, shuffle, rawCornerArc, rand, times } from "../utils.js";
+import {ctx, ri, shuffle, rawCornerArc, rand, times} from '../utils.js';
 export default function cornerArcs() {
   const corner = ri(0, 3),
     cs = shuffle([ctx.P.accent, ...ctx.POOL]),
@@ -10,7 +10,7 @@ export default function cornerArcs() {
     [ctx.W, ctx.H],
     [0, ctx.H],
   ][corner];
-  times(n, (i) =>
+  times(n, i =>
     rawCornerArc(
       pos[0],
       pos[1],

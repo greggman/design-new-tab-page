@@ -9,7 +9,7 @@ import {
   chance,
   shuffle,
   mix,
-} from "../utils.js";
+} from '../utils.js';
 export default function spiral() {
   const [cx, cy] = [
       ctx.W / 2 + rand(-0.08, 0.08) * ctx.W,
@@ -20,14 +20,14 @@ export default function spiral() {
     per = ri(16, 30),
     turns = rand(2, 5),
     maxR = ctx.S * rand(0.42, 0.6);
-  const grow = pick(["grow", "shrink", "const"]),
+  const grow = pick(['grow', 'shrink', 'const']),
     kinds = chance(0.5)
-      ? [pick(["circle", "square", "diamond", "triangle", "hexagon"])]
-      : ["circle", "square", "diamond", "triangle"];
-  const cpol = pick(["arm", "gradient", "random"]);
-  times(arms, (arm) => {
+      ? [pick(['circle', 'square', 'diamond', 'triangle', 'hexagon'])]
+      : ['circle', 'square', 'diamond', 'triangle'];
+  const cpol = pick(['arm', 'gradient', 'random']);
+  times(arms, arm => {
     const a0 = (arm / arms) * Math.PI * 2;
-    times(per, (i) => {
+    times(per, i => {
       const t = i / per,
         ang = a0 + t * turns * Math.PI * 2,
         rad = maxR * Math.pow(t, 0.62);
@@ -35,15 +35,15 @@ export default function spiral() {
         y = cy + Math.sin(ang) * rad;
       const sz =
         ctx.S *
-        (grow === "grow"
+        (grow === 'grow'
           ? 0.025 + t * 0.075
-          : grow === "shrink"
+          : grow === 'shrink'
             ? 0.1 - t * 0.07
             : 0.055);
       const col =
-        cpol === "arm"
+        cpol === 'arm'
           ? cs[arm % cs.length]
-          : cpol === "gradient"
+          : cpol === 'gradient'
             ? mix(cs[0], cs[cs.length - 1], t)
             : pick(cs);
       shape(x, y, Math.max(8, sz), ctx.POOL, {
@@ -55,7 +55,7 @@ export default function spiral() {
   });
   if (chance(0.5))
     shape(cx, cy, ctx.S * rand(0.08, 0.16), cs, {
-      kind: pick(["circle", "rings", "donut", "star", "hexagon"]),
+      kind: pick(['circle', 'rings', 'donut', 'star', 'hexagon']),
       color: ctx.P.accent,
     });
 }

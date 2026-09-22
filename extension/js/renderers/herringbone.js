@@ -8,12 +8,12 @@ import {
   groundScheme,
   oneSide,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Herringbone: planks laid at alternating ±45°, offset row to row so the courses interlock.
 // The ground showing in the joints is any palette hue at any lightness, with the planks made to read against it;
 // a gradient mixes between colours, so those go to one side of its lightness — see oneSide().
 export default function herringbone() {
-  const { ground, fg } = groundScheme();
+  const {ground, fg} = groundScheme();
   const w = ctx.S * rand(0.035, 0.055),
     L = w * rand(2.6, 3.4),
     cell = L / Math.SQRT2;

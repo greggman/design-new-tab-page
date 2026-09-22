@@ -6,10 +6,9 @@ import {
   circle,
   box,
   chance,
-  pick,
   mix,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Polka dots: a uniform hex-offset dot grid on a flat color field. The classic — even spacing and
 // one or two colors make a calm, confident texture.
 export default function polkaDots() {
@@ -33,6 +32,6 @@ export default function polkaDots() {
   grid(cols + 1, rows, (c, r) => {
     const x = c * cw + (r % 2 ? cw / 2 : 0),
       y = (r + 0.5) * cw;
-    circle({ x, y, w: d, h: d, color: two ? cs[(r + c) % cs.length] : dot });
+    circle({x, y, w: d, h: d, color: two ? cs[(r + c) % cs.length] : dot});
   });
 }

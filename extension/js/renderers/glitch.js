@@ -10,7 +10,7 @@ import {
   mix,
   chance,
   blendMode,
-} from "../utils.js";
+} from '../utils.js';
 // Glitch: datamosh — displaced horizontal slices, channel-shifted blocks on a blend, and scanlines.
 // Controlled corruption; the offsets read as a signal breaking up, a staple of IDM / breakcore art.
 export default function glitch() {

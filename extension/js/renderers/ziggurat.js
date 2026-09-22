@@ -8,7 +8,7 @@ import {
   circle,
   bgFull,
   mix,
-} from "../utils.js";
+} from '../utils.js';
 // Ziggurat: an Art Deco setback — a symmetric stepped mass, widest at the base and bleeding off both edges,
 // each tier a flat colour with an optional inset band. Behind it, a hard-edged ray fan from the apex and
 // sometimes a disc sitting on it. Mirrored, the tiers taper away from the centre line into a stepped lozenge.
@@ -23,7 +23,7 @@ export default function ziggurat() {
   const th = half / n,
     inset = th * rand(0.14, 0.24);
   const bands = chance(0.55);
-  const at = (i) => cs[((i % cs.length) + cs.length) % cs.length];
+  const at = i => cs[((i % cs.length) + cs.length) % cs.length];
   const apexY = mirror ? ctx.H / 2 : ctx.H - half; // rays fan from the apex, or from the lozenge's waist
   // Sky behind: either a hard ray fan from the apex, or a flat wash. bgFull rather than box — a box scales in
   // from .82 with the reveal and would flash the corners bare on the way.
@@ -34,7 +34,7 @@ export default function ziggurat() {
     bgFull({
       background: `repeating-conic-gradient(from ${rand(0, 2 * seg).toFixed(1)}deg at 50% ${((apexY / ctx.H) * 100).toFixed(1)}%, ${a} 0 ${seg.toFixed(2)}deg, ${b} ${seg.toFixed(2)}deg ${(2 * seg).toFixed(2)}deg)`,
     });
-  } else bgFull({ background: mix(at(-1), ctx.P.bg, 0.6) });
+  } else bgFull({background: mix(at(-1), ctx.P.bg, 0.6)});
   if (chance(0.45)) {
     const d = ctx.S * rand(0.22, 0.4);
     circle({
@@ -48,7 +48,7 @@ export default function ziggurat() {
   }
   const tier = (i, y) => {
     const w = w0 * (1 - (taper * i) / (n - 1));
-    box({ x: cx, y, w, h: th + 1, color: at(i) }); // +1: exact abutment leaves sub-pixel seams between tiers
+    box({x: cx, y, w, h: th + 1, color: at(i)}); // +1: exact abutment leaves sub-pixel seams between tiers
     if (bands)
       box({
         x: cx,

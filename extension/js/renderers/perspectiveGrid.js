@@ -9,8 +9,7 @@ import {
   circle,
   mix,
   chance,
-  choice,
-} from "../utils.js";
+} from '../utils.js';
 // Perspective grid: the synthwave floor — verticals converging to a vanishing point on the horizon,
 // horizontals compressing toward it, optional setting sun. One-point perspective = instant depth.
 export default function perspectiveGrid() {
@@ -30,8 +29,8 @@ export default function perspectiveGrid() {
   if (chance(0.65)) {
     const r = ctx.S * rand(0.16, 0.26),
       sy = horizon - r * rand(0.05, 0.45);
-    circle({ x: vx, y: sy, w: r * 2, h: r * 2, color: ctx.P.accent, z: 0 });
-    times(ri(4, 8), (i) =>
+    circle({x: vx, y: sy, w: r * 2, h: r * 2, color: ctx.P.accent, z: 0});
+    times(ri(4, 8), i =>
       box({
         x: vx,
         y: sy + r * (0.1 + i * 0.22),
@@ -43,7 +42,7 @@ export default function perspectiveGrid() {
     );
   }
   const nV = ri(9, 17);
-  times(nV + 1, (i) => {
+  times(nV + 1, i => {
     const bx = (i / nV) * ctx.W * 2 - ctx.W * 0.5,
       dx = bx - vx,
       dy = ctx.H - horizon;
@@ -58,7 +57,7 @@ export default function perspectiveGrid() {
     });
   });
   const nH = ri(7, 12);
-  times(nH, (k) =>
+  times(nH, k =>
     line({
       x: ctx.W / 2,
       y: horizon + (ctx.H - horizon) * Math.pow((k + 1) / nH, 2.2),

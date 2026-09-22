@@ -8,13 +8,13 @@ import {
   line,
   group,
   mix,
-} from "../utils.js";
+} from '../utils.js';
 // Hilbert curve: a continuous space-filling path over a 2^n grid, drawn as a ribbon. The whole curve
 // is framed by a random zoom / rotation / off-centre pan, and varies in order, thickness and colouring,
 // so each render shows a different stretch of the path rather than the same centred square.
 
 function frameT(cx, cy, ext) {
-  if (chance(0.16)) return "translate(0px,0px)";
+  if (chance(0.16)) return 'translate(0px,0px)';
   const zoom = chance(0.75) ? rand(1.2, 3.1) : 1;
   const rot = chance(0.55)
     ? chance(0.7)
@@ -67,11 +67,11 @@ export default function hilbert() {
     oy = (ctx.H - m) / 2,
     sc = m / (n - 1);
   const th = Math.max(2, sc * rand(0.22, 0.6));
-  const mode = pick(["grad", "twoTone", "byDir"]);
+  const mode = pick(['grad', 'twoTone', 'byDir']);
   group(
     {
       transform: frameT(ctx.W / 2, ctx.H / 2, m * 0.5),
-      transformOrigin: "0px 0px",
+      transformOrigin: '0px 0px',
     },
     null,
     null,
@@ -82,9 +82,9 @@ export default function hilbert() {
           bx = ox + pts[i][0] * sc,
           by = oy + pts[i][1] * sc;
         const col =
-          mode === "grad"
+          mode === 'grad'
             ? mix(cs[0], cs[cs.length - 1], i / pts.length)
-            : mode === "twoTone"
+            : mode === 'twoTone'
               ? cs[i % 2]
               : ay === by
                 ? cs[0]

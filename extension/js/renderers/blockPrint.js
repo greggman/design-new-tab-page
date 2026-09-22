@@ -9,7 +9,7 @@ import {
   groundScheme,
   rrange,
   labDist,
-} from "../utils.js";
+} from '../utils.js';
 // Block print: a hand-carved linocut / stamp pattern in one ink on a solid ground — the "tribal geometric"
 // look. The cloth is packed with small tiles, jostled at slight angles so the gaps between them run irregular,
 // each carrying one simple carved form: squares nested in squares, a thick frame with a window, a block of
@@ -17,14 +17,14 @@ import {
 // is nudged by hand — and the ink is printed through a filter that roughens its edges and speckles it with
 // the tiny unprinted spots of a hand-inked block.
 
-const SVGNS = "http://www.w3.org/2000/svg";
+const SVGNS = 'http://www.w3.org/2000/svg';
 const add = (parent, tag, attrs) => {
   const e = document.createElementNS(SVGNS, tag);
   for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
   parent.appendChild(e);
   return e;
 };
-const f1 = (v) => v.toFixed(1);
+const f1 = v => v.toFixed(1);
 
 // Treemap split into roughly square tiles; some stop early so tile sizes vary.
 function split(r, min, out) {
@@ -36,11 +36,11 @@ function split(r, min, out) {
   }
   const a = L * rand(0.32, 0.68);
   if (wide) {
-    split({ x: r.x, y: r.y, w: a, h: r.h }, min, out);
-    split({ x: r.x + a, y: r.y, w: r.w - a, h: r.h }, min, out);
+    split({x: r.x, y: r.y, w: a, h: r.h}, min, out);
+    split({x: r.x + a, y: r.y, w: r.w - a, h: r.h}, min, out);
   } else {
-    split({ x: r.x, y: r.y, w: r.w, h: a }, min, out);
-    split({ x: r.x, y: r.y + a, w: r.w, h: r.h - a }, min, out);
+    split({x: r.x, y: r.y, w: r.w, h: a}, min, out);
+    split({x: r.x, y: r.y + a, w: r.w, h: r.h - a}, min, out);
   }
   return out;
 }
@@ -54,10 +54,10 @@ const MOTIFS = {
       solid = chance(0.5),
       count = n * 2 + (solid ? 1 : 0),
       t = Math.min(hw, hh) / (count + 0.6);
-    let d = "";
+    let d = '';
     for (let k = 0; k < count; k++)
       d += q(-hw + k * t, -hh + k * t, hw - k * t, hh - k * t);
-    return { d, rule: "evenodd" };
+    return {d, rule: 'evenodd'};
   },
   frame(q, hw, hh) {
     // a thick frame with a window, the window often off-centre
@@ -74,7 +74,7 @@ const MOTIFS = {
           ox + (s * hw) / m,
           oy + (s * hh) / m,
         ),
-      rule: "evenodd",
+      rule: 'evenodd',
     };
   },
   bars(q, hw, hh) {
@@ -84,12 +84,12 @@ const MOTIFS = {
       L = vert ? hw : hh,
       step = (2 * L) / n,
       bw = step * rand(0.5, 0.65);
-    let d = "";
+    let d = '';
     for (let k = 0; k < n; k++) {
       const a = -L + k * step + (step - bw) / 2;
       d += vert ? q(a, -hh, a + bw, hh) : q(-hw, a, hw, a + bw);
     }
-    return { d, rule: "nonzero" };
+    return {d, rule: 'nonzero'};
   },
   comb(q, hw, hh) {
     // a spine with teeth — the E shapes
@@ -102,15 +102,15 @@ const MOTIFS = {
       const y = -hh + k * 2 * step;
       d += q(-hw, y, hw, y + step);
     }
-    return { d, rule: "nonzero" };
+    return {d, rule: 'nonzero'};
   },
   diamond(q, hw, hh, P) {
     // a diamond with a square hole
     const m = Math.min(hw, hh) * 0.98,
       h = m * rand(0.25, 0.4),
       j = () => rand(-1, 1) * m * 0.04;
-    const dia = (pts) =>
-      `M${pts.map(([x, y]) => P(x + j(), y + j())).join("L")}Z`;
+    const dia = pts =>
+      `M${pts.map(([x, y]) => P(x + j(), y + j())).join('L')}Z`;
     return {
       d:
         dia([
@@ -125,7 +125,7 @@ const MOTIFS = {
           [0, h],
           [-h, 0],
         ]),
-      rule: "evenodd",
+      rule: 'evenodd',
     };
   },
   punched(q, hw, hh, P) {
@@ -138,7 +138,7 @@ const MOTIFS = {
       d:
         q(-hw, -hh, hw, hh) +
         `M${a}A${f1(r)} ${f1(r)} 0 1 0 ${b}A${f1(r)} ${f1(r)} 0 1 0 ${a}Z`,
-      rule: "evenodd",
+      rule: 'evenodd',
     };
   },
   spiral(q, hw, hh, P) {
@@ -168,75 +168,75 @@ const MOTIFS = {
         .map(([x, y]) =>
           P(x + rand(-1, 1) * m * 0.02, y + rand(-1, 1) * m * 0.02),
         )
-        .join("L")}`,
+        .join('L')}`,
       stroke: sw,
     };
   },
   solid(q, hw, hh) {
-    return { d: q(-hw, -hh, hw, hh), rule: "nonzero" };
+    return {d: q(-hw, -hh, hw, hh), rule: 'nonzero'};
   },
 };
 const WEIGHTS = [
-  ["nested", 3],
-  ["frame", 3],
-  ["bars", 3],
-  ["comb", 1.2],
-  ["spiral", 1.5],
-  ["diamond", 1],
-  ["punched", 1.2],
-  ["solid", 0.6],
+  ['nested', 3],
+  ['frame', 3],
+  ['bars', 3],
+  ['comb', 1.2],
+  ['spiral', 1.5],
+  ['diamond', 1],
+  ['punched', 1.2],
+  ['solid', 0.6],
 ];
 
 export default function blockPrint() {
-  const { ground, fg, ink } = groundScheme();
-  const { W, H, S } = ctx,
+  const {ground, fg, ink} = groundScheme();
+  const {W, H, S} = ctx,
     svg = svgRoot(),
-    defs = add(svg, "defs", {}),
+    defs = add(svg, 'defs', {}),
     id = `bp${Math.random().toString(36).slice(2)}`;
   // one ink, occasionally a second from the palette that also stands well clear of the ground
   const second = fg.filter(
-    (c) => labDist(c, ground) > 0.3 && labDist(c, ink) > 0.15,
+    c => labDist(c, ground) > 0.3 && labDist(c, ink) > 0.15,
   );
   const inks = second.length && chance(0.3) ? [ink, pick(second)] : [ink];
 
   // the print: hand-cut edges (low-frequency displacement) and unprinted speckle (fine noise knocked out)
-  const f = add(defs, "filter", {
+  const f = add(defs, 'filter', {
     id,
-    x: "-2%",
-    y: "-2%",
-    width: "104%",
-    height: "104%",
+    x: '-2%',
+    y: '-2%',
+    width: '104%',
+    height: '104%',
   });
-  add(f, "feTurbulence", {
-    type: "fractalNoise",
+  add(f, 'feTurbulence', {
+    type: 'fractalNoise',
     baseFrequency: (8 / S).toFixed(4),
     numOctaves: 2,
-    result: "wob",
+    result: 'wob',
   });
-  add(f, "feDisplacementMap", {
-    in: "SourceGraphic",
-    in2: "wob",
+  add(f, 'feDisplacementMap', {
+    in: 'SourceGraphic',
+    in2: 'wob',
     scale: f1(S * 0.006),
-    result: "cut",
+    result: 'cut',
   });
-  add(f, "feTurbulence", {
-    type: "fractalNoise",
+  add(f, 'feTurbulence', {
+    type: 'fractalNoise',
     baseFrequency: rand(0.3, 0.5).toFixed(2),
     numOctaves: 3,
     seed: ri(0, 999),
-    result: "grain",
+    result: 'grain',
   });
-  add(f, "feColorMatrix", {
-    in: "grain",
-    type: "matrix",
+  add(f, 'feColorMatrix', {
+    in: 'grain',
+    type: 'matrix',
     values: `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  10 0 0 0 -${rand(6.4, 7).toFixed(2)}`,
-    result: "specks",
+    result: 'specks',
   });
-  add(f, "feComposite", { in: "cut", in2: "specks", operator: "out" });
-  const g = add(svg, "g", { filter: `url(#${id})` });
+  add(f, 'feComposite', {in: 'cut', in2: 'specks', operator: 'out'});
+  const g = add(svg, 'g', {filter: `url(#${id})`});
 
   const tiles = split(
-    { x: -S * 0.05, y: -S * 0.05, w: W + S * 0.1, h: H + S * 0.1 },
+    {x: -S * 0.05, y: -S * 0.05, w: W + S * 0.1, h: H + S * 0.1},
     S * rand(0.07, 0.1),
     [],
   );
@@ -249,7 +249,7 @@ export default function blockPrint() {
   rrange(
     0,
     tiles.length,
-    (i) => {
+    i => {
       const t = tiles[i],
         cx = t.x + t.w / 2,
         cy = t.y + t.h / 2,
@@ -270,18 +270,18 @@ export default function blockPrint() {
         c = pick(inks);
       if (m.stroke)
         svg.node(
-          "path",
+          'path',
           {
             d: m.d,
-            fill: "none",
+            fill: 'none',
             stroke: c,
-            "stroke-width": f1(m.stroke),
-            "stroke-linejoin": "miter",
+            'stroke-width': f1(m.stroke),
+            'stroke-linejoin': 'miter',
           },
           g,
         );
-      else svg.node("path", { d: m.d, fill: c, "fill-rule": m.rule }, g);
+      else svg.node('path', {d: m.d, fill: c, 'fill-rule': m.rule}, g);
     },
-    { dur: 1 },
+    {dur: 1},
   );
 }

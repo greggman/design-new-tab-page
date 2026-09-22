@@ -5,11 +5,10 @@ import {
   times,
   shuffle,
   el,
-  mix,
   pick,
   chance,
   blendMode,
-} from "../utils.js";
+} from '../utils.js';
 // Bokeh: soft out-of-focus discs of varying size, blurred and blended so they glow and overlap like
 // defocused lights. Depth from blur + transparency rather than hard edges.
 export default function bokeh() {
@@ -27,7 +26,7 @@ export default function bokeh() {
         top: `${y}px`,
         width: `${d}px`,
         height: `${d}px`,
-        borderRadius: "50%",
+        borderRadius: '50%',
         background: chance(0.55)
           ? `radial-gradient(circle, ${col} 0%, ${col} 52%, transparent 72%)`
           : col,
@@ -35,8 +34,8 @@ export default function bokeh() {
         mixBlendMode: bl,
         opacity: rand(0.32, 0.78),
       },
-      "translate(-50%,-50%) scale(.8)",
-      "translate(-50%,-50%)",
+      'translate(-50%,-50%) scale(.8)',
+      'translate(-50%,-50%)',
     );
   });
 }

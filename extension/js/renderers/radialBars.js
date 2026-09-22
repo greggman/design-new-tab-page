@@ -9,7 +9,7 @@ import {
   circle,
   rings,
   rrange,
-} from "../utils.js";
+} from '../utils.js';
 // Radial bars: a polar bar chart — equal-angle spokes of varying length around a center.
 // Radial symmetry plus length variation reads as data made ornamental.
 export default function radialBars() {
@@ -20,7 +20,7 @@ export default function radialBars() {
     inner = ctx.S * rand(0.05, 0.12),
     maxLen = ctx.S * rand(0.26, 0.42),
     bw = ctx.S * rand(0.012, 0.026);
-  rrange(0, n, (i) => {
+  rrange(0, n, i => {
     const ang = (i / n) * 360,
       len = maxLen * rand(0.32, 1),
       rr = inner + len / 2;

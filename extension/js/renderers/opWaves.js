@@ -1,13 +1,4 @@
-import {
-  ctx,
-  rand,
-  ri,
-  shuffle,
-  circle,
-  mix,
-  chance,
-  choice,
-} from "../utils.js";
+import {ctx, rand, shuffle, circle, mix, chance} from '../utils.js';
 // Op waves: concentric bands whose widths swell and shrink by a sine of the radius, so a flat target
 // appears to pulse and bulge. Bridget-Riley op-art rendered as a hypnotic rave-floor ring pattern.
 export default function opWaves() {

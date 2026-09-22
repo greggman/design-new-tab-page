@@ -1,4 +1,4 @@
-import { ctx, ri, rand, times, shuffle, chance, el, mix } from "../utils.js";
+import {ctx, ri, rand, times, shuffle, el, mix} from '../utils.js';
 // Tie-dye: a spiral of colour wound from a focal point (conic gradient) plus a few concentric bleed
 // rings, the classic swirl.
 export default function tieDye() {
@@ -11,7 +11,7 @@ export default function tieDye() {
   // conic sweep repeated a few times to make the pinwheel of colour
   const stops = [];
   const seg = 360 / arms;
-  times(arms, (i) => {
+  times(arms, i => {
     const a = i * seg,
       c = cs[i % cs.length];
     stops.push(`${c} ${a}deg ${a + seg}deg`);
@@ -22,16 +22,16 @@ export default function tieDye() {
       top: `${fy}px`,
       width: `${span}px`,
       height: `${span}px`,
-      borderRadius: "50%",
-      background: `conic-gradient(from ${rand(0, 360)}deg, ${stops.join(",")})`,
+      borderRadius: '50%',
+      background: `conic-gradient(from ${rand(0, 360)}deg, ${stops.join(',')})`,
       filter: `blur(${ctx.S * 0.022}px)`,
       zIndex: -2,
     },
-    "translate(-50%,-50%) scale(.6)",
+    'translate(-50%,-50%) scale(.6)',
     `translate(-50%,-50%) rotate(${rand(-20, 20)}deg)`,
   );
   // spiral pull: overlay faint rotated rings to suggest the wound cloth
-  times(turns * arms, (i) => {
+  times(turns * arms, i => {
     const rr = (span * 0.5 * (i + 1)) / (turns * arms);
     el(
       {
@@ -39,13 +39,13 @@ export default function tieDye() {
         top: `${fy}px`,
         width: `${rr * 2}px`,
         height: `${rr * 2}px`,
-        borderRadius: "50%",
+        borderRadius: '50%',
         border: `${ctx.S * rand(0.04, 0.01)}px solid ${mix(cs[i % cs.length], ctx.P.bg, 0.35)}`,
         opacity: 0.35,
         zIndex: 1,
       },
-      "translate(-50%,-50%) scale(.7)",
-      "translate(-50%,-50%)",
+      'translate(-50%,-50%) scale(.7)',
+      'translate(-50%,-50%)',
     );
   });
 }

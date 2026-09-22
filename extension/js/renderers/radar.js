@@ -10,9 +10,8 @@ import {
   el,
   mix,
   chance,
-  choice,
   thirds,
-} from "../utils.js";
+} from '../utils.js';
 // Radar: a scope — concentric range rings, radial bearing lines, a fading conic sweep, and a few
 // blips. Reads as an instrument display; the open scope lets the background through.
 export default function radar() {
@@ -23,7 +22,7 @@ export default function radar() {
     faint = mix(col, ctx.P.bg, 0.45),
     t = Math.max(1.5, ctx.S * 0.0028);
   const rings = ri(3, 6);
-  times(rings, (i) =>
+  times(rings, i =>
     ring({
       x: cx,
       y: cy,
@@ -34,7 +33,7 @@ export default function radar() {
     }),
   );
   const bear = ri(6, 12);
-  times(bear, (i) =>
+  times(bear, i =>
     line({
       x: cx,
       y: cy,
@@ -53,13 +52,13 @@ export default function radar() {
       top: `${cy}px`,
       width: `${d}px`,
       height: `${d}px`,
-      borderRadius: "50%",
+      borderRadius: '50%',
       background: `conic-gradient(from ${a0.toFixed(1)}deg, ${col} 0deg, transparent 70deg)`,
       opacity: 0.4,
       zIndex: 2,
     },
-    "translate(-50%,-50%) scale(.8)",
-    "translate(-50%,-50%)",
+    'translate(-50%,-50%) scale(.8)',
+    'translate(-50%,-50%)',
   );
   times(ri(3, 7), () => {
     const a = rand(0, 6.28),

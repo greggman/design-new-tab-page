@@ -9,13 +9,13 @@ import {
   chance,
   mix,
   choice,
-} from "../utils.js";
+} from '../utils.js';
 // Eclipse: a disc carved by a background-colored disc offset across it, leaving a crescent.
 // Figure/ground reversal — the negative space becomes the subject.
 export default function eclipse() {
   const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
     n = ri(1, 3);
-  times(n, (k) => {
+  times(n, k => {
     const r = ctx.S * rand(0.2, 0.42),
       x = rand(0.22, 0.78) * ctx.W,
       y = rand(0.26, 0.74) * ctx.H;
@@ -28,7 +28,7 @@ export default function eclipse() {
         color: mix(ctx.P.ink, ctx.P.bg, 0.55),
         z: 0,
       });
-    circle({ x, y, w: r * 2, h: r * 2, color: cs[k % cs.length], z: 1 });
+    circle({x, y, w: r * 2, h: r * 2, color: cs[k % cs.length], z: 1});
     const ang = rand(0, 6.28),
       off = r * rand(0.35, 0.75);
     circle({

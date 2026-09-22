@@ -8,10 +8,9 @@ import {
   stripe,
   CLIPS,
   pick,
-  mix,
   chance,
   choice,
-} from "../utils.js";
+} from '../utils.js';
 // Dazzle: razzle-dazzle camouflage — overlapping high-contrast stripe gratings at clashing angles
 // plus a few bold angular shapes, designed to disrupt the eye and break up the form. Full bleed.
 export default function dazzle() {
@@ -45,7 +44,7 @@ export default function dazzle() {
       h: ctx.S * rand(0.12, 0.42),
       color: pick(cs),
       rot: choice([0, 30, 45, 90, 120, 135]),
-      clip: chance(0.5) ? CLIPS.chevron : "none",
+      clip: chance(0.5) ? CLIPS.chevron : 'none',
       z: 1,
     }),
   );

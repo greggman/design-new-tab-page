@@ -1,13 +1,4 @@
-import {
-  ctx,
-  rand,
-  ri,
-  shuffle,
-  chance,
-  svgRoot,
-  mix,
-  clamp,
-} from "../utils.js";
+import {ctx, rand, ri, shuffle, svgRoot, mix, clamp} from '../utils.js';
 // Interference: a dot field where each dot is sized and coloured by the summed wavefronts from a few point
 // sources — constructive crests vs destructive troughs. Ripple-tank physics as moiré pattern.
 //
@@ -23,12 +14,12 @@ export default function interference() {
     cw = ctx.W / cols,
     rows = Math.ceil(ctx.H / cw) + 1;
   const k = rand(0.045, 0.09);
-  const srcs = Array.from({ length: ri(2, 3) }, () => [
+  const srcs = Array.from({length: ri(2, 3)}, () => [
     rand(0.1, 0.9) * ctx.W,
     rand(0.1, 0.9) * ctx.H,
   ]);
   const svg = svgRoot();
-  const f = (v) => v.toFixed(1);
+  const f = v => v.toFixed(1);
   // One circle as a subpath: two half-arcs, so many dots can share a single `d`. Round the centre and radius
   // ONCE and derive the endpoints from them, so the chord is exactly twice the radius. Rounding x−r, x+r and r
   // independently lets the radius land a hair over half the chord, and then each "half" arc is more than a
@@ -40,8 +31,8 @@ export default function interference() {
     return `M ${(cx - rr).toFixed(1)} ${cy} A ${rr} ${rr} 0 1 0 ${(cx + rr).toFixed(1)} ${cy} A ${rr} ${rr} 0 1 0 ${(cx - rr).toFixed(1)} ${cy} Z`;
   };
   for (let r = 0; r < rows; r++) {
-    let dA = "",
-      dB = "";
+    let dA = '',
+      dB = '';
     for (let c = 0; c <= cols; c++) {
       const x = c * cw,
         y = (r + 0.5) * cw;
@@ -60,10 +51,10 @@ export default function interference() {
       [dB, b],
     ]) {
       if (!d) continue;
-      const e = svg.node("path", { d, fill: col });
-      e.style.setProperty("--t0", "none");
-      e.style.setProperty("--t1", "none");
-      e.style.setProperty("--op", "1");
+      const e = svg.node('path', {d, fill: col});
+      e.style.setProperty('--t0', 'none');
+      e.style.setProperty('--t1', 'none');
+      e.style.setProperty('--op', '1');
       e.style.animation = `fin .5s ease ${delay.toFixed(3)}s both`;
     }
   }

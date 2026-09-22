@@ -10,7 +10,7 @@ import {
   mix,
   chance,
   choice,
-} from "../utils.js";
+} from '../utils.js';
 // Mountains: overlapping triangular ranges receding upward, each lighter toward the back. Atmospheric
 // perspective — value contrast falling off with distance — builds depth from flat shapes.
 export default function mountains() {
@@ -27,7 +27,7 @@ export default function mountains() {
       z: 0,
     });
   }
-  times(layers, (l) => {
+  times(layers, l => {
     const t = layers > 1 ? l / (layers - 1) : 0,
       baseY = ctx.H * (0.35 + 0.5 * t);
     const col = mix(
@@ -45,7 +45,7 @@ export default function mountains() {
     });
     const peaks = ri(2, 5),
       pw = ctx.W / peaks;
-    times(peaks + 1, (p) => {
+    times(peaks + 1, p => {
       const h = ctx.H * rand(0.08, 0.26) * (1.1 - t * 0.4);
       box({
         x: p * pw + (l % 2 ? pw / 2 : 0),

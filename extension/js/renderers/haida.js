@@ -11,7 +11,7 @@ import {
   grid,
   rrange,
   labDist,
-} from "../utils.js";
+} from '../utils.js';
 // Haida formline: the Northwest Coast design system. Everything is built from a few swelling, tapering forms —
 //   ovoid   — a rounded, slightly squared bean with a flattened, faintly concave base;
 //   U-form  — a thick-bottomed U whose arms taper to points;
@@ -25,12 +25,12 @@ import {
 // Colours are the scheme's: ground, its line colour as the primary, and palette colours that stand clear of
 // both for the secondary and tertiary.
 
-const f1 = (v) => v.toFixed(1);
+const f1 = v => v.toFixed(1);
 // unit-box shapes (0..1), written as absolute x y pairs so they can be mapped point by point
 const OVOID =
-  "M.08 .55C.04 .14 .25 0 .5 0C.75 0 .96 .14 .92 .55C.9 .86 .77 1 .63 .95C.56 .91 .44 .91 .37 .95C.23 1 .1 .86 .08 .55Z";
+  'M.08 .55C.04 .14 .25 0 .5 0C.75 0 .96 .14 .92 .55C.9 .86 .77 1 .63 .95C.56 .91 .44 .91 .37 .95C.23 1 .1 .86 .08 .55Z';
 const U =
-  "M0 0C0 .72 .16 1 .5 1C.84 1 1 .72 1 0L.87 0C.81 .44 .7 .6 .5 .6C.3 .6 .19 .44 .13 0Z";
+  'M0 0C0 .72 .16 1 .5 1C.84 1 1 .72 1 0L.87 0C.81 .44 .7 .6 .5 .6C.3 .6 .19 .44 .13 0Z';
 const mapPath = (d, f) =>
   d.replace(/(-?\d*\.?\d+)[ ,]+(-?\d*\.?\d+)/g, (_, a, b) => {
     const [x, y] = f(+a, +b);
@@ -38,13 +38,13 @@ const mapPath = (d, f) =>
   });
 
 export default function haida() {
-  const { ground, fg, ink } = groundScheme();
-  const { W, H, S } = ctx,
+  const {ground, fg, ink} = groundScheme();
+  const {W, H, S} = ctx,
     svg = svgRoot();
-  const apart = (c) => Math.min(labDist(c, ground), labDist(c, ink)),
+  const apart = c => Math.min(labDist(c, ground), labDist(c, ink)),
     ranked = shuffle(fg).sort((p, q) => (apart(q) > 0.15) - (apart(p) > 0.15));
   const red = ranked[0] ?? ink,
-    teal = ranked.find((c) => c !== red && labDist(c, red) > 0.12) ?? ground;
+    teal = ranked.find(c => c !== red && labDist(c, red) > 0.12) ?? ground;
 
   // panels: a grid of symmetric designs filling the screen
   const cols = W > H ? ri(2, 3) : ri(1, 2),
@@ -60,15 +60,15 @@ export default function haida() {
         y0 = r * ph,
         cx = x0 + pw / 2,
         inset = bw * 2.2;
-      svg.node("rect", {
+      svg.node('rect', {
         x: f1(x0 + bw),
         y: f1(y0 + bw),
         width: f1(pw - bw * 2),
         height: f1(ph - bw * 2),
         rx: f1(pw * 0.06),
-        fill: "none",
+        fill: 'none',
         stroke: ink,
-        "stroke-width": f1(bw * 1.6),
+        'stroke-width': f1(bw * 1.6),
       });
       // compose the left half as a treemap of cells, then mirror every shape about the panel's centre line
       const cells = [],
@@ -88,17 +88,17 @@ export default function haida() {
         }
         const a = L * rand(0.35, 0.65);
         if (wide) {
-          split({ ...q, w: a });
-          split({ ...q, x: q.x + a, w: q.w - a });
+          split({...q, w: a});
+          split({...q, x: q.x + a, w: q.w - a});
         } else {
-          split({ ...q, h: a });
-          split({ ...q, y: q.y + a, h: q.h - a });
+          split({...q, h: a});
+          split({...q, y: q.y + a, h: q.h - a});
         }
       })(half);
       rrange(
         0,
         cells.length,
-        (i) => {
+        i => {
           const q = cells[i],
             pad = Math.min(q.w, q.h) * 0.035,
             bx = q.x + pad,
@@ -107,7 +107,7 @@ export default function haida() {
             h = q.h - pad * 2;
           const draw = (d, fill) => {
             for (const m of [1, -1])
-              svg.node("path", {
+              svg.node('path', {
                 d: mapPath(d, (u, v) => {
                   const x = bx + u * w;
                   return [m > 0 ? x : 2 * cx - x, by + v * h];
@@ -129,20 +129,20 @@ export default function haida() {
           const asp = w / h,
             squat = asp > 0.85 && asp < 2.4;
           const kind = wpick([
-            ["eye", squat && w > S * 0.08 ? 3 : 0],
-            ["ovoid", squat ? 2 : 0],
-            ["U", 2],
-            ["splitU", 1.5],
+            ['eye', squat && w > S * 0.08 ? 3 : 0],
+            ['ovoid', squat ? 2 : 0],
+            ['U', 2],
+            ['splitU', 1.5],
           ]);
-          if (kind === "eye" || kind === "ovoid") {
-            const flip = kind === "ovoid" && chance(0.25);
+          if (kind === 'eye' || kind === 'ovoid') {
+            const flip = kind === 'ovoid' && chance(0.25);
             const o = (d, ...b) => {
               const s = sub(d, ...b);
               return flip ? mapPath(s, (u, v) => [u, 1 - v]) : s;
             };
             draw(o(OVOID, 0, 0, 1, 1), primary);
             draw(o(OVOID, 0.14, 0.1, 0.72, 0.66), hollow);
-            if (kind === "eye") {
+            if (kind === 'eye') {
               draw(o(OVOID, 0.27, 0.22, 0.46, 0.42), ink);
               draw(
                 o(OVOID, 0.38, 0.33, 0.24, 0.18),
@@ -151,14 +151,14 @@ export default function haida() {
             } else
               draw(
                 o(OVOID, 0.3, 0.26, 0.4, 0.34),
-                pick([red, teal, ink].filter((c) => c !== hollow)),
+                pick([red, teal, ink].filter(c => c !== hollow)),
               );
           } else {
             const rot =
               asp < 0.8 ? pick([1, 3]) : asp > 1.25 ? pick([0, 2]) : ri(0, 3);
             draw(sub(U, 0, 0, 1, 1, rot), primary);
             const inner =
-              kind === "splitU"
+              kind === 'splitU'
                 ? primary === red
                   ? ink
                   : red
@@ -168,13 +168,13 @@ export default function haida() {
               sub(OVOID, 0.2, 0.06, 0.6, 0.48, rot),
               inner === ground ? ground : hollow,
             );
-            if (kind === "splitU")
+            if (kind === 'splitU')
               draw(sub(U, 0.28, 0.08, 0.44, 0.42, rot), inner);
           }
         },
-        { dur: 0.8 },
+        {dur: 0.8},
       );
     },
-    { order: pick(["random", "centreOutH", "radialOut"]) },
+    {order: pick(['random', 'centreOutH', 'radialOut'])},
   );
 }

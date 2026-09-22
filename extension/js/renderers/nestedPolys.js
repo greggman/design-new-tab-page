@@ -10,7 +10,7 @@ import {
   rand,
   CLIPS,
   POLY,
-} from "../utils.js";
+} from '../utils.js';
 export default function nestedPolys() {
   const [fx, fy] = thirds();
   nested({
@@ -18,7 +18,7 @@ export default function nestedPolys() {
     y: fy,
     r: ctx.S * rand(0.36, 0.55),
     clip: CLIPS[
-      pick(["triangle", "hexagon", "diamond", "pentagon", "octagon"])
+      pick(['triangle', 'hexagon', 'diamond', 'pentagon', 'octagon'])
     ],
     colors: shuffle([ctx.P.accent, ...ctx.POOL]),
     layers: ri(4, 7),
@@ -29,7 +29,7 @@ export default function nestedPolys() {
       rand(0.1, 0.9) * ctx.H,
       ctx.S * rand(0.1, 0.22),
       ctx.POOL,
-      { kind: pick([...POLY, "circle", "half", "ring"]) },
+      {kind: pick([...POLY, 'circle', 'half', 'ring'])},
     ),
   );
 }

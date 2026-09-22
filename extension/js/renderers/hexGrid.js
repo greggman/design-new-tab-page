@@ -13,14 +13,14 @@ import {
   groundScheme,
   readable,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Hex grid: a honeycomb of dim cells with a scatter of lit ones and targeting reticles — the
 // sci-fi HUD / interface look. Near-ground fills with gaps imply a glowing wireframe overlay.
 //
 // The ground (showing in the gaps) is any palette hue at any lightness; the dim cells are the ground nudged a
 // step toward ink so the honeycomb still reads, and everything drawn over them is checked against THAT.
 export default function hexGrid() {
-  const { ground, fg, ink } = groundScheme();
+  const {ground, fg, ink} = groundScheme();
   const base = mix(ground, ink, 0.12),
     cs = readable(fg, base, 0.22);
   // The reticle is a thin stroke crossing both dim and lit cells, so it needs lightness contrast, not just hue.
@@ -49,8 +49,8 @@ export default function hexGrid() {
       y = rand(0.2, 0.8) * ctx.H,
       d = ctx.S * rand(0.12, 0.22),
       t = Math.max(2, ctx.S * 0.004);
-    ring({ x, y, d, w: t, color: reticle, z: 6 });
-    line({ x, y, len: d * 1.4, rot: 0, thick: t, color: reticle, z: 6 });
-    line({ x, y, len: d * 1.4, rot: 90, thick: t, color: reticle, z: 6 });
+    ring({x, y, d, w: t, color: reticle, z: 6});
+    line({x, y, len: d * 1.4, rot: 0, thick: t, color: reticle, z: 6});
+    line({x, y, len: d * 1.4, rot: 90, thick: t, color: reticle, z: 6});
   });
 }

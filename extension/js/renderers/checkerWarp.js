@@ -9,10 +9,10 @@ import {
   readable,
   svgRoot,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Warped checker: a checkerboard on a non-uniform grid whose row and column widths swell and shrink
 // by a sine. The regular pattern bending over an invisible bulge is the core op-art illusion.
-const NS = "http://www.w3.org/2000/svg";
+const NS = 'http://www.w3.org/2000/svg';
 export default function checkerWarp() {
   const cols = ri(8, 16),
     rows = ri(6, 12),
@@ -27,7 +27,7 @@ export default function checkerWarp() {
   const cs = shuffle([
     ...new Set([...ctx.POOL, ctx.P.accent, ...ctx.P.colors]),
   ]);
-  const pairs = cs.flatMap((x, i) => cs.slice(i + 1).map((y) => [x, y]));
+  const pairs = cs.flatMap((x, i) => cs.slice(i + 1).map(y => [x, y]));
   const widest = pairs.reduce(
     (m, q) => (labDist(...q) > labDist(...m) ? q : m),
     pairs[0] ?? [cs[0], mix(cs[0], ctx.P.bg, 0.5)],
@@ -64,16 +64,16 @@ export default function checkerWarp() {
   // strong. crispEdges rounds each edge to a device pixel, and neighbours share the same edge value, so they meet
   // exactly at any scale.
   const svg = svgRoot();
-  svg.setAttribute("shape-rendering", "crispEdges");
+  svg.setAttribute('shape-rendering', 'crispEdges');
   // Cells reveal in whichever order grid() picks. Rather than animating every rect, cells are dropped into a couple
   // of dozen buckets by reveal time and each bucket is one animated group — only ~24 animations however large the grid.
   const B = Math.min(24, cols * rows),
     dur = 0.9,
-    groups = Array.from({ length: B }, (_, k) => {
-      const g = document.createElementNS(NS, "g");
-      g.style.setProperty("--t0", "none");
-      g.style.setProperty("--t1", "none");
-      g.style.setProperty("--op", "1");
+    groups = Array.from({length: B}, (_, k) => {
+      const g = document.createElementNS(NS, 'g');
+      g.style.setProperty('--t0', 'none');
+      g.style.setProperty('--t1', 'none');
+      g.style.setProperty('--op', '1');
       g.style.animation = `fin .45s ease ${((k / B) * dur).toFixed(3)}s both`;
       svg.appendChild(g);
       return g;
@@ -85,15 +85,15 @@ export default function checkerWarp() {
       : (r + c) % 2
         ? a
         : b;
-    const e = document.createElementNS(NS, "rect");
+    const e = document.createElementNS(NS, 'rect');
     for (const [k, v] of [
-      ["x", xs[c]],
-      ["y", ys[r]],
-      ["width", xs[c + 1] - xs[c]],
-      ["height", ys[r + 1] - ys[r]],
-      ["fill", col],
+      ['x', xs[c]],
+      ['y', ys[r]],
+      ['width', xs[c + 1] - xs[c]],
+      ['height', ys[r + 1] - ys[r]],
+      ['fill', col],
     ])
-      e.setAttribute(k, typeof v === "number" ? v.toFixed(2) : v);
+      e.setAttribute(k, typeof v === 'number' ? v.toFixed(2) : v);
     groups[Math.min(B - 1, Math.floor(t * B))].appendChild(e); // bucket by reveal TIME, so every order keeps its shape
   });
 }

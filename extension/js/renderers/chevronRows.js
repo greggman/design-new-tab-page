@@ -1,8 +1,6 @@
 import {
   ctx,
   ri,
-  rand,
-  shuffle,
   mix,
   box,
   CLIPS,
@@ -10,7 +8,7 @@ import {
   grid,
   groundScheme,
   oneSide,
-} from "../utils.js";
+} from '../utils.js';
 // Chevron rows: stacked rows of clipped chevrons with a per-row color gradient. Repetition with
 // directional rhythm — the eye travels along the zigzag.
 // The ground in the gaps is any palette hue at any lightness; each row blends between two colours, so they all
@@ -18,7 +16,7 @@ import {
 export default function chevronRows() {
   const rows = ri(4, 9),
     rh = ctx.H / rows,
-    { ground, fg } = groundScheme(),
+    {ground, fg} = groundScheme(),
     cs = oneSide(fg, ground);
   const cols = ri(3, 7),
     cw = ctx.W / cols,

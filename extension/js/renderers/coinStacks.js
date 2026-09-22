@@ -1,4 +1,4 @@
-import { ctx, ri, rand, shuffle, pick, chance, box, mix } from "../utils.js";
+import {ctx, ri, rand, shuffle, pick, chance, box, mix} from '../utils.js';
 // Coin stacks: a receding field of stacks, each a pillar of individual coins. A coin = a face ellipse
 // over a slightly-lower rim ellipse (darker), so a thin dark crescent shows between coins — the
 // horizontal banding that reads as stacked discs. One colour per stack; laid out in staggered rows
@@ -15,7 +15,7 @@ function stack(x, baseY, rx, ry, t, n, main, z) {
       w: rx * 2,
       h: ry * 2,
       color: rim,
-      radius: "50%",
+      radius: '50%',
       z: z + i * 2,
     }); // rim (shows as crescent)
     box({
@@ -24,7 +24,7 @@ function stack(x, baseY, rx, ry, t, n, main, z) {
       w: rx * 2,
       h: ry * 2,
       color: main,
-      radius: "50%",
+      radius: '50%',
       z: z + i * 2 + 1,
     }); // coin face
   }
@@ -34,8 +34,8 @@ function stack(x, baseY, rx, ry, t, n, main, z) {
     y: topY - ry * 0.24,
     w: rx * 0.7,
     h: ry * 0.7,
-    color: mix(main, "#ffffff", 0.42),
-    radius: "50%",
+    color: mix(main, '#ffffff', 0.42),
+    radius: '50%',
     opacity: 0.4,
     z: z + n * 2,
   });
@@ -52,7 +52,6 @@ export default function coinStacks() {
     const rx = cw * 0.44 * scale,
       ry = rx * rand(0.28, 0.34),
       t = ry * rand(0.5, 0.85),
-      n = ri(5, 12),
       off = row % 2 ? cw / 2 : 0;
     for (let c = -1; c <= cols; c++)
       stack(

@@ -11,7 +11,7 @@ import {
   groundScheme,
   grid,
   rrange,
-} from "../utils.js";
+} from '../utils.js';
 // Batik: Javanese wax-resist dyeing. The wax lines stay the colour the cloth was before the dye, so every
 // motif is outlined in one pale (or dark) "wax" colour over the dyed ground; fields are filled with isen-isen
 // (rows of dots and dashes); and where the wax cracked, dye crept into fine branching veins — the crackle
@@ -21,37 +21,37 @@ import {
 //   ceplok — a grid of eight-petal geometric rosettes with quatrefoils at the corners
 // A fine dot lattice (cecek) covers the ground so there is no bare cloth.
 
-const SVGNS = "http://www.w3.org/2000/svg";
+const SVGNS = 'http://www.w3.org/2000/svg';
 const add = (parent, tag, attrs) => {
   const e = document.createElementNS(SVGNS, tag);
   for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
   parent.appendChild(e);
   return e;
 };
-const f2 = (v) => v.toFixed(2);
+const f2 = v => v.toFixed(2);
 // A dotted stroke: zero-length dashes with round caps, `gap` apart, `size` across. Added with add() + fade()
 // rather than svg.node(), whose draw-on animation would override the dash pattern while it runs.
 const beads = (size, gap, color) => ({
-  fill: "none",
+  fill: 'none',
   stroke: color,
-  "stroke-width": f2(size),
-  "stroke-dasharray": `0 ${f2(gap)}`,
-  "stroke-linecap": "round",
+  'stroke-width': f2(size),
+  'stroke-dasharray': `0 ${f2(gap)}`,
+  'stroke-linecap': 'round',
 });
 // The fade-in animates CSS `transform`, which overrides an SVG transform attribute, so anything rotated sits
 // inside a <g> that carries the rotation.
 const turned = (parent, a, x, y) =>
-  add(parent, "g", { transform: `rotate(${f2(a)} ${f2(x)} ${f2(y)})` });
+  add(parent, 'g', {transform: `rotate(${f2(a)} ${f2(x)} ${f2(y)})`});
 const fade = (e, delay) => {
-  e.style.setProperty("--t0", "none");
-  e.style.setProperty("--t1", "none");
-  e.style.setProperty("--op", e.getAttribute("opacity") ?? "1");
+  e.style.setProperty('--t0', 'none');
+  e.style.setProperty('--t1', 'none');
+  e.style.setProperty('--op', e.getAttribute('opacity') ?? '1');
   e.style.animation = `fin .5s ease ${delay.toFixed(3)}s both`;
   return e;
 };
 
 function kawung(svg, P) {
-  const { W, H, S } = ctx,
+  const {W, H, S} = ctx,
     c = S / rand(3.2, 5.5),
     lw = P.lw;
   const d = c * 0.35,
@@ -68,7 +68,7 @@ function kawung(svg, P) {
         py = y + Math.sin(t) * d,
         g = turned(svg, a, px, py);
       svg.node(
-        "ellipse",
+        'ellipse',
         {
           cx: f2(px),
           cy: f2(py),
@@ -76,12 +76,12 @@ function kawung(svg, P) {
           ry: f2(ry),
           fill: P.fill[k % 2],
           stroke: P.wax,
-          "stroke-width": f2(lw),
+          'stroke-width': f2(lw),
         },
         g,
       );
       svg.node(
-        "ellipse",
+        'ellipse',
         {
           cx: f2(px - rx * 0.12),
           cy: f2(py),
@@ -89,12 +89,12 @@ function kawung(svg, P) {
           ry: f2(ry * 0.48),
           fill: P.fill[2],
           stroke: P.wax,
-          "stroke-width": f2(lw * 0.7),
+          'stroke-width': f2(lw * 0.7),
         },
         g,
       );
       fade(
-        add(g, "ellipse", {
+        add(g, 'ellipse', {
           cx: f2(px),
           cy: f2(py),
           rx: f2(rx * 0.8),
@@ -104,25 +104,25 @@ function kawung(svg, P) {
         delay,
       );
       svg.node(
-        "circle",
-        { cx: f2(px + rx * 0.62), cy: f2(py), r: f2(ry * 0.2), fill: P.wax },
+        'circle',
+        {cx: f2(px + rx * 0.62), cy: f2(py), r: f2(ry * 0.2), fill: P.wax},
         g,
       );
     }
-    svg.node("circle", {
+    svg.node('circle', {
       cx: f2(x),
       cy: f2(y),
       r: f2(c * 0.07),
       fill: P.fill[2],
       stroke: P.wax,
-      "stroke-width": f2(lw),
+      'stroke-width': f2(lw),
     });
     // the diamond gap where four flowers' petals meet
     const gx = x + c / 2,
       gy = y + c / 2;
     for (let k = 0; k < 4; k++) {
       const t = (k * Math.PI) / 2;
-      svg.node("circle", {
+      svg.node('circle', {
         cx: f2(gx + Math.cos(t) * c * 0.08),
         cy: f2(gy + Math.sin(t) * c * 0.08),
         r: f2(c * 0.035),
@@ -133,12 +133,12 @@ function kawung(svg, P) {
 }
 
 function parang(svg, P) {
-  const { W, H, S } = ctx,
+  const {W, H, S} = ctx,
     D = Math.hypot(W, H),
     b = S * rand(0.16, 0.26),
     p = b * rand(0.42, 0.55),
     lw = P.lw;
-  const g = add(svg, "g", {
+  const g = add(svg, 'g', {
     transform: `rotate(${pick([45, -45])} ${W / 2} ${H / 2})`,
   });
   const x0 = W / 2 - D / 2,
@@ -147,7 +147,7 @@ function parang(svg, P) {
   rrange(
     0,
     n,
-    (k) => {
+    k => {
       const y0 = H / 2 - D / 2 + k * b,
         delay = ctx.cellDelay,
         col = P.fill[k % 2],
@@ -162,9 +162,9 @@ function parang(svg, P) {
         3 * (1 - t) ** 2 * t * b1 +
         3 * (1 - t) * t * t * b2 +
         t ** 3 * c2;
-      let blades = "",
-        spines = "",
-        heads = "";
+      let blades = '',
+        spines = '',
+        heads = '';
       for (let x = x0 - p * 2; x < x0 + D + p; x += p) {
         const X = [x, x + p * 1.9, x + p * 0.1, x + p * 1.6],
           Y = [ya, ya, yb, yb],
@@ -183,67 +183,67 @@ function parang(svg, P) {
           L.push([px - (dy / m) * w, py + (dx / m) * w]);
           R.push([px + (dy / m) * w, py - (dx / m) * w]);
           spines +=
-            (i === 3 ? "M" : i > 3 && i < 22 ? "L" : "") +
-            (i >= 3 && i < 22 ? `${f2(px)} ${f2(py)}` : "");
+            (i === 3 ? 'M' : i > 3 && i < 22 ? 'L' : '') +
+            (i >= 3 && i < 22 ? `${f2(px)} ${f2(py)}` : '');
         }
         blades += `M${[...L, ...R.reverse()]
-          .map((q) => `${f2(q[0])} ${f2(q[1])}`)
-          .join("L")}Z`;
+          .map(q => `${f2(q[0])} ${f2(q[1])}`)
+          .join('L')}Z`;
         heads += `M${f2(X[3] + p * 0.2)} ${f2(yb - p * 0.1)}a${f2(p * 0.1)} ${f2(p * 0.1)} 0 1 0 0.01 0`;
       }
       fade(
-        add(g, "path", {
+        add(g, 'path', {
           d: blades,
           fill: col,
           stroke: P.wax,
-          "stroke-width": f2(lw),
-          "stroke-linejoin": "round",
+          'stroke-width': f2(lw),
+          'stroke-linejoin': 'round',
         }),
         delay,
       );
       fade(
-        add(g, "path", { d: spines, ...beads(lw * 1.4, lw * 3.4, P.wax) }),
+        add(g, 'path', {d: spines, ...beads(lw * 1.4, lw * 3.4, P.wax)}),
         delay + 0.25,
       );
       fade(
-        add(g, "path", {
+        add(g, 'path', {
           d: heads,
           fill: P.fill[2],
           stroke: P.wax,
-          "stroke-width": f2(lw),
+          'stroke-width': f2(lw),
         }),
         delay + 0.15,
       );
-      const nodeAt = (attrs) => svg.node("path", attrs, g);
+      const nodeAt = attrs => svg.node('path', attrs, g);
       // separator strip: two wax rules with a row of small diamonds (mlinjon) between — drawn as squares in the
       // band's frame, since the whole band is already turned 45°
       const ys = y0 + bandH,
         hs = b - bandH,
         dm = hs * 0.32;
-      let rules = `M${f2(x0)} ${f2(ys + hs * 0.08)}H${f2(x0 + D)}M${f2(x0)} ${f2(ys + hs * 0.92)}H${f2(x0 + D)}`;
-      nodeAt({ d: rules, fill: "none", stroke: P.wax, "stroke-width": f2(lw) });
-      let dia = "";
+      const rules = `M${f2(x0)} ${f2(ys + hs * 0.08)}H${f2(x0 + D)}M${f2(x0)} ${f2(ys + hs * 0.92)}H${f2(x0 + D)}`;
+      nodeAt({d: rules, fill: 'none', stroke: P.wax, 'stroke-width': f2(lw)});
+      let dia = '';
       for (let x = x0; x < x0 + D; x += dm * 2.6) {
         const cy = ys + hs / 2;
         const h = dm * 0.72;
         dia += `M${f2(x - h)} ${f2(cy - h)}h${f2(2 * h)}v${f2(2 * h)}h${f2(-2 * h)}Z`;
       }
       fade(
-        add(g, "path", {
+        add(g, 'path', {
           d: dia,
           fill: col2,
           stroke: P.wax,
-          "stroke-width": f2(lw * 0.8),
+          'stroke-width': f2(lw * 0.8),
         }),
         delay + 0.2,
       );
     },
-    { dur: 1 },
+    {dur: 1},
   );
 }
 
 function ceplok(svg, P) {
-  const { W, H, S } = ctx,
+  const {W, H, S} = ctx,
     c = S / rand(3, 5),
     lw = P.lw,
     star = chance(0.5);
@@ -253,7 +253,7 @@ function ceplok(svg, P) {
       delay = ctx.cellDelay,
       alt = (i + j) % 2;
     fade(
-      add(svg, "circle", {
+      add(svg, 'circle', {
         cx: f2(x),
         cy: f2(y),
         r: f2(c * 0.45),
@@ -261,13 +261,13 @@ function ceplok(svg, P) {
       }),
       delay,
     );
-    svg.node("circle", {
+    svg.node('circle', {
       cx: f2(x),
       cy: f2(y),
       r: f2(c * 0.4),
-      fill: "none",
+      fill: 'none',
       stroke: P.wax,
-      "stroke-width": f2(lw),
+      'stroke-width': f2(lw),
     });
     for (let k = 0; k < 8; k++) {
       const a = k * 45 + (star && alt ? 22.5 : 0),
@@ -276,7 +276,7 @@ function ceplok(svg, P) {
         px = x + Math.cos(t) * dd,
         py = y + Math.sin(t) * dd;
       svg.node(
-        "ellipse",
+        'ellipse',
         {
           cx: f2(px),
           cy: f2(py),
@@ -284,41 +284,41 @@ function ceplok(svg, P) {
           ry: f2(c * 0.075),
           fill: P.fill[(k + alt) % 2],
           stroke: P.wax,
-          "stroke-width": f2(lw),
+          'stroke-width': f2(lw),
         },
         turned(svg, a, px, py),
       );
-      svg.node("circle", {
+      svg.node('circle', {
         cx: f2(x + Math.cos(t) * c * 0.3),
         cy: f2(y + Math.sin(t) * c * 0.3),
         r: f2(c * 0.018),
         fill: P.wax,
       });
     }
-    svg.node("circle", {
+    svg.node('circle', {
       cx: f2(x),
       cy: f2(y),
       r: f2(c * 0.09),
       fill: P.fill[2],
       stroke: P.wax,
-      "stroke-width": f2(lw),
+      'stroke-width': f2(lw),
     });
-    svg.node("circle", { cx: f2(x), cy: f2(y), r: f2(c * 0.035), fill: P.wax });
+    svg.node('circle', {cx: f2(x), cy: f2(y), r: f2(c * 0.035), fill: P.wax});
     // quatrefoil where four cells meet
     const qx = x + c / 2,
       qy = y + c / 2;
     for (let k = 0; k < 4; k++) {
       const t = (k * Math.PI) / 2 + Math.PI / 4;
-      svg.node("circle", {
+      svg.node('circle', {
         cx: f2(qx + Math.cos(t) * c * 0.06),
         cy: f2(qy + Math.sin(t) * c * 0.06),
         r: f2(c * 0.045),
         fill: P.fill[1 - alt],
         stroke: P.wax,
-        "stroke-width": f2(lw * 0.8),
+        'stroke-width': f2(lw * 0.8),
       });
     }
-    svg.node("circle", {
+    svg.node('circle', {
       cx: f2(qx),
       cy: f2(qy),
       r: f2(c * 0.025),
@@ -329,9 +329,9 @@ function ceplok(svg, P) {
 
 // Wax crackle: short jagged veins, occasionally branching, drawn as one path over everything.
 function crackle(svg, P) {
-  const { W, H, S } = ctx,
+  const {W, H, S} = ctx,
     n = Math.round(((W * H) / (S * S)) * rand(40, 90));
-  let d = "";
+  let d = '';
   const vein = (x, y, a, segs) => {
     d += `M${f2(x)} ${f2(y)}`;
     for (let s = 0; s < segs; s++) {
@@ -349,12 +349,12 @@ function crackle(svg, P) {
   for (let i = 0; i < n; i++)
     vein(rand(0, W), rand(0, H), rand(0, Math.PI * 2), ri(5, 14));
   fade(
-    add(svg, "path", {
+    add(svg, 'path', {
       d,
-      fill: "none",
+      fill: 'none',
       stroke: P.crack,
-      "stroke-width": f2(Math.max(0.6, S * 0.0011)),
-      "stroke-linejoin": "round",
+      'stroke-width': f2(Math.max(0.6, S * 0.0011)),
+      'stroke-linejoin': 'round',
       opacity: rand(0.35, 0.55),
     }),
     1.1,
@@ -362,7 +362,7 @@ function crackle(svg, P) {
 }
 
 export default function batik() {
-  const { ground, fg, ink } = groundScheme();
+  const {ground, fg, ink} = groundScheme();
   const svg = svgRoot(),
     S = ctx.S,
     cs = shuffle(fg);
@@ -372,24 +372,24 @@ export default function batik() {
     cs[2] ?? mix(cs[0], ground, 0.5),
   ];
   // the wax colour is the cloth's undyed colour: the line colour groundScheme keeps far from the ground in lightness
-  const P = { wax: ink, fill, lw: Math.max(1, S * rand(0.0025, 0.004)) };
+  const P = {wax: ink, fill, lw: Math.max(1, S * rand(0.0025, 0.004))};
 
   // cecek: a fine dot lattice over the ground, so no bare cloth shows between motifs
   const id = `bk${Math.random().toString(36).slice(2)}`,
     pw = S * rand(0.011, 0.018);
-  const pat = add(add(svg, "defs", {}), "pattern", {
+  const pat = add(add(svg, 'defs', {}), 'pattern', {
     id,
     width: f2(pw),
     height: f2(pw),
-    patternUnits: "userSpaceOnUse",
+    patternUnits: 'userSpaceOnUse',
   });
-  add(pat, "circle", {
+  add(pat, 'circle', {
     cx: f2(pw / 2),
     cy: f2(pw / 2),
     r: f2(pw * 0.16),
     fill: mix(ground, ink, 0.45),
   });
-  svg.node("rect", {
+  svg.node('rect', {
     x: 0,
     y: 0,
     width: ctx.W,
@@ -397,11 +397,11 @@ export default function batik() {
     fill: `url(#${id})`,
   });
 
-  ({ kawung, parang, ceplok })[
+  ({kawung, parang, ceplok})[
     wpick([
-      ["kawung", 1],
-      ["parang", 1],
-      ["ceplok", 1],
+      ['kawung', 1],
+      ['parang', 1],
+      ['ceplok', 1],
     ])
   ](svg, P);
   // the dye that seeped into the cracks is the ground colour: it shows across wax lines and fills, vanishes on the ground

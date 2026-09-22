@@ -11,7 +11,7 @@ import {
   grid,
   rrange,
   labDist,
-} from "../utils.js";
+} from '../utils.js';
 // Snowflakes: real six-fold crystals. One arm is grown in local coordinates — a spine with side branches at
 // 60°, each of which can sprout its own, plus hexagonal plates at the hub, at branch nodes and at the tips —
 // and then that single arm is stamped six times around the centre, each time also mirrored, which is exactly
@@ -22,7 +22,7 @@ import {
 // Every flake on a page shares its habit and proportions — one crystal grown in one cloud — but each is
 // rolled separately, so they are alike without being identical.
 
-const f1 = (v) => v.toFixed(1);
+const f1 = v => v.toFixed(1);
 
 // Grow one arm: returns { lines: [[x1,y1,x2,y2]], hexes: [[x,y,r]] } in local coordinates, the spine along +y.
 function arm(P) {
@@ -46,14 +46,14 @@ function arm(P) {
   };
   const [tx, ty] = grow(0, 0, Math.PI / 2, 1, P.depth);
   if (P.tipPlate) hexes.push([tx, ty, P.tipPlate]);
-  return { lines, hexes };
+  return {lines, hexes};
 }
 
 function drawFlake(svg, x, y, R, P, col, op) {
-  const { lines, hexes } = arm(P);
+  const {lines, hexes} = arm(P);
   const rot0 = rand(0, Math.PI / 3);
-  let d = "",
-    hd = "";
+  let d = '',
+    hd = '';
   for (let k = 0; k < 6; k++)
     for (const m of [1, -1]) {
       const a = rot0 + (k * Math.PI) / 3,
@@ -73,20 +73,20 @@ function drawFlake(svg, x, y, R, P, col, op) {
           const t = (i * Math.PI) / 3 + Math.PI / 6;
           pts.push(p(hx + Math.cos(t) * hr, hy + Math.sin(t) * hr));
         }
-        hd += `M${pts.join("L")}Z`;
+        hd += `M${pts.join('L')}Z`;
       }
     }
   const w = Math.max(0.8, R * P.weight);
-  svg.node("path", {
+  svg.node('path', {
     d,
-    fill: "none",
+    fill: 'none',
     stroke: col,
-    "stroke-width": f1(w),
-    "stroke-linecap": "round",
-    "stroke-linejoin": "round",
+    'stroke-width': f1(w),
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
     opacity: op,
   });
-  if (hd) svg.node("path", { d: hd, fill: col, opacity: op });
+  if (hd) svg.node('path', {d: hd, fill: col, opacity: op});
   // the hub: a hexagonal plate, sometimes ringed
   const hub = R * P.hub,
     pts = [];
@@ -94,12 +94,12 @@ function drawFlake(svg, x, y, R, P, col, op) {
     const t = rot0 + (i * Math.PI) / 3;
     pts.push(`${f1(x + Math.cos(t) * hub)} ${f1(y + Math.sin(t) * hub)}`);
   }
-  svg.node("path", {
-    d: `M${pts.join("L")}Z`,
-    fill: P.hollowHub ? "none" : col,
+  svg.node('path', {
+    d: `M${pts.join('L')}Z`,
+    fill: P.hollowHub ? 'none' : col,
     stroke: col,
-    "stroke-width": f1(w),
-    "stroke-linejoin": "round",
+    'stroke-width': f1(w),
+    'stroke-linejoin': 'round',
     opacity: op,
   });
 }
@@ -109,14 +109,14 @@ function drawFlake(svg, x, y, R, P, col, op) {
 // various radii and off-spine offsets, each with its own colour — stamped six times and mirrored, exactly as
 // the crystal arm is. Overlapping ornaments from neighbouring arms are what produce the lace.
 const ORNAMENTS = [
-  "hex",
-  "disc",
-  "spike",
-  "diamond",
-  "bar",
-  "petal",
-  "ring",
-  "tri",
+  'hex',
+  'disc',
+  'spike',
+  'diamond',
+  'bar',
+  'petal',
+  'ring',
+  'tri',
 ];
 
 function mandalaArm(cs) {
@@ -148,7 +148,7 @@ function drawMandala(svg, x, y, R, els, cs, hubCol) {
   const rot0 = rand(0, Math.PI / 3),
     fills = new Map(),
     strokes = new Map();
-  const put = (map, col, d) => map.set(col, (map.get(col) ?? "") + d);
+  const put = (map, col, d) => map.set(col, (map.get(col) ?? '') + d);
   const lw = R * 0.012;
   for (let k = 0; k < 6; k++)
     for (const m of [1, -1]) {
@@ -170,24 +170,24 @@ function drawMandala(svg, x, y, R, els, cs, hubCol) {
           const th = turn + (i * Math.PI * 2) / sides;
           out.push(ps(u + Math.cos(th) * r, v + Math.sin(th) * r));
         }
-        return `M${out.join("L")}Z`;
+        return `M${out.join('L')}Z`;
       };
       for (const e of els) {
-        const { kind, t, o, s, col } = e;
-        let d = "";
-        if (kind === "hex") d = ngon(o, t, s, 6, Math.PI / 6);
-        else if (kind === "disc") d = ngon(o, t, s, 14);
-        else if (kind === "tri")
+        const {kind, t, o, s, col} = e;
+        let d = '';
+        if (kind === 'hex') d = ngon(o, t, s, 6, Math.PI / 6);
+        else if (kind === 'disc') d = ngon(o, t, s, 14);
+        else if (kind === 'tri')
           d = `M${ps(o, t + s)}L${ps(o - s * 0.85, t - s * 0.55)}L${ps(o + s * 0.85, t - s * 0.55)}Z`;
-        else if (kind === "spike")
+        else if (kind === 'spike')
           d = `M${ps(o, t + s * 2)}L${ps(o - s * 0.3, t - s * 0.3)}L${ps(o + s * 0.3, t - s * 0.3)}Z`;
-        else if (kind === "diamond")
+        else if (kind === 'diamond')
           d = `M${ps(o, t + s)}L${ps(o + s * 0.62, t)}L${ps(o, t - s)}L${ps(o - s * 0.62, t)}Z`;
-        else if (kind === "bar")
+        else if (kind === 'bar')
           d = `M${ps(o - s * 0.28, t - s)}L${ps(o + s * 0.28, t - s)}L${ps(o + s * 0.28, t + s)}L${ps(o - s * 0.28, t + s)}Z`;
-        else if (kind === "petal") d = ngon(o, t, s, 10);
+        else if (kind === 'petal') d = ngon(o, t, s, 10);
         else d = ngon(o, t, s, 12);
-        put(e.kind === "ring" ? strokes : fills, col, d);
+        put(e.kind === 'ring' ? strokes : fills, col, d);
       }
       // the spine, and a fine rib at each ornament — the lacework between the solid pieces
       let rib = `M${ps(0, 0)}L${ps(0, 1.02)}`;
@@ -195,15 +195,15 @@ function drawMandala(svg, x, y, R, els, cs, hubCol) {
         rib += `M${ps(0, e.t)}L${ps(e.o + e.s * 0.9, e.t + e.s * 0.5)}`;
       put(strokes, cs[0], rib);
     }
-  for (const [col, d] of fills) svg.node("path", { d, fill: col });
+  for (const [col, d] of fills) svg.node('path', {d, fill: col});
   for (const [col, d] of strokes)
-    svg.node("path", {
+    svg.node('path', {
       d,
-      fill: "none",
+      fill: 'none',
       stroke: col,
-      "stroke-width": f1(Math.max(0.6, lw)),
-      "stroke-linejoin": "round",
-      "stroke-linecap": "round",
+      'stroke-width': f1(Math.max(0.6, lw)),
+      'stroke-linejoin': 'round',
+      'stroke-linecap': 'round',
     });
   const pts = [];
   for (let i = 0; i < 6; i++) {
@@ -211,12 +211,12 @@ function drawMandala(svg, x, y, R, els, cs, hubCol) {
       r = R * 0.13;
     pts.push(`${f1(x + Math.cos(th) * r)} ${f1(y + Math.sin(th) * r)}`);
   }
-  svg.node("path", { d: `M${pts.join("L")}Z`, fill: hubCol });
+  svg.node('path', {d: `M${pts.join('L')}Z`, fill: hubCol});
 }
 
 export default function snowflake() {
-  const { ground, fg, ink } = groundScheme();
-  const { W, H, S } = ctx,
+  const {ground, fg, ink} = groundScheme();
+  const {W, H, S} = ctx,
     svg = svgRoot();
   // ice reads as the palette colours that stand clearest of the ground, plus the line colour
   const cs = shuffle([...fg, ink])
@@ -248,13 +248,13 @@ export default function snowflake() {
           pick(rich),
         );
       },
-      { dur: 1.2 },
+      {dur: 1.2},
     );
     return;
   }
 
   // one habit for the whole drift: the same crystal grown in the same cloud
-  const habit = pick(["dendrite", "sectored", "fern", "star"]);
+  const habit = pick(['dendrite', 'sectored', 'fern', 'star']);
   const P = {
     dendrite: {
       depth: 2,
@@ -316,10 +316,8 @@ export default function snowflake() {
     for (let t = 0; t < 40; t++) {
       const x = rand(-0.05, 1.05) * W,
         y = rand(-0.05, 1.05) * H;
-      if (
-        flakes.every((f) => Math.hypot(f.x - x, f.y - y) > (f.R + R) * 0.78)
-      ) {
-        flakes.push({ x, y, R, op });
+      if (flakes.every(f => Math.hypot(f.x - x, f.y - y) > (f.R + R) * 0.78)) {
+        flakes.push({x, y, R, op});
         return;
       }
     }
@@ -332,16 +330,16 @@ export default function snowflake() {
   rrange(
     0,
     flakes.length,
-    (i) => {
+    i => {
       const f = flakes[i];
       drawFlake(svg, f.x, f.y, f.R, P, cs[i % cs.length], f.op);
     },
-    { dur: 1.2 },
+    {dur: 1.2},
   );
 
   // falling snow behind it all: small dots
   for (let i = Math.round(((W * H) / (S * S)) * rand(25, 50)); i > 0; i--)
-    svg.node("circle", {
+    svg.node('circle', {
       cx: f1(rand(0, W)),
       cy: f1(rand(0, H)),
       r: f1(S * rand(0.002, 0.006)),

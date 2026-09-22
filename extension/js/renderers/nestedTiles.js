@@ -9,29 +9,28 @@ import {
   lum,
   groundScheme,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Nested tiles: a modular grid of concentric shapes. Each cell holds one motif of 2–4 nested shapes, or
 // splits into a 2×2 of smaller ones. The shape (rounded square / circle / octagon / hexagon) and the ring
 // count are chosen ONCE for the whole composition; each motif's colours vary. Mid-century / 1970s.
 const CLIP = {
   octagon:
-    "polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)",
-  hexagon: "polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)",
+    'polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)',
+  hexagon: 'polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)',
 };
 export default function nestedTiles() {
   // Ground: any palette hue at any lightness. Ring colours: the palette's colours made to read against it,
   // so the outermost ring's silhouette always shows. Picking the ground from the palette's discrete members
   // (as this used to) still clustered it at the few lightnesses those members happen to sit at.
-  const { fg: cols } = groundScheme();
-  const shapeType = pick(["rrect", "circle", "octagon", "hexagon"]),
+  const {fg: cols} = groundScheme();
+  const shapeType = pick(['rrect', 'circle', 'octagon', 'hexagon']),
     k = pick([3, 3, 4]),
     rrad = rand(0.24, 0.34);
   const shape = (x, y, sz, color) => {
-    if (shapeType === "circle")
-      box({ x, y, w: sz, h: sz, radius: "50%", color });
-    else if (shapeType === "rrect")
-      box({ x, y, w: sz, h: sz, radius: sz * rrad, color });
-    else box({ x, y, w: sz, h: sz, color, clip: CLIP[shapeType] });
+    if (shapeType === 'circle') box({x, y, w: sz, h: sz, radius: '50%', color});
+    else if (shapeType === 'rrect')
+      box({x, y, w: sz, h: sz, radius: sz * rrad, color});
+    else box({x, y, w: sz, h: sz, color, clip: CLIP[shapeType]});
   };
   const motif = (x, y, sz) => {
     // `cols` already contrasts with the ground, so the outermost ring always reads. What can still blur is

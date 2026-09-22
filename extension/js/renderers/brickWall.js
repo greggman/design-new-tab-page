@@ -1,28 +1,18 @@
-import {
-  ctx,
-  ri,
-  times,
-  pick,
-  box,
-  rand,
-  shuffle,
-  mix,
-  chance,
-} from "../utils.js";
+import {ctx, ri, times, pick, box, shuffle, mix, chance} from '../utils.js';
 export default function brickWall() {
   const rows = ri(6, 12),
     cs = shuffle([...ctx.POOL, ctx.P.accent]),
     rh = ctx.H / rows,
-    cpol = pick(["gradient", "random", "rowband"]);
-  times(rows, (r) => {
+    cpol = pick(['gradient', 'random', 'rowband']);
+  times(rows, r => {
     const cols = ri(4, 8),
       bw = ctx.W / cols,
       off = r % 2 ? bw / 2 : 0;
-    times(cols + 1, (c) => {
+    times(cols + 1, c => {
       const col =
-        cpol === "gradient"
+        cpol === 'gradient'
           ? mix(cs[0], cs[cs.length - 1], r / rows)
-          : cpol === "rowband"
+          : cpol === 'rowband'
             ? cs[r % cs.length]
             : pick(cs);
       box({

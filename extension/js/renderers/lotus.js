@@ -12,7 +12,7 @@ import {
   labDist,
   hexToOklch,
   oklchToHex,
-} from "../utils.js";
+} from '../utils.js';
 // Lotus mandala: the padma — rings of petals laid one behind another around a central disc, the way it is
 // drawn on temple ceilings and in rangoli. Each ring has more petals than the one inside it and is turned
 // half a step, so its petals sit in the gaps of the ring below and the whole thing reads as layered rather
@@ -22,7 +22,7 @@ import {
 // Laid out as one big medallion (with quarter medallions growing in from the corners), or a grid of smaller
 // ones, over a kolam dot lattice.
 
-const f1 = (v) => v.toFixed(1);
+const f1 = v => v.toFixed(1);
 
 // A petal from (cx,cy) pointing along `a`: base at r0, tip at r1, `w` wide at its shoulder — two arcs, so it
 // comes to a point at both ends like a lotus petal.
@@ -36,15 +36,15 @@ function petal(cx, cy, a, r0, r1, w) {
   const m = (r0 + r1) / 2,
     s1 = [cx + dx * m + nx * w, cy + dy * m + ny * w],
     s2 = [cx + dx * m - nx * w, cy + dy * m - ny * w];
-  const P = (p) => `${f1(p[0])} ${f1(p[1])}`;
+  const P = p => `${f1(p[0])} ${f1(p[1])}`;
   return `M${P(b)}Q${P(s1)} ${P(t)}Q${P(s2)} ${P(b)}Z`;
 }
 
 export default function lotus() {
-  const { ground, fg, ink } = groundScheme();
-  const { W, H, S } = ctx,
+  const {ground, fg, ink} = groundScheme();
+  const {W, H, S} = ctx,
     svg = svgRoot();
-  const pool = [...fg, ink].filter((c) => labDist(c, ground) > 0.2);
+  const pool = [...fg, ink].filter(c => labDist(c, ground) > 0.2);
   const cs = shuffle(pool.length >= 2 ? pool : [...fg, ink]);
   const line = cs.reduce(
     (b, q) => (labDist(q, ground) > labDist(b, ground) ? q : b),
@@ -85,50 +85,50 @@ export default function lotus() {
         col: seed[(k + 2) % seed.length],
         kind:
           k === rings - 1
-            ? pick(["petal", "lance"])
-            : pick(["petal", "petal", "lance", "beads", "band"]),
+            ? pick(['petal', 'lance'])
+            : pick(['petal', 'petal', 'lance', 'beads', 'band']),
       });
       r = r + (r1 - r) * 0.5;
     }
 
     // the edge first of all, so the outermost petals sit over it
-    const edge = pick(["scallop", "beads", "temple", "none"]);
-    if (edge === "scallop") {
+    const edge = pick(['scallop', 'beads', 'temple', 'none']);
+    if (edge === 'scallop') {
       const m = fold * 2,
         rr = r + R * 0.035;
-      svg.node("circle", {
+      svg.node('circle', {
         cx: f1(x),
         cy: f1(y),
         r: f1(r),
-        fill: "none",
+        fill: 'none',
         stroke: line,
-        "stroke-width": f1(lw),
+        'stroke-width': f1(lw),
       });
-      svg.node("circle", {
+      svg.node('circle', {
         cx: f1(x),
         cy: f1(y),
         r: f1(rr),
-        fill: "none",
+        fill: 'none',
         stroke: seed[1],
-        "stroke-width": f1(R * 0.07),
-        "stroke-dasharray": `0 ${f1((2 * Math.PI * rr) / m)}`,
-        "stroke-linecap": "round",
+        'stroke-width': f1(R * 0.07),
+        'stroke-dasharray': `0 ${f1((2 * Math.PI * rr) / m)}`,
+        'stroke-linecap': 'round',
       });
-    } else if (edge === "beads") {
+    } else if (edge === 'beads') {
       const rr = r + R * 0.05,
         m = fold * 3;
-      svg.node("circle", {
+      svg.node('circle', {
         cx: f1(x),
         cy: f1(y),
         r: f1(rr),
-        fill: "none",
+        fill: 'none',
         stroke: line,
-        "stroke-width": f1(R * 0.035),
-        "stroke-dasharray": `0 ${f1((2 * Math.PI * rr) / m)}`,
-        "stroke-linecap": "round",
+        'stroke-width': f1(R * 0.035),
+        'stroke-dasharray': `0 ${f1((2 * Math.PI * rr) / m)}`,
+        'stroke-linecap': 'round',
       });
-    } else if (edge === "temple") {
-      let d = "";
+    } else if (edge === 'temple') {
+      let d = '';
       const m = fold * 2,
         rr = r + R * 0.09;
       for (let i = 0; i < m; i++) {
@@ -137,61 +137,61 @@ export default function lotus() {
           a0 = ((i - 0.5) * Math.PI * 2) / m;
         d += `M${f1(x + Math.cos(a0) * r)} ${f1(y + Math.sin(a0) * r)}L${f1(x + Math.cos(a) * rr)} ${f1(y + Math.sin(a) * rr)}L${f1(x + Math.cos(a1) * r)} ${f1(y + Math.sin(a1) * r)}Z`;
       }
-      svg.node("path", { d, fill: seed[1] });
+      svg.node('path', {d, fill: seed[1]});
     }
 
     // rings, outermost first
     for (let k = bands.length - 1; k >= 0; k--) {
       const b = bands[k],
         inner = k ? bands[k - 1].wide : hub;
-      if (b.kind === "band") {
-        svg.node("circle", {
+      if (b.kind === 'band') {
+        svg.node('circle', {
           cx: f1(x),
           cy: f1(y),
           r: f1((b.r0 + b.r1) / 2),
-          fill: "none",
+          fill: 'none',
           stroke: b.col,
-          "stroke-width": f1(b.wide * 0.55),
+          'stroke-width': f1(b.wide * 0.55),
         });
-        svg.node("circle", {
+        svg.node('circle', {
           cx: f1(x),
           cy: f1(y),
           r: f1(b.r1),
-          fill: "none",
+          fill: 'none',
           stroke: line,
-          "stroke-width": f1(lw),
+          'stroke-width': f1(lw),
         });
-      } else if (b.kind === "beads") {
+      } else if (b.kind === 'beads') {
         const rr = (b.r0 + b.r1) / 2;
-        svg.node("circle", {
+        svg.node('circle', {
           cx: f1(x),
           cy: f1(y),
           r: f1(rr),
-          fill: "none",
+          fill: 'none',
           stroke: b.col,
-          "stroke-width": f1(b.wide * 0.7),
-          "stroke-dasharray": `0 ${f1((2 * Math.PI * rr) / b.n)}`,
-          "stroke-linecap": "round",
+          'stroke-width': f1(b.wide * 0.7),
+          'stroke-dasharray': `0 ${f1((2 * Math.PI * rr) / b.n)}`,
+          'stroke-linecap': 'round',
         });
       } else {
         // the petal reaches back over the ring within by `lap` of that ring's width
         const base = Math.max(hub * 0.35, b.r0 - inner * lap);
         const w =
-          (b.kind === "petal" ? rand(0.5, 0.72) : rand(0.16, 0.26)) *
+          (b.kind === 'petal' ? rand(0.5, 0.72) : rand(0.16, 0.26)) *
           (b.r1 - base) *
           0.8;
-        let d = "";
+        let d = '';
         for (let i = 0; i < b.n; i++)
           d += petal(x, y, b.off + (i * Math.PI * 2) / b.n, base, b.r1, w);
-        svg.node("path", {
+        svg.node('path', {
           d,
           fill: b.col,
           stroke: line,
-          "stroke-width": f1(lw * 0.8),
-          "stroke-linejoin": "round",
+          'stroke-width': f1(lw * 0.8),
+          'stroke-linejoin': 'round',
         });
-        if (b.kind === "petal" && chance(0.5)) {
-          let innerPetals = "";
+        if (b.kind === 'petal' && chance(0.5)) {
+          let innerPetals = '';
           for (let i = 0; i < b.n; i++)
             innerPetals += petal(
               x,
@@ -201,45 +201,45 @@ export default function lotus() {
               b.r1 - (b.r1 - base) * 0.16,
               w * 0.42,
             );
-          svg.node("path", { d: innerPetals, fill: tone(b.col, 0.16) });
+          svg.node('path', {d: innerPetals, fill: tone(b.col, 0.16)});
         }
       }
     }
 
     // the hub goes on last, over every petal base
-    svg.node("circle", {
+    svg.node('circle', {
       cx: f1(x),
       cy: f1(y),
       r: f1(hub),
       fill: seed[0],
       stroke: line,
-      "stroke-width": f1(lw),
+      'stroke-width': f1(lw),
     });
-    svg.node("circle", {
+    svg.node('circle', {
       cx: f1(x),
       cy: f1(y),
       r: f1(hub * 0.62),
       fill: seed[1],
       stroke: line,
-      "stroke-width": f1(lw),
+      'stroke-width': f1(lw),
     });
-    svg.node("circle", { cx: f1(x), cy: f1(y), r: f1(hub * 0.24), fill: line });
+    svg.node('circle', {cx: f1(x), cy: f1(y), r: f1(hub * 0.24), fill: line});
   };
 
   // kolam ground: a faint lattice of dots behind everything
   if (chance(0.7)) {
     const sp = S * rand(0.03, 0.05),
       col = mix(ground, line, 0.22);
-    let d = "";
+    let d = '';
     for (let yy = sp / 2; yy < H + sp; yy += sp)
       for (let xx = sp / 2; xx < W + sp; xx += sp)
         d += `M${f1(xx)} ${f1(yy)}h0`;
-    svg.node("path", {
+    svg.node('path', {
       d,
       stroke: col,
-      "stroke-width": f1(Math.max(1.5, S * 0.004)),
-      "stroke-linecap": "round",
-      fill: "none",
+      'stroke-width': f1(Math.max(1.5, S * 0.004)),
+      'stroke-linecap': 'round',
+      fill: 'none',
     });
   }
 
@@ -249,7 +249,7 @@ export default function lotus() {
     rrange(
       0,
       5,
-      (i) => {
+      i => {
         if (i === 0) return draw(W / 2, H / 2, S * rand(0.34, 0.44), seeds());
         const [u, v] = [
           [0, 0],
@@ -259,7 +259,7 @@ export default function lotus() {
         ][i - 1];
         draw(u * W, v * H, S * rand(0.16, 0.26), seeds());
       },
-      { dur: 1, order: "forward" },
+      {dur: 1, order: 'forward'},
     );
   } else {
     const cell = S / ri(2, 4),
@@ -275,8 +275,8 @@ export default function lotus() {
     rrange(
       0,
       pts.length,
-      (k) => draw(pts[k][0], pts[k][1], cell * rand(0.46, 0.56), seeds()),
-      { dur: 1.1 },
+      k => draw(pts[k][0], pts[k][1], cell * rand(0.46, 0.56), seeds()),
+      {dur: 1.1},
     );
   }
 }

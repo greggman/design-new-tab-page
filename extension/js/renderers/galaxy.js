@@ -9,7 +9,7 @@ import {
   mix,
   pick,
   chance,
-} from "../utils.js";
+} from '../utils.js';
 // Galaxy: logarithmic spiral arms of stars, denser and brighter toward a glowing core, over a faint
 // scatter of field stars. The swept arms plus a luminous center make a deep, dimensional spiral.
 export default function galaxy() {
@@ -31,9 +31,9 @@ export default function galaxy() {
       z: 0,
     });
   });
-  times(arms, (a) => {
+  times(arms, a => {
     const a0 = (a / arms) * Math.PI * 2;
-    times(per, (i) => {
+    times(per, i => {
       const t = i / per,
         rad = maxR * t,
         spread = (1 - t) * ctx.S * 0.03;
@@ -58,12 +58,12 @@ export default function galaxy() {
       top: `${cy}px`,
       width: `${g}px`,
       height: `${g}px`,
-      borderRadius: "50%",
-      background: `radial-gradient(circle, ${mix(ctx.P.accent, "#ffffff", 0.4)} 0%, transparent 62%)`,
-      mixBlendMode: "screen",
+      borderRadius: '50%',
+      background: `radial-gradient(circle, ${mix(ctx.P.accent, '#ffffff', 0.4)} 0%, transparent 62%)`,
+      mixBlendMode: 'screen',
       zIndex: 3,
     },
-    "translate(-50%,-50%) scale(.6)",
-    "translate(-50%,-50%)",
+    'translate(-50%,-50%) scale(.6)',
+    'translate(-50%,-50%)',
   );
 }

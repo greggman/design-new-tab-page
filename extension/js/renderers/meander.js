@@ -10,7 +10,7 @@ import {
   readable,
   hexToOklch,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Greek key (meander fret). Every band is ONE continuous strap on an integer lattice, turning only at right
 // angles. The units are periodic Hamiltonian paths through a strip P nodes long and H+1 nodes across: the path
 // visits every lattice node of the strip exactly once and steps into the next unit's first node, so parallel
@@ -31,20 +31,20 @@ import {
 // Moves: 0 forward along the band, 1 away from the baseline, 2 back, 3 toward the baseline. Each string ends with
 // the step into the next unit.
 const UNITS = [
-  { P: 3, H: 2, m: "110032300" }, // simple key
-  { P: 4, H: 2, m: "110003223000" }, // key with a long top arm
-  { P: 4, H: 3, m: "1110003321233000" }, // one-and-a-half-turn spiral hook
-  { P: 5, H: 4, m: "0001112230322111000033330" }, // two-turn spiral hook
+  {P: 3, H: 2, m: '110032300'}, // simple key
+  {P: 4, H: 2, m: '110003223000'}, // key with a long top arm
+  {P: 4, H: 3, m: '1110003321233000'}, // one-and-a-half-turn spiral hook
+  {P: 5, H: 4, m: '0001112230322111000033330'}, // two-turn spiral hook
 ];
 // Interlocking double meander: path A plus its 180° rotation (x,y) → (P-1+s-x, H-y) tile the strip between them.
-const DOUBLE = { P: 6, H: 3, s: 0, m: "000012100330" };
+const DOUBLE = {P: 6, H: 3, s: 0, m: '000012100330'};
 // Corner blocks (w × (H+1), outer-left → inner-right), minimum-turn Hamiltonian paths; then one step inward.
 // Frames only use the square block, w = H+1.
 const corner = (H, w) =>
   `${
     H === 2
-      ? `${"0".repeat(w - 1)}1${"2".repeat(w - 1)}1${"0".repeat(w - 1)}`
-      : `${"0".repeat(w - 1)}111${"2".repeat(w - 2)}3${"0".repeat(w - 3)}3${"2".repeat(w - 2)}111${"0".repeat(w - 1)}`
+      ? `${'0'.repeat(w - 1)}1${'2'.repeat(w - 1)}1${'0'.repeat(w - 1)}`
+      : `${'0'.repeat(w - 1)}111${'2'.repeat(w - 2)}3${'0'.repeat(w - 3)}3${'2'.repeat(w - 2)}111${'0'.repeat(w - 1)}`
   }1`;
 
 const STEP = [
@@ -53,7 +53,7 @@ const STEP = [
   [-1, 0],
   [0, -1],
 ];
-const f = (v) => v.toFixed(1);
+const f = v => v.toFixed(1);
 
 // Walk a move string from (x,y); `toGlobal(m)` turns a local move into a global direction.
 function walk(pts, moves, toGlobal) {
@@ -84,31 +84,31 @@ function corners(pts, closed) {
 }
 
 export default function meander() {
-  const { ground, fg, ink, gL } = groundScheme();
-  const { W, H: CH, S } = ctx;
+  const {ground, fg, ink, gL} = groundScheme();
+  const {W, H: CH, S} = ctx;
   const layout = wpick([
-    ["rows", 4],
-    ["frames", 3],
-    ["double", 2.5],
+    ['rows', 4],
+    ['frames', 3],
+    ['double', 2.5],
   ]);
   const style = wpick([
-    ["solid", 5],
-    ["outlined", 2.5],
-    ["line", 1.2],
+    ['solid', 5],
+    ['outlined', 2.5],
+    ['line', 1.2],
   ]);
   const unit =
-    layout === "double"
+    layout === 'double'
       ? DOUBLE
-      : layout === "frames"
-        ? pick(UNITS.filter((k) => k.H % 2 === 0))
+      : layout === 'frames'
+        ? pick(UNITS.filter(k => k.H % 2 === 0))
         : pick(UNITS);
-  const { P, H } = unit;
+  const {P, H} = unit;
   // extra lattice rows between bands; frames need 2(H+1+g) to be a multiple of P (see above)
   const g =
-    layout === "frames"
+    layout === 'frames'
       ? pick(
           [1, 2, 3, 4, 5].filter(
-            (k) => (2 * (H + 1 + k)) % P === 0 && k <= H + 1,
+            k => (2 * (H + 1 + k)) % P === 0 && k <= H + 1,
           ),
         )
       : ri(1, 2);
@@ -117,10 +117,10 @@ export default function meander() {
     6,
     Math.min(
       (S / rand(42, 80)) * (5 / (H + 1)) ** 0.5,
-      layout === "frames" ? S / (12 * (H + 1 + g)) : 1e9,
+      layout === 'frames' ? S / (12 * (H + 1 + g)) : 1e9,
     ),
   );
-  const vertical = layout !== "frames" && chance(0.25);
+  const vertical = layout !== 'frames' && chance(0.25);
   const A = vertical ? CH : W,
     B = vertical ? W : CH; // along-band / across-band canvas extents
   const px = ([a, b]) => (vertical ? [b, a] : [a, b]);
@@ -128,10 +128,10 @@ export default function meander() {
   // ---- bands, in lattice coordinates (a along, b across; b grows down the screen), each an array of nodes.
   const bands = []; // { pts, lat, closed, idx, sub }
   let bandB0 = 0;
-  if (layout === "frames") {
+  if (layout === 'frames') {
     // Outer ring fitted to the canvas with a margin equal to the band spacing, then rings inset by d each.
     const d = H + 1 + g;
-    const fit = (n) => n - ((((n - 2 * H - 1) % P) + P) % P); // largest side with a whole number of units
+    const fit = n => n - ((((n - 2 * H - 1) % P) + P) % P); // largest side with a whole number of units
     const X = fit(Math.floor(W / u - (1 + g))),
       Y = fit(Math.floor(CH / u - (1 + g)));
     const ox = (W - X * u) / 2,
@@ -142,7 +142,7 @@ export default function meander() {
       if (nX < 2 || nY < 2) break;
       const pts = [[r * d + H + 1, r * d]];
       for (let side = 0; side < 4; side++) {
-        const rotG = (m) => (m + side) % 4;
+        const rotG = m => (m + side) % 4;
         for (let k = 0; k < (side % 2 ? nY : nX); k++) walk(pts, unit.m, rotG);
         walk(pts, corner(H, H + 1), rotG);
       }
@@ -163,11 +163,11 @@ export default function meander() {
     for (let i = 0; i < rows; i++) {
       const flip = i % 2 === 1; // alternate rows run the other way
       const start = -2 * P;
-      const base = walk([[0, 0]], unit.m.repeat(nUnits), (m) => m).map(
+      const base = walk([[0, 0]], unit.m.repeat(nUnits), m => m).map(
         ([x, y]) => [x + start, y],
       );
       const paths = [base];
-      if (layout === "double") {
+      if (layout === 'double') {
         const c = P - 1 + unit.s;
         paths.push(base.map(([x, y]) => [c - x + (nUnits - 4) * P, H - y]));
       }
@@ -177,7 +177,7 @@ export default function meander() {
           i * pitch + (H - y),
         ]); // baseline at the bottom
         const toPx = ([x, y]) => px([x * u, (bandB0 + y) * u]);
-        bands.push({ pts: lat.map(toPx), lat, closed: false, idx: i, sub });
+        bands.push({pts: lat.map(toPx), lat, closed: false, idx: i, sub});
       });
     }
   }
@@ -193,18 +193,18 @@ export default function meander() {
       [3, 1],
     ]),
   );
-  const lightGap = (cands) =>
-    cands.filter((c) => Math.abs(hexToOklch(c)[0] - gL) >= 0.3);
+  const lightGap = cands =>
+    cands.filter(c => Math.abs(hexToOklch(c)[0] - gL) >= 0.3);
   let straps = pal.slice(0, ncol);
-  if (style === "line")
+  if (style === 'line')
     straps = lightGap(straps).length ? lightGap(straps) : [ink];
   const strips =
-    layout !== "frames" && style === "solid" && g === 2 && chance(0.4); // outlines are ink, held to the ground only
+    layout !== 'frames' && style === 'solid' && g === 2 && chance(0.4); // outlines are ink, held to the ground only
   const stripCols = strips ? [pal[ncol % pal.length], ground] : null;
-  const outline = style === "outlined" ? ink : null;
+  const outline = style === 'outlined' ? ink : null;
   // Fill of an outlined strap sits on the outline; a solid strap on a strip sits on the strip.
   const colourFor = (i, sub) => {
-    let c = straps[(layout === "double" ? sub : i) % straps.length];
+    let c = straps[(layout === 'double' ? sub : i) % straps.length];
     if (outline) c = readable([c], outline, 0.22)[0];
     else if (strips) c = readable([c], stripCols[i % 2], 0.22)[0];
     return c;
@@ -212,26 +212,26 @@ export default function meander() {
 
   // ---- draw.
   const svg = svgRoot();
-  const NS = "http://www.w3.org/2000/svg";
+  const NS = 'http://www.w3.org/2000/svg';
   const make = (tag, attrs, delay, t0) => {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
     // Paths carry no transform attribute, so the reveal can move them: a short slide along the band (or a
     // settle toward the centre for frames) with the fade.
-    e.style.setProperty("--t0", t0);
-    e.style.setProperty("--t1", "none");
-    e.style.setProperty("--op", "1");
-    e.style.transformBox = "fill-box";
-    e.style.transformOrigin = "center";
+    e.style.setProperty('--t0', t0);
+    e.style.setProperty('--t1', 'none');
+    e.style.setProperty('--op', '1');
+    e.style.transformBox = 'fill-box';
+    e.style.transformOrigin = 'center';
     e.style.animation = `fin .7s cubic-bezier(.2,.7,.25,1) ${delay.toFixed(2)}s both`;
     svg.appendChild(e);
     return e;
   };
-  const nIdx = Math.max(...bands.map((b) => b.idx)) + 1;
+  const nIdx = Math.max(...bands.map(b => b.idx)) + 1;
   const sw =
-    style === "line"
+    style === 'line'
       ? rand(0.14, 0.22)
-      : style === "outlined"
+      : style === 'outlined'
         ? rand(0.56, 0.66)
         : rand(0.46, 0.56);
   const ow = Math.max(1, u * sw * rand(0.16, 0.24));
@@ -246,56 +246,56 @@ export default function meander() {
       const [x, y] = px([-u, lo]),
         [w, hh] = px([A + 2 * u, size]);
       make(
-        "rect",
-        { x: f(x), y: f(y), width: f(w), height: f(hh), fill: stripCols[0] },
+        'rect',
+        {x: f(x), y: f(y), width: f(w), height: f(hh), fill: stripCols[0]},
         (i / nIdx) * 0.6,
-        "none",
+        'none',
       );
     }
   for (const b of bands) {
     const pts = corners(b.pts, b.closed);
-    const d = `M${pts.map((p) => `${f(p[0])} ${f(p[1])}`).join("L")}${b.closed ? "Z" : ""}`;
+    const d = `M${pts.map(p => `${f(p[0])} ${f(p[1])}`).join('L')}${b.closed ? 'Z' : ''}`;
     const delay =
-      ((layout === "frames" ? b.idx : b.idx + b.sub * 0.5) / nIdx) * 0.8;
+      ((layout === 'frames' ? b.idx : b.idx + b.sub * 0.5) / nIdx) * 0.8;
     const dir = b.idx % 2 ? -1 : 1,
       slide = u * 2 * dir;
     const t0 =
-      layout === "frames"
-        ? "scale(1.02)"
+      layout === 'frames'
+        ? 'scale(1.02)'
         : vertical
           ? `translateY(${f(-slide)}px)`
           : `translateX(${f(-slide)}px)`;
     const attrs = {
       d,
-      fill: "none",
-      "stroke-linejoin": "miter",
-      "stroke-miterlimit": 4,
-      "stroke-linecap": "square",
+      fill: 'none',
+      'stroke-linejoin': 'miter',
+      'stroke-miterlimit': 4,
+      'stroke-linecap': 'square',
     };
     if (outline) {
       make(
-        "path",
-        { ...attrs, stroke: outline, "stroke-width": f(u * sw) },
+        'path',
+        {...attrs, stroke: outline, 'stroke-width': f(u * sw)},
         delay,
         t0,
       );
       make(
-        "path",
+        'path',
         {
           ...attrs,
           stroke: colourFor(b.idx, b.sub),
-          "stroke-width": f(Math.max(1, u * sw - 2 * ow)),
+          'stroke-width': f(Math.max(1, u * sw - 2 * ow)),
         },
         delay,
         t0,
       );
     } else
       make(
-        "path",
+        'path',
         {
           ...attrs,
           stroke: colourFor(b.idx, b.sub),
-          "stroke-width": f(u * sw),
+          'stroke-width': f(u * sw),
         },
         delay,
         t0,

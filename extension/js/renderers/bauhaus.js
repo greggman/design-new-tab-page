@@ -8,9 +8,8 @@ import {
   halfDisc,
   line,
   shape,
-  mix,
   blendMode,
-} from "../utils.js";
+} from '../utils.js';
 // Bauhaus poster: a small set of primary forms — bar, disc, edge-anchored semicircle, accent —
 // balanced on thirds. Asymmetric balance and a clear focal hierarchy do the work, not quantity.
 export default function bauhaus() {
@@ -35,7 +34,7 @@ export default function bauhaus() {
     z: 2,
   });
   const hr = S * rand(0.24, 0.4),
-    e = choice(["t", "b", "l", "r"]);
+    e = choice(['t', 'b', 'l', 'r']);
   const hd = {
     t: [ctx.W * rand(0.3, 0.7), 0, 180],
     b: [ctx.W * rand(0.3, 0.7), ctx.H, 0],
@@ -57,7 +56,7 @@ export default function bauhaus() {
       S * rand(0.18, 0.3),
       cs,
       {
-        kind: choice(["triangle", "diamond", "square"]),
+        kind: choice(['triangle', 'diamond', 'square']),
         color: cs[2 % cs.length],
         rot: choice([0, 15, 45, 90, 180]),
         blend: chance(0.4) ? blendMode() : null,

@@ -1,16 +1,13 @@
 import {
   ctx,
-  rand,
   ri,
   times,
   shuffle,
   wedge,
   line,
   circle,
-  mix,
   chance,
-  choice,
-} from "../utils.js";
+} from '../utils.js';
 // Shell fan: an Art-Deco sunray shell — concentric arc bands inside a wedge anchored at a corner or
 // the bottom edge, split by thin radial rules. The fan occupies one zone, leaving the rest open.
 export default function shellFan() {
@@ -41,7 +38,7 @@ export default function shellFan() {
     });
   const seg = ri(5, 9),
     t = Math.max(1.5, ctx.S * 0.0035);
-  times(seg + 1, (i) =>
+  times(seg + 1, i =>
     line({
       x: px,
       y: py,

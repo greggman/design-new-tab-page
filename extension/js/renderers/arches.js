@@ -1,4 +1,4 @@
-import { ctx, rand, pick, chance, box } from "../utils.js";
+import {ctx, rand, pick, chance, box} from '../utils.js';
 // Arches: a 70s tile print. A grid built left-to-right, top-to-bottom. Every tile is a solid colour OR a
 // single quarter-circle (no half-circles). Normally a tile's top colour = the tile-above's bottom colour,
 // so a solid continues its column and a quarter-circle (disc = new colour flowing down, base = colour
@@ -11,16 +11,16 @@ import { ctx, rand, pick, chance, box } from "../utils.js";
 //   • ~10% of the time the vertical rule is broken with a BOTTOM quarter-circle: its bottom (not top)
 //     equals the colour above, a new colour sits on top, and a bottom-left's left colour ≠ the left tile's
 //     right colour.
-const NL = "100% 0 0 0",
-  NR = "0 100% 0 0"; // TOP quarter-circles: curve at the top (notch top-left / top-right)
-const BL = "0 0 0 100%",
-  BR = "0 0 100% 0"; // BOTTOM quarter-circles: curve at the bottom (notch bottom-left / -right)
+const NL = '100% 0 0 0',
+  NR = '0 100% 0 0'; // TOP quarter-circles: curve at the top (notch top-left / top-right)
+const BL = '0 0 0 100%',
+  BR = '0 0 100% 0'; // BOTTOM quarter-circles: curve at the bottom (notch bottom-left / -right)
 export default function arches() {
   const cs = [...new Set([ctx.P.bg, ctx.P.ink, ctx.P.accent, ...ctx.P.colors])];
   const cell = Math.max(20, Math.round(ctx.S * rand(0.075, 0.12)));
   const cols = Math.ceil(ctx.W / cell) + 1,
     rows = Math.ceil(ctx.H / cell) + 1;
-  const other = (a) => {
+  const other = a => {
     let c;
     do {
       c = pick(cs);
@@ -46,7 +46,7 @@ export default function arches() {
       radius,
     });
   };
-  const above = Array.from({ length: cols }, () => pick(cs));
+  const above = Array.from({length: cols}, () => pick(cs));
   const qcAbove = new Array(cols).fill(false); // was the tile directly above a quarter-circle?
   for (let R = 0; R < rows; R++) {
     let arch = null,
@@ -57,8 +57,8 @@ export default function arches() {
       const top = above[C]; // colour above me
       if (chance(0.1)) {
         // BREAK: bottom quarter-circle — bottom keeps `top`, new colour on top
-        let nx = other(top),
-          side = chance(0.5); // side true = bottom-left
+        let nx = other(top);
+        const side = chance(0.5); // side true = bottom-left
         if (side) {
           let g = 0;
           while (nx === prevRight && g++ < 8) nx = other(top);

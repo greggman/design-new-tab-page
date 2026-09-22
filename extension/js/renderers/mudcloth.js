@@ -1,6 +1,5 @@
 import {
   ctx,
-  rand,
   ri,
   times,
   box,
@@ -11,27 +10,27 @@ import {
   chance,
   lum,
   contrastPair,
-} from "../utils.js";
+} from '../utils.js';
 // Mudcloth (bògòlanfini): a deep ground banded with rows of hand-drawn marks — dashes, X's, zigzags,
 // small diamonds, and separator rules. Ground + marks are a contrasting palette pair (so the colors
 // vary run to run), with an occasional accent row.
 export default function mudcloth() {
   const [light, dark] = contrastPair([...ctx.POOL, ctx.P.accent]);
-  const ground = mix(dark, "#000000", 0.18),
+  const ground = mix(dark, '#000000', 0.18),
     mark = light,
     accent = ctx.P.accent;
   const useAccent = lum(accent) - lum(ground) > 0.35;
-  box({ x: ctx.W / 2, y: ctx.H / 2, w: ctx.W, h: ctx.H, color: ground, z: -1 });
+  box({x: ctx.W / 2, y: ctx.H / 2, w: ctx.W, h: ctx.H, color: ground, z: -1});
   const rows = ri(5, 9),
     rh = ctx.H / rows,
     t = Math.max(2, ctx.S * 0.004);
-  times(rows, (r) => {
+  times(rows, r => {
     const y = (r + 0.5) * rh,
       m = useAccent && chance(0.22) ? accent : mark;
-    switch (pick(["dash", "x", "zig", "diamond", "rule", "dot"])) {
-      case "dash": {
+    switch (pick(['dash', 'x', 'zig', 'diamond', 'rule', 'dot'])) {
+      case 'dash': {
         const n = ri(12, 26);
-        times(n, (i) =>
+        times(n, i =>
           box({
             x: ((i + 0.5) / n) * ctx.W,
             y,
@@ -42,21 +41,21 @@ export default function mudcloth() {
         );
         break;
       }
-      case "x": {
+      case 'x': {
         const n = ri(8, 16);
-        times(n, (i) => {
+        times(n, i => {
           const x = ((i + 0.5) / n) * ctx.W;
-          line({ x, y, len: rh * 0.42, rot: 45, thick: t, color: m });
-          line({ x, y, len: rh * 0.42, rot: -45, thick: t, color: m });
+          line({x, y, len: rh * 0.42, rot: 45, thick: t, color: m});
+          line({x, y, len: rh * 0.42, rot: -45, thick: t, color: m});
         });
         break;
       }
-      case "zig": {
+      case 'zig': {
         const n = ri(8, 16),
           step = ctx.W / n;
         let px = 0,
           py = y - rh * 0.16;
-        times(n, (i) => {
+        times(n, i => {
           const x = (i + 1) * step,
             yy = y + (i % 2 ? rh * 0.16 : -rh * 0.16);
           line({
@@ -72,36 +71,36 @@ export default function mudcloth() {
         });
         break;
       }
-      case "diamond": {
+      case 'diamond': {
         const n = ri(8, 16);
-        times(n, (i) =>
+        times(n, i =>
           box({
             x: ((i + 0.5) / n) * ctx.W,
             y,
             w: rh * 0.34,
             h: rh * 0.34,
-            color: chance(0.5) ? m : "transparent",
+            color: chance(0.5) ? m : 'transparent',
             border: `${t}px solid ${m}`,
             clip: CLIPS.diamond,
           }),
         );
         break;
       }
-      case "rule": {
-        box({ x: ctx.W / 2, y: y - rh * 0.14, w: ctx.W, h: t, color: m });
-        box({ x: ctx.W / 2, y: y + rh * 0.14, w: ctx.W, h: t, color: m });
+      case 'rule': {
+        box({x: ctx.W / 2, y: y - rh * 0.14, w: ctx.W, h: t, color: m});
+        box({x: ctx.W / 2, y: y + rh * 0.14, w: ctx.W, h: t, color: m});
         break;
       }
       default: {
         const n = ri(14, 30);
-        times(n, (i) =>
+        times(n, i =>
           box({
             x: ((i + 0.5) / n) * ctx.W,
             y,
             w: rh * 0.12,
             h: rh * 0.12,
             color: m,
-            radius: "50%",
+            radius: '50%',
           }),
         );
       }

@@ -8,7 +8,7 @@ import {
   svgRoot,
   mix,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Ogee: the mid-century "onion" pattern. An interlocking grid of a repeated cell shape — a pointed oval,
 // a sharp-tipped tear/ogee, a rounded diamond or a rounded hexagon — columns offset by half so they
 // interlock, colours cycling per column, on a ground that shows through as the wavy negative
@@ -17,23 +17,23 @@ import {
 export default function ogee() {
   // The ground is any palette hue at any lightness, and the cell colours are made to read against it — see
   // groundScheme(). Taking P.bg here meant every ogee was either a light design or a dark one.
-  const { ground: bg, fg: cs } = groundScheme();
+  const {ground: bg, fg: cs} = groundScheme();
   const s = svgRoot(),
-    f = (v) => (+v).toFixed(1);
-  const stype = pick(["oval", "oval", "tear", "diamond", "hex"]);
+    f = v => (+v).toFixed(1);
+  const stype = pick(['oval', 'oval', 'tear', 'diamond', 'hex']);
   const cols = ri(4, 9),
     sw = ctx.W / cols,
     sh = sw * rand(1.4, 2.0),
     hh = sh / 2;
-  const hw = sw * (stype === "diamond" || stype === "hex" ? 0.62 : 0.55);
+  const hw = sw * (stype === 'diamond' || stype === 'hex' ? 0.62 : 0.55);
   const mode = pick([
-    "solid",
-    "ring",
-    "ring",
-    "target",
-    "target",
-    "nested",
-    "dot",
+    'solid',
+    'ring',
+    'ring',
+    'target',
+    'target',
+    'nested',
+    'dot',
   ]);
   // A TINTED cream rather than the flat ground colour. As a motif ring it reads the same — the onion's
   // negative-space band — but prepending bg itself guaranteed near-white in every single design.
@@ -41,7 +41,7 @@ export default function ogee() {
     ...new Set([mix(bg, cs[0], rand(0.12, 0.3)), ...shuffle(cs)]),
   ].slice(0, 4);
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  const roundPoly = (pts) => {
+  const roundPoly = pts => {
     const n = pts.length,
       s0 = mid(pts[n - 1], pts[0]);
     let d = `M ${f(s0[0])} ${f(s0[1])}`;
@@ -56,11 +56,11 @@ export default function ogee() {
       b = cy + H,
       l = cx - W,
       r = cx + W;
-    if (stype === "oval" || stype === "tear") {
-      const k = stype === "tear" ? H * 0.03 : H * 0.2;
+    if (stype === 'oval' || stype === 'tear') {
+      const k = stype === 'tear' ? H * 0.03 : H * 0.2;
       return `M ${f(cx)} ${f(t)} C ${f(cx + W)} ${f(t + k)} ${f(cx + W)} ${f(b - k)} ${f(cx)} ${f(b)} C ${f(cx - W)} ${f(b - k)} ${f(cx - W)} ${f(t + k)} ${f(cx)} ${f(t)} Z`;
     }
-    if (stype === "diamond")
+    if (stype === 'diamond')
       return roundPoly([
         [cx, t],
         [r, cy],
@@ -78,25 +78,25 @@ export default function ogee() {
     ]);
   };
   const cc = (x, y, rr, fill) =>
-    s.node("circle", { cx: f(x), cy: f(y), r: f(Math.max(0.5, rr)), fill });
+    s.node('circle', {cx: f(x), cy: f(y), r: f(Math.max(0.5, rr)), fill});
   const shape = (cx, cy, col) => {
-    s.node("path", { d: path(cx, cy, hw, hh), fill: col });
-    if (mode === "ring") {
-      s.node("path", { d: path(cx, cy, hw * 0.66, hh * 0.66), fill: mp[1] });
-      s.node("path", { d: path(cx, cy, hw * 0.36, hh * 0.36), fill: col });
+    s.node('path', {d: path(cx, cy, hw, hh), fill: col});
+    if (mode === 'ring') {
+      s.node('path', {d: path(cx, cy, hw * 0.66, hh * 0.66), fill: mp[1]});
+      s.node('path', {d: path(cx, cy, hw * 0.36, hh * 0.36), fill: col});
       if (chance(0.7)) cc(cx, cy, hw * 0.16, mp[2] || bg);
-    } else if (mode === "target") {
+    } else if (mode === 'target') {
       const n = ri(3, 5);
       for (let k = 0; k < n; k++)
         cc(cx, cy, hw * 0.58 * (1 - k / n), mp[k % mp.length]);
-    } else if (mode === "nested") {
+    } else if (mode === 'nested') {
       [0.7, 0.46, 0.24].forEach((v, k) =>
-        s.node("path", {
+        s.node('path', {
           d: path(cx, cy, hw * v, hh * v),
           fill: mp[(k + 1) % mp.length],
         }),
       );
-    } else if (mode === "dot") {
+    } else if (mode === 'dot') {
       cc(cx, cy, hw * 0.3, mp[1]);
       if (chance(0.6)) cc(cx, cy, hw * 0.13, mp[2] || bg);
     }

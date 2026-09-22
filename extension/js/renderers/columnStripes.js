@@ -1,7 +1,6 @@
 import {
   ctx,
   ri,
-  rand,
   times,
   shuffle,
   stripe,
@@ -9,7 +8,7 @@ import {
   mix,
   choice,
   chance,
-} from "../utils.js";
+} from '../utils.js';
 // Column stripes: the canvas split into vertical columns, each a flat field overlaid with fine
 // stripes running horizontal or vertical. Alternating stripe direction sets up a woven rhythm.
 export default function columnStripes() {
@@ -17,7 +16,7 @@ export default function columnStripes() {
     cw = ctx.W / cols,
     cs = shuffle([...ctx.POOL, ctx.P.accent]),
     altDir = chance(0.6);
-  times(cols, (c) => {
+  times(cols, c => {
     const base = cs[c % cs.length];
     box({
       x: (c + 0.5) * cw,

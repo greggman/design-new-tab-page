@@ -12,36 +12,36 @@ import {
   ri,
   wpick,
   safe,
-} from "./utils.js";
-import SYSTEMS from "./renderers/index.js";
+} from './utils.js';
+import SYSTEMS from './renderers/index.js';
 
-const params = new URLSearchParams(globalThis.location?.search ?? "");
+const params = new URLSearchParams(globalThis.location?.search ?? '');
 // Base color comes from the ?basecolor= URL param (dev / standalone use) or, in the extension, from
 // the color the user picked in the popup (persisted in chrome.storage). The URL param wins.
-const urlBase = normalizeHex(params.get("basecolor"));
+const urlBase = normalizeHex(params.get('basecolor'));
 let baseColor = urlBase;
 
 // initialize DOM refs
-ctx.stage = document.getElementById("stage");
-ctx.label = document.getElementById("label");
+ctx.stage = document.getElementById('stage');
+ctx.label = document.getElementById('label');
 
 // Designs with a built-in horizon, baseline, or sense of gravity look wrong tilted, so they never
 // rotate. Everything else rotates only occasionally (and gets zoomed in so no edges show).
 const NO_ROTATE = new Set([
-  "Perspective grid",
-  "Sunrise",
-  "Mountains",
-  "Waveform",
-  "Paper layers",
-  "Botanical",
-  "Ziggurat",
-  "Escher steps",
-  "Step ramps",
-  "Coin stacks",
-  "Art deco",
-  "Constructivist",
-  "Ogee",
-  "Mobiles",
+  'Perspective grid',
+  'Sunrise',
+  'Mountains',
+  'Waveform',
+  'Paper layers',
+  'Botanical',
+  'Ziggurat',
+  'Escher steps',
+  'Step ramps',
+  'Coin stacks',
+  'Art deco',
+  'Constructivist',
+  'Ogee',
+  'Mobiles',
 ]);
 
 // A composition is one foreground system over a background treatment from setBg(). These systems
@@ -50,143 +50,143 @@ const NO_ROTATE = new Set([
 // the ones that leave gaps/space for the background to show through. On a solid background, anything
 // goes (that's where the big full-bleed designs get to shine).
 const COVERERS = new Set([
-  "Tessellation",
-  "Swiss bands",
-  "Diagonal field",
-  "Triangle rows",
-  "Scallop grid",
-  "Isometric",
-  "Mondrian",
-  "Wave grid",
-  "Brick wall",
-  "Truchet",
-  "Halftone",
-  "Chevron rows",
-  "Column stripes",
-  "Rotating squares",
-  "Tangram",
-  "Windmill tiles",
-  "Seigaiha",
-  "Color field",
-  "Plaid",
-  "Basketweave",
-  "Terrazzo",
-  "Mountains",
-  "Arc tiles",
-  "Warped checker",
-  "Stained glass",
-  "Gradient grid",
-  "Argyle",
-  "Warp bands",
-  "Perspective grid",
-  "Glitch",
-  "Hex grid",
-  "Barcode",
-  "Op waves",
-  "Hypno rays",
-  "Plasma",
-  "Mosaic",
-  "Dither",
-  "Quilt",
-  "Hatch cells",
-  "Sunrise",
-  "Shards",
-  "Ripple",
-  "Spectrum rings",
-  "Low poly",
-  "Dazzle",
-  "Mudcloth",
-  "Café wall",
-  "Herringbone",
-  "Houndstooth",
-  "Voronoi",
-  "Penrose",
-  "Islamic star",
-  "Camouflage",
-  "Leopard",
-  "Topographic",
-  "Bargello",
-  "Marble",
-  "Tie-dye",
-  "Bulge grid",
-  "Circuit board",
-  "Sierpinski",
-  "Tunnel",
-  "Retro arcs",
-  "Art deco",
-  "Doodle grid",
-  "Concentric polygons",
-  "Squiggle",
-  "Arc loops",
-  "Geo grid",
-  "Constructivist",
-  "Ogee",
-  "Molten",
-  "Groovy",
-  "Retro frames",
-  "Asterisks",
-  "Geo blocks",
-  "Nested tiles",
-  "Atomic diamond",
-  "Mobiles",
-  "Arches",
-  "Islamic pattern",
-  "Hitomezashi",
-  "Celtic knot",
-  "Greek key",
-  "Ice-ray lattice",
-  "Asanoha",
-  "Kente",
-  "Cut-outs",
-  "Riso misprint",
-  "Paper layers",
-  "Botanical",
-  "Chladni",
-  "Apollonian gasket",
-  "Dragon curve",
-  "Step ramps",
-  "Ziggurat",
-  "Paisley",
-  "Batik",
-  "Adinkra",
-  "Adire",
-  "Wax print",
-  "Mid-century ribbons",
-  "Mid-century waves",
-  "Mid-century garden",
-  "Tapa",
-  "Block print",
-  "Haida",
-  "Kilim",
-  "Suns",
-  "Snowflakes",
-  "Iso blocks",
-  "Shape tiles",
-  "Long shadow",
-  "Dots and bars",
-  "Motif grid",
-  "Azulejo",
-  "Lotus mandala",
-  "Greca",
-  "DMaze",
+  'Tessellation',
+  'Swiss bands',
+  'Diagonal field',
+  'Triangle rows',
+  'Scallop grid',
+  'Isometric',
+  'Mondrian',
+  'Wave grid',
+  'Brick wall',
+  'Truchet',
+  'Halftone',
+  'Chevron rows',
+  'Column stripes',
+  'Rotating squares',
+  'Tangram',
+  'Windmill tiles',
+  'Seigaiha',
+  'Color field',
+  'Plaid',
+  'Basketweave',
+  'Terrazzo',
+  'Mountains',
+  'Arc tiles',
+  'Warped checker',
+  'Stained glass',
+  'Gradient grid',
+  'Argyle',
+  'Warp bands',
+  'Perspective grid',
+  'Glitch',
+  'Hex grid',
+  'Barcode',
+  'Op waves',
+  'Hypno rays',
+  'Plasma',
+  'Mosaic',
+  'Dither',
+  'Quilt',
+  'Hatch cells',
+  'Sunrise',
+  'Shards',
+  'Ripple',
+  'Spectrum rings',
+  'Low poly',
+  'Dazzle',
+  'Mudcloth',
+  'Café wall',
+  'Herringbone',
+  'Houndstooth',
+  'Voronoi',
+  'Penrose',
+  'Islamic star',
+  'Camouflage',
+  'Leopard',
+  'Topographic',
+  'Bargello',
+  'Marble',
+  'Tie-dye',
+  'Bulge grid',
+  'Circuit board',
+  'Sierpinski',
+  'Tunnel',
+  'Retro arcs',
+  'Art deco',
+  'Doodle grid',
+  'Concentric polygons',
+  'Squiggle',
+  'Arc loops',
+  'Geo grid',
+  'Constructivist',
+  'Ogee',
+  'Molten',
+  'Groovy',
+  'Retro frames',
+  'Asterisks',
+  'Geo blocks',
+  'Nested tiles',
+  'Atomic diamond',
+  'Mobiles',
+  'Arches',
+  'Islamic pattern',
+  'Hitomezashi',
+  'Celtic knot',
+  'Greek key',
+  'Ice-ray lattice',
+  'Asanoha',
+  'Kente',
+  'Cut-outs',
+  'Riso misprint',
+  'Paper layers',
+  'Botanical',
+  'Chladni',
+  'Apollonian gasket',
+  'Dragon curve',
+  'Step ramps',
+  'Ziggurat',
+  'Paisley',
+  'Batik',
+  'Adinkra',
+  'Adire',
+  'Wax print',
+  'Mid-century ribbons',
+  'Mid-century waves',
+  'Mid-century garden',
+  'Tapa',
+  'Block print',
+  'Haida',
+  'Kilim',
+  'Suns',
+  'Snowflakes',
+  'Iso blocks',
+  'Shape tiles',
+  'Long shadow',
+  'Dots and bars',
+  'Motif grid',
+  'Azulejo',
+  'Lotus mandala',
+  'Greca',
+  'DMaze',
 ]);
 function compose(rendererName) {
   // Pick the renderer FIRST, at its true weight — so nothing is gated behind the background roll. Then
   // choose a background: a coverer fills the canvas edge-to-edge, so it gets a plain fill (a patterned
   // one would just be hidden); everything else gets a random background treatment to show through its gaps.
-  const forced = (rendererName ?? "").toLowerCase();
+  const forced = (rendererName ?? '').toLowerCase();
   const sys =
-    (forced && SYSTEMS.find((s) => s[0].toLowerCase() === forced)) ||
-    wpick(SYSTEMS.map((e) => [e, e[2]]));
+    (forced && SYSTEMS.find(s => s[0].toLowerCase() === forced)) ||
+    wpick(SYSTEMS.map(e => [e, e[2]]));
   setBg(COVERERS.has(sys[0]));
-  const base = ctx.root.querySelectorAll(".piece").length;
+  const base = ctx.root.querySelectorAll('.piece').length;
   safe(sys[1]);
-  if (ctx.root.querySelectorAll(".piece").length <= base) {
+  if (ctx.root.querySelectorAll('.piece').length <= base) {
     safe(() => {
-      const fallback = SYSTEMS.find((s) => s[0] === "Concentric");
+      const fallback = SYSTEMS.find(s => s[0] === 'Concentric');
       fallback[1]();
     });
-    return "Fallback";
+    return 'Fallback';
   }
   return sys[0];
 }
@@ -229,7 +229,7 @@ function renderDesign(root, w, h, rendererName) {
   // vanishes if a renderer draws with it. Nudge any near-bg color back toward mid (mixing toward ink, the
   // opposite extreme) — keeps its hue, just guarantees it reads. Everything already contrasty is untouched.
   const bgL = lum(ctx.P.bg),
-    legible = (c) =>
+    legible = c =>
       Math.abs(lum(c) - bgL) >= 0.18 ? c : mix(c, ctx.P.ink, 0.4);
   // `accent` is pulled in directly by ~150 renderers (usually `[...POOL, accent]`), bypassing the POOL
   // map above — so nudge it against the ground here too, or it vanishes wherever it lands near bg.
@@ -248,20 +248,20 @@ function renderDesign(root, w, h, rendererName) {
 
 // Default: one design filling the whole viewport, scaled/centered on resize and optionally tilted.
 function generateSingle(rendererName) {
-  const art = document.createElement("div");
-  art.id = "art";
+  const art = document.createElement('div');
+  art.id = 'art';
   ctx.stage.replaceChildren(art);
   const name = renderDesign(art, innerWidth, innerHeight, rendererName);
-  console.log("RENDERER:", name); // machine-readable: tooling counts picks off this
+  console.log('RENDERER:', name); // machine-readable: tooling counts picks off this
   document.body.style.background = ctx.P.bg;
   ctx.rot = !NO_ROTATE.has(name) && Math.random() < 0.22 ? rand(-9, 9) : 0;
   refit();
   overlay();
   // The renderer name is a button (styled to look like plain label text) that re-rolls with the same renderer.
-  const nameBtn = document.createElement("button");
+  const nameBtn = document.createElement('button');
   nameBtn.textContent = name.toUpperCase();
   nameBtn.title = `New ${name} piece`;
-  nameBtn.addEventListener("click", (e) => {
+  nameBtn.addEventListener('click', e => {
     e.stopPropagation();
     generateSingle(name);
   });
@@ -277,52 +277,52 @@ function generateTiles(w, h, count, rendererName) {
   const stage = ctx.stage;
   stage.replaceChildren();
   Object.assign(stage.style, {
-    overflow: "auto",
-    display: "flex",
-    flexWrap: "wrap",
-    alignContent: "flex-start",
-    gap: "12px",
-    padding: "12px",
+    overflow: 'auto',
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignContent: 'flex-start',
+    gap: '12px',
+    padding: '12px',
   });
-  document.body.style.overflow = "auto";
-  document.body.style.background = "#0b0b0b";
+  document.body.style.overflow = 'auto';
+  document.body.style.background = '#0b0b0b';
   for (let i = 0; i < count; i++) {
-    const a = document.createElement("a");
-    const tile = document.createElement("div");
+    const a = document.createElement('a');
+    const tile = document.createElement('div');
     // `isolation: isolate` gives each tile its own stacking context so setBg's negative z-index
     // background layers stay contained within the tile (full-page mode gets this from #art's
     // transform). Without it those layers escape and only the flat fill shows.
     Object.assign(tile.style, {
-      display: "inline-block",
-      position: "relative",
-      overflow: "hidden",
-      flex: "0 0 auto",
-      isolation: "isolate",
+      display: 'inline-block',
+      position: 'relative',
+      overflow: 'hidden',
+      flex: '0 0 auto',
+      isolation: 'isolate',
     });
     const name = renderDesign(
       tile,
       w,
       h,
-      rendererName === "all" ? SYSTEMS[i][0] : rendererName,
+      rendererName === 'all' ? SYSTEMS[i][0] : rendererName,
     );
     tile.title = `${name} · ${ctx.P.name}`;
     a.append(tile);
     a.href = `?renderer=${encodeURIComponent(name)}`;
-    const desc = document.createElement("div");
+    const desc = document.createElement('div');
     Object.assign(desc.style, {
-      position: "absolute",
-      bottom: "0",
-      left: "0",
-      right: "0",
-      font: "10px ui-monospace, Menlo, monospace",
-      letterSpacing: ".04em",
-      color: "#aaa",
-      padding: "4px 6px",
-      background: "rgba(0,0,0,.5)",
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      zIndex: "100",
+      position: 'absolute',
+      bottom: '0',
+      left: '0',
+      right: '0',
+      font: '10px ui-monospace, Menlo, monospace',
+      letterSpacing: '.04em',
+      color: '#aaa',
+      padding: '4px 6px',
+      background: 'rgba(0,0,0,.5)',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      zIndex: '100',
     });
     desc.textContent = `${name} · ${ctx.P.name}`;
     tile.appendChild(desc);
@@ -340,69 +340,69 @@ function generatePaletteGrid(n) {
   const stage = ctx.stage;
   stage.replaceChildren();
   Object.assign(stage.style, {
-    overflow: "auto",
-    display: "flex",
-    flexWrap: "wrap",
-    alignContent: "flex-start",
-    gap: "14px",
-    padding: "16px",
+    overflow: 'auto',
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignContent: 'flex-start',
+    gap: '14px',
+    padding: '16px',
   });
-  document.body.style.overflow = "auto";
-  document.body.style.background = "#444";
+  document.body.style.overflow = 'auto';
+  document.body.style.background = '#444';
   for (let i = 0; i < n; i++) {
-    const card = document.createElement("div");
+    const card = document.createElement('div');
     const P = baseColor ? paletteFromBase(baseColor) : makePalette();
-    const cap = document.createElement("div");
+    const cap = document.createElement('div');
     Object.assign(cap.style, {
-      font: "10px ui-monospace, Menlo, monospace",
-      letterSpacing: ".04em",
-      color: "#aaa",
-      padding: "6px 8px",
-      background: "#161616",
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
+      font: '10px ui-monospace, Menlo, monospace',
+      letterSpacing: '.04em',
+      color: '#aaa',
+      padding: '6px 8px',
+      background: '#161616',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
     });
     cap.textContent = P.name;
     card.appendChild(cap);
     const bars = P.colors; // the palette itself (ColorHunt-style color bars)
     Object.assign(card.style, {
-      display: "inline-flex",
-      flexDirection: "column",
-      width: "150px",
-      flex: "0 0 auto",
-      borderRadius: "12px",
-      overflow: "hidden",
-      boxShadow: "0 2px 10px rgba(0,0,0,.4)",
+      display: 'inline-flex',
+      flexDirection: 'column',
+      width: '150px',
+      flex: '0 0 auto',
+      borderRadius: '12px',
+      overflow: 'hidden',
+      boxShadow: '0 2px 10px rgba(0,0,0,.4)',
     });
     for (const c of bars) {
-      const bar = document.createElement("div");
-      Object.assign(bar.style, { height: "34px", background: c });
+      const bar = document.createElement('div');
+      Object.assign(bar.style, {height: '34px', background: c});
       bar.title = c;
       card.appendChild(bar);
     }
-    card.title = bars.join("  ");
+    card.title = bars.join('  ');
     stage.appendChild(card);
   }
-  ctx.label.textContent = `${n} palettes${baseColor ? ` · ${baseColor}` : ""}`;
+  ctx.label.textContent = `${n} palettes${baseColor ? ` · ${baseColor}` : ''}`;
 }
 
 export function generate() {
-  const palRaw = params.get("palettes");
+  const palRaw = params.get('palettes');
   if (palRaw != null) {
     let n = parseInt(palRaw, 10);
     if (!Number.isFinite(n) || n < 1) n = 1;
     generatePaletteGrid(Math.min(n, 2000));
     return;
   }
-  const rendererName = params.get("renderer");
+  const rendererName = params.get('renderer');
   if (rendererName) {
     document.title = rendererName;
   }
-  const wRaw = params.get("w"),
-    hRaw = params.get("h"),
-    countRaw = params.get("count");
-  const all = params.get("all");
+  const wRaw = params.get('w'),
+    hRaw = params.get('h'),
+    countRaw = params.get('count');
+  const all = params.get('all');
   const tileMode =
     wRaw != null || hRaw != null || countRaw != null || all != null;
   if (!tileMode) {
@@ -418,18 +418,18 @@ export function generate() {
   let count = all !== null ? SYSTEMS.length : parseInt(countRaw, 10);
   if (!Number.isFinite(count) || count < 1) count = 1;
   count = Math.min(count, 1000);
-  generateTiles(w, h, count, all !== null ? "all" : rendererName);
+  generateTiles(w, h, count, all !== null ? 'all' : rendererName);
 }
 
 // wire UI
-document.getElementById("regen").addEventListener("click", (e) => {
+document.getElementById('regen').addEventListener('click', e => {
   e.stopPropagation();
   generate();
 });
 
 // keep the design centered + filling the viewport as the window resizes (rAF-throttled)
 let refitPending = 0;
-addEventListener("resize", () => {
+addEventListener('resize', () => {
   if (refitPending) return;
   refitPending = requestAnimationFrame(() => {
     refitPending = 0;
@@ -443,7 +443,7 @@ const storage = globalThis.browser?.storage ?? globalThis.chrome?.storage; // Fi
 const store = storage?.sync ?? storage?.local; // must match the area the popup writes to
 if (store && !urlBase) {
   try {
-    const { basecolor } = await store.get("basecolor");
+    const {basecolor} = await store.get('basecolor');
     baseColor = normalizeHex(basecolor) ?? baseColor;
   } catch {
     /* storage unavailable — fall back to random palettes */
@@ -452,11 +452,11 @@ if (store && !urlBase) {
   // the color itself changed it's in `changes`; otherwise keep the current one (a nonce-only bump).
   storage.onChanged?.addListener((changes, area) => {
     if (
-      (area !== "sync" && area !== "local") ||
-      !("basecolor" in changes || "nonce" in changes)
+      (area !== 'sync' && area !== 'local') ||
+      !('basecolor' in changes || 'nonce' in changes)
     )
       return;
-    if ("basecolor" in changes)
+    if ('basecolor' in changes)
       baseColor = normalizeHex(changes.basecolor.newValue);
     generate();
   });
@@ -465,26 +465,26 @@ if (store && !urlBase) {
 // initial generate
 generate();
 
-if (params.get("list")) {
-  const t = document.createElement("div");
-  t.style.position = "fixed";
-  t.style.columns = "200px";
-  t.style.top = "0";
-  t.style.left = "0";
-  t.style.columns = "200px";
-  t.style.color = "#FFF";
-  t.style.backgroundColor = "rgba(0,0,0,.8)";
-  t.style.maxHeight = "100vh";
-  SYSTEMS.forEach((s) => {
-    const l = document.createElement("div");
-    const a = document.createElement("a");
+if (params.get('list')) {
+  const t = document.createElement('div');
+  t.style.position = 'fixed';
+  t.style.columns = '200px';
+  t.style.top = '0';
+  t.style.left = '0';
+  t.style.columns = '200px';
+  t.style.color = '#FFF';
+  t.style.backgroundColor = 'rgba(0,0,0,.8)';
+  t.style.maxHeight = '100vh';
+  SYSTEMS.forEach(s => {
+    const l = document.createElement('div');
+    const a = document.createElement('a');
     a.textContent = s[0];
     a.href = `?renderer=${encodeURIComponent(s[0])}`;
-    a.style.color = "inherit";
+    a.style.color = 'inherit';
     l.appendChild(a);
     t.appendChild(l);
   });
   document.body.appendChild(t);
 }
 
-export default { generate };
+export default {generate};

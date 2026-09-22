@@ -12,7 +12,7 @@ import {
   hexToOklch,
   oklchToHex,
   hexToRgb,
-} from "../utils.js";
+} from '../utils.js';
 // Azulejos: Spanish/Portuguese glazed tiles. One motif, repeated over a grid of squares, drawn so it runs
 // THROUGH the tile edges — quarter flowers at the corners meet to make whole flowers where four tiles touch,
 // quarter arcs join into circles, diagonal ribbons run on across the joins. That continuity is what separates
@@ -23,8 +23,8 @@ import {
 // or ochre and green on cream when the scheme has the colours) — and the finish is ceramic: a grout line
 // between tiles, every tile's glaze fired a shade off its neighbours, and a fine speckle over the lot.
 
-const f1 = (v) => v.toFixed(1);
-const SVGNS = "http://www.w3.org/2000/svg";
+const f1 = v => v.toFixed(1);
+const SVGNS = 'http://www.w3.org/2000/svg';
 
 // Each motif is drawn in the unit square with the kit K and the tile's colours: [glaze, deep, accent].
 const MOTIFS = {
@@ -219,10 +219,10 @@ const MOTIFS = {
 const NAMES = Object.keys(MOTIFS);
 
 export default function azulejo() {
-  const { ground, fg, ink } = groundScheme();
-  const { W, H, S } = ctx,
+  const {ground, fg, ink} = groundScheme();
+  const {W, H, S} = ctx,
     svg = svgRoot();
-  const defs = document.createElementNS(SVGNS, "defs");
+  const defs = document.createElementNS(SVGNS, 'defs');
   svg.appendChild(defs);
   const uid = `az${Math.random().toString(36).slice(2)}`;
 
@@ -232,8 +232,8 @@ export default function azulejo() {
     ...new Set([
       ...fg,
       ink,
-      mix(ground, "#ffffff", 0.55),
-      mix(ground, "#000000", 0.5),
+      mix(ground, '#ffffff', 0.55),
+      mix(ground, '#000000', 0.5),
     ]),
   ].sort((a, b) => hexToOklch(b)[0] - hexToOklch(a)[0]);
   const glaze = tones[0],
@@ -251,9 +251,9 @@ export default function azulejo() {
   const mixed = chance(0.15),
     vocab = shuffle(NAMES).slice(0, mixed ? ri(3, 5) : 1);
   // how the tile is turned: all one way, or a quarter turn per row/column, which is how these are hung
-  const spin = pick(["none", "checker", "rows", "random"]);
+  const spin = pick(['none', 'checker', 'rows', 'random']);
   const framed = chance(0.4); // a thin painted rule just inside each tile's edge, as many of these carry
-  svg.node("rect", { x: 0, y: 0, width: W, height: H, fill: grout });
+  svg.node('rect', {x: 0, y: 0, width: W, height: H, fill: grout});
 
   grid(
     cols,
@@ -263,11 +263,11 @@ export default function azulejo() {
         y0 = oy + j * cell + gap / 2,
         s = cell - gap;
       const turn =
-        spin === "none"
+        spin === 'none'
           ? 0
-          : spin === "checker"
+          : spin === 'checker'
             ? ((i + j) % 2) * 2
-            : spin === "rows"
+            : spin === 'rows'
               ? j % 4
               : ri(0, 3);
       // every tile fired a shade off its neighbours
@@ -279,24 +279,24 @@ export default function azulejo() {
       );
 
       const id = `${uid}-${i}-${j}`,
-        cp = document.createElementNS(SVGNS, "clipPath");
-      cp.setAttribute("id", id);
-      const cr = document.createElementNS(SVGNS, "rect");
+        cp = document.createElementNS(SVGNS, 'clipPath');
+      cp.setAttribute('id', id);
+      const cr = document.createElementNS(SVGNS, 'rect');
       for (const [k, v] of [
-        ["x", f1(x0)],
-        ["y", f1(y0)],
-        ["width", f1(s)],
-        ["height", f1(s)],
+        ['x', f1(x0)],
+        ['y', f1(y0)],
+        ['width', f1(s)],
+        ['height', f1(s)],
       ])
         cr.setAttribute(k, v);
       cp.appendChild(cr);
       defs.appendChild(cp);
-      const g = document.createElementNS(SVGNS, "g");
-      g.setAttribute("clip-path", `url(#${id})`);
+      const g = document.createElementNS(SVGNS, 'g');
+      g.setAttribute('clip-path', `url(#${id})`);
       svg.appendChild(g);
       svg.node(
-        "rect",
-        { x: f1(x0), y: f1(y0), width: f1(s), height: f1(s), fill: tile },
+        'rect',
+        {x: f1(x0), y: f1(y0), width: f1(s), height: f1(s), fill: tile},
         g,
       );
 
@@ -315,15 +315,15 @@ export default function azulejo() {
         disc: (u, v, r, col) => {
           const q = P(u, v);
           svg.node(
-            "circle",
-            { cx: f1(q[0]), cy: f1(q[1]), r: f1(r * s), fill: col },
+            'circle',
+            {cx: f1(q[0]), cy: f1(q[1]), r: f1(r * s), fill: col},
             g,
           );
         },
         poly: (pts, col) =>
           svg.node(
-            "path",
-            { d: `M${pts.map((q) => pt(...q)).join("L")}Z`, fill: col },
+            'path',
+            {d: `M${pts.map(q => pt(...q)).join('L')}Z`, fill: col},
             g,
           ),
         diamond: (u, v, r, col) =>
@@ -338,7 +338,7 @@ export default function azulejo() {
           ),
         diamondOutline: (u, v, r, col, w) =>
           svg.node(
-            "path",
+            'path',
             {
               d: `M${[
                 [u, v - r],
@@ -346,12 +346,12 @@ export default function azulejo() {
                 [u, v + r],
                 [u - r, v],
               ]
-                .map((q) => pt(...q))
-                .join("L")}Z`,
-              fill: "none",
+                .map(q => pt(...q))
+                .join('L')}Z`,
+              fill: 'none',
               stroke: col,
-              "stroke-width": f1(w * s),
-              "stroke-linejoin": "miter",
+              'stroke-width': f1(w * s),
+              'stroke-linejoin': 'miter',
             },
             g,
           ),
@@ -371,22 +371,22 @@ export default function azulejo() {
         quarter: (u, v, r, col) => {
           const q = P(u, v);
           svg.node(
-            "circle",
-            { cx: f1(q[0]), cy: f1(q[1]), r: f1(r * s), fill: col },
+            'circle',
+            {cx: f1(q[0]), cy: f1(q[1]), r: f1(r * s), fill: col},
             g,
           );
         },
         arc: (u, v, r, col, w) => {
           const q = P(u, v);
           svg.node(
-            "circle",
+            'circle',
             {
               cx: f1(q[0]),
               cy: f1(q[1]),
               r: f1(r * s),
-              fill: "none",
+              fill: 'none',
               stroke: col,
-              "stroke-width": f1(w * s),
+              'stroke-width': f1(w * s),
             },
             g,
           );
@@ -395,30 +395,30 @@ export default function azulejo() {
           const q = P(u, v),
             rr = r * 0.62 * s;
           svg.node(
-            "circle",
+            'circle',
             {
               cx: f1(q[0]),
               cy: f1(q[1]),
               r: f1(rr),
-              fill: "none",
+              fill: 'none',
               stroke: col,
-              "stroke-width": f1(r * 0.78 * s),
-              "stroke-dasharray": `0 ${f1((2 * Math.PI * rr) / n)}`,
-              "stroke-linecap": "round",
+              'stroke-width': f1(r * 0.78 * s),
+              'stroke-dasharray': `0 ${f1((2 * Math.PI * rr) / n)}`,
+              'stroke-linecap': 'round',
             },
             g,
           );
         },
         petalHalf: (u, v, r, deg, col) => {
           const q = P(u, v),
-            wrap = document.createElementNS(SVGNS, "g");
+            wrap = document.createElementNS(SVGNS, 'g');
           wrap.setAttribute(
-            "transform",
+            'transform',
             `rotate(${deg + turn * 90} ${f1(q[0])} ${f1(q[1])})`,
           );
           g.appendChild(wrap);
           svg.node(
-            "ellipse",
+            'ellipse',
             {
               cx: f1(q[0]),
               cy: f1(q[1] - r * 0.3 * s),
@@ -431,12 +431,12 @@ export default function azulejo() {
         },
         band: (a, b, w, col) =>
           svg.node(
-            "path",
+            'path',
             {
               d: `M${pt(...a)}L${pt(...b)}`,
-              fill: "none",
+              fill: 'none',
               stroke: col,
-              "stroke-width": f1(w * s),
+              'stroke-width': f1(w * s),
             },
             g,
           ),
@@ -444,55 +444,55 @@ export default function azulejo() {
       MOTIFS[pick(vocab)](K, [tile, deep, accent]);
       if (framed)
         svg.node(
-          "rect",
+          'rect',
           {
             x: f1(x0 + s * 0.05),
             y: f1(y0 + s * 0.05),
             width: f1(s * 0.9),
             height: f1(s * 0.9),
-            fill: "none",
+            fill: 'none',
             stroke: deep,
-            "stroke-width": f1(s * 0.022),
+            'stroke-width': f1(s * 0.022),
           },
           g,
         );
     },
-    { dur: 1.1 },
+    {dur: 1.1},
   );
 
   // the fired surface: a fine speckle over everything
   const fid = `${uid}-grain`,
-    f = document.createElementNS(SVGNS, "filter");
-  f.setAttribute("id", fid);
-  f.setAttribute("x", 0);
-  f.setAttribute("y", 0);
-  f.setAttribute("width", "100%");
-  f.setAttribute("height", "100%");
-  const [r, gg, b] = hexToRgb(deep).map((v) => (v / 255).toFixed(3));
-  const tu = document.createElementNS(SVGNS, "feTurbulence");
+    f = document.createElementNS(SVGNS, 'filter');
+  f.setAttribute('id', fid);
+  f.setAttribute('x', 0);
+  f.setAttribute('y', 0);
+  f.setAttribute('width', '100%');
+  f.setAttribute('height', '100%');
+  const [r, gg, b] = hexToRgb(deep).map(v => (v / 255).toFixed(3));
+  const tu = document.createElementNS(SVGNS, 'feTurbulence');
   for (const [k, v] of [
-    ["type", "fractalNoise"],
-    ["baseFrequency", ".9"],
-    ["numOctaves", 2],
+    ['type', 'fractalNoise'],
+    ['baseFrequency', '.9'],
+    ['numOctaves', 2],
   ])
     tu.setAttribute(k, v);
-  const cm = document.createElementNS(SVGNS, "feColorMatrix");
-  cm.setAttribute("type", "matrix");
+  const cm = document.createElementNS(SVGNS, 'feColorMatrix');
+  cm.setAttribute('type', 'matrix');
   cm.setAttribute(
-    "values",
+    'values',
     `0 0 0 0 ${r} 0 0 0 0 ${gg} 0 0 0 0 ${b} 1.4 0 0 0 -.7`,
   );
   f.append(tu, cm);
   defs.appendChild(f);
-  const sp = document.createElementNS(SVGNS, "rect");
+  const sp = document.createElementNS(SVGNS, 'rect');
   for (const [k, v] of [
-    ["x", 0],
-    ["y", 0],
-    ["width", W],
-    ["height", H],
-    ["filter", `url(#${fid})`],
-    ["opacity", 0.12],
-    ["pointer-events", "none"],
+    ['x', 0],
+    ['y', 0],
+    ['width', W],
+    ['height', H],
+    ['filter', `url(#${fid})`],
+    ['opacity', 0.12],
+    ['pointer-events', 'none'],
   ])
     sp.setAttribute(k, v);
   svg.appendChild(sp);

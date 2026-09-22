@@ -1,14 +1,4 @@
-import {
-  ctx,
-  ri,
-  rand,
-  times,
-  shuffle,
-  pick,
-  circle,
-  mix,
-  chance,
-} from "../utils.js";
+import {ctx, ri, rand, times, shuffle, circle, mix, chance} from '../utils.js';
 // Topographic bands: a few "hills" of nested concentric ellipses stepping through a colour ramp, like
 // the filled elevation zones of a contour map.
 export default function topographic() {
@@ -29,7 +19,7 @@ export default function topographic() {
   const bands = ri(7, 13);
   for (let b = 0; b < bands; b++) {
     const t = b / (bands - 1);
-    centers.forEach((h) => {
+    centers.forEach(h => {
       const rr = h.r * (1 - t);
       circle({
         x: h.x,
@@ -43,7 +33,7 @@ export default function topographic() {
     });
   }
   if (chance(0.5))
-    centers.forEach((h) =>
+    centers.forEach(h =>
       circle({
         x: h.x,
         y: h.y,

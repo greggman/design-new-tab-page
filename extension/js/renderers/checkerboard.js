@@ -10,7 +10,7 @@ import {
   circle,
   CLIPS,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Checkerboard: the two-color grid. Often only ONE parity of cells is drawn, leaving the others empty
 // so the background shows through — a single-tone lattice with breathing room. The drawn cells can be
 // squares, diamonds or dots, and the full two-color version (with optional diagonal color banding) is
@@ -27,10 +27,10 @@ export default function checkerboard() {
   const parity = ri(0, 1); // which cells to keep when sparse
   const multi = !solid && chance(0.5); // sparse cells: one color, or cycle the palette
   const shape = solid
-    ? "square"
-    : pick(["square", "square", "diamond", "circle"]);
-  const clip = shape === "diamond" ? CLIPS.diamond : undefined,
-    round = shape === "circle" ? "50%" : 0;
+    ? 'square'
+    : pick(['square', 'square', 'diamond', 'circle']);
+  const clip = shape === 'diamond' ? CLIPS.diamond : undefined,
+    round = shape === 'circle' ? '50%' : 0;
   const inset = solid ? -1 : cw * rand(0, 0.12); // small gutter so the gaps read when sparse
   grid(cols, rows, (c, r) => {
     const on = (r + c) % 2;

@@ -10,7 +10,7 @@ import {
   chance,
   pick,
   thirds,
-} from "../utils.js";
+} from '../utils.js';
 // Zoom lines: ragged rays bursting from a focal point with a clear gap at the core, varied length
 // and weight — manga speed-lines / warp-drive blur. Implies violent forward motion toward the eye.
 export default function zoomLines() {

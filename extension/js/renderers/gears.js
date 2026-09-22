@@ -10,7 +10,7 @@ import {
   mix,
   pick,
   chance,
-} from "../utils.js";
+} from '../utils.js';
 // Gears: a few cogwheels — a disc rimmed with radial teeth, a hub hole, and spokes. Mechanical and
 // figurative; the wheels sit on the background so it shows around and between them.
 export default function gears() {
@@ -22,7 +22,7 @@ export default function gears() {
       R = ctx.S * rand(0.1, 0.22),
       teeth = ri(8, 16),
       col = pick(cs);
-    times(teeth, (i) => {
+    times(teeth, i => {
       const a = (i / teeth) * 360;
       box({
         x: x + Math.cos((a * Math.PI) / 180) * R,
@@ -34,9 +34,9 @@ export default function gears() {
         z: 1,
       });
     });
-    circle({ x, y, w: R * 2, h: R * 2, color: col, z: 2 });
+    circle({x, y, w: R * 2, h: R * 2, color: col, z: 2});
     if (chance(0.6))
-      times(ri(4, 7), (i) =>
+      times(ri(4, 7), i =>
         line({
           x,
           y,
@@ -55,6 +55,6 @@ export default function gears() {
       color: ctx.P.bg,
       z: 4,
     });
-    circle({ x, y, w: R * 0.16, h: R * 0.16, color: col, z: 5 });
+    circle({x, y, w: R * 0.16, h: R * 0.16, color: col, z: 5});
   });
 }

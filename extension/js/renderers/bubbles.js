@@ -10,7 +10,7 @@ import {
   pick,
   chance,
   blendMode,
-} from "../utils.js";
+} from '../utils.js';
 // Bubbles: overlapping soap-bubble outlines of varied size, each with a faint translucent fill and a
 // small specular highlight. Free-floating and transparent, so they layer without hiding the ground.
 export default function bubbles() {
@@ -33,13 +33,13 @@ export default function bubbles() {
         blend: bl,
         z: 0,
       });
-    ring({ x, y, d, w: Math.max(2, d * rand(0.03, 0.07)), color: col, z: 1 });
+    ring({x, y, d, w: Math.max(2, d * rand(0.03, 0.07)), color: col, z: 1});
     circle({
       x: x - d * 0.2,
       y: y - d * 0.2,
       w: d * 0.12,
       h: d * 0.12,
-      color: mix(col, "#ffffff", 0.6),
+      color: mix(col, '#ffffff', 0.6),
       opacity: 0.7,
       z: 2,
     });

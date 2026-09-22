@@ -11,8 +11,7 @@ import {
   choice,
   chance,
   pick,
-  mix,
-} from "../utils.js";
+} from '../utils.js';
 // Suprematism: Malevich / El Lissitzky — a few bold bars, a dominant square and a disc flung across
 // an open ground at dynamic angles, pinned by long thin lines. Asymmetry and diagonal tension.
 export default function suprematism() {
@@ -68,7 +67,7 @@ export default function suprematism() {
       S * rand(0.05, 0.13),
       cs,
       {
-        kind: pick(["triangle", "square", "diamond", "circle"]),
+        kind: pick(['triangle', 'square', 'diamond', 'circle']),
         color: pick(cs),
         rot: ang(),
         z: 8,

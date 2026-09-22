@@ -1,14 +1,4 @@
-import {
-  ctx,
-  ri,
-  rand,
-  times,
-  shuffle,
-  pick,
-  circle,
-  box,
-  mix,
-} from "../utils.js";
+import {ctx, ri, rand, times, shuffle, circle, box, mix} from '../utils.js';
 // Camouflage: overlapping organic blotches in a few tones. Each patch is a cluster of fat overlapping
 // circles, so the silhouettes read as irregular camo blobs.
 export default function camouflage() {

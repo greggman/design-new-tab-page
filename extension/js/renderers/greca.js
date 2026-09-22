@@ -13,7 +13,7 @@ import {
   labDist,
   hexToOklch,
   oklchToHex,
-} from "../utils.js";
+} from '../utils.js';
 // Greca: the Mesoamerican step-fret (xicalcoliuhqui) — the stone mosaic of Mitla and the Maya friezes, where
 // every line turns in right angles and climbs in steps. Three ways to build it:
 //
@@ -27,8 +27,8 @@ import {
 //
 // Every band is cut twice, a dark copy offset behind the light one, which is the shadow in a carved relief.
 
-const f1 = (v) => v.toFixed(1);
-const poly = (pts) => `M${pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}`;
+const f1 = v => v.toFixed(1);
+const poly = pts => `M${pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L')}`;
 
 // a staircase between two corners of a cell, as a polyline of n treads
 function stair(x, y, s, n, flip) {
@@ -155,10 +155,10 @@ const PANELS = {
 };
 
 export default function greca() {
-  const { ground, fg, ink } = groundScheme();
-  const { W, H, S } = ctx,
+  const {ground, fg, ink} = groundScheme();
+  const {W, H, S} = ctx,
     svg = svgRoot();
-  const pool = [...fg, ink].filter((c) => labDist(c, ground) > 0.22);
+  const pool = [...fg, ink].filter(c => labDist(c, ground) > 0.22);
   const cs = shuffle(pool.length ? pool : [...fg, ink]);
   const carve = cs[0],
     second = cs[1 % cs.length];
@@ -172,28 +172,28 @@ export default function greca() {
   // Every run is drawn twice: a shadow copy pushed down-right, then the band itself — a carved channel.
   const relief = chance(0.7);
   const band = (pts, w, col, closed) => {
-    const d = poly(pts) + (closed ? "Z" : "");
+    const d = poly(pts) + (closed ? 'Z' : '');
     const common = {
-      fill: "none",
-      "stroke-width": f1(w),
-      "stroke-linejoin": "miter",
-      "stroke-linecap": "butt",
-      "stroke-miterlimit": 4,
+      fill: 'none',
+      'stroke-width': f1(w),
+      'stroke-linejoin': 'miter',
+      'stroke-linecap': 'butt',
+      'stroke-miterlimit': 4,
     };
     if (relief) {
       const o = w * 0.34;
-      svg.node("path", {
-        d: poly(pts.map(([px, py]) => [px + o, py + o])) + (closed ? "Z" : ""),
+      svg.node('path', {
+        d: poly(pts.map(([px, py]) => [px + o, py + o])) + (closed ? 'Z' : ''),
         stroke: shadow,
         ...common,
       });
     }
-    svg.node("path", { d, stroke: col, ...common });
+    svg.node('path', {d, stroke: col, ...common});
   };
 
-  const mode = pick(["maze", "maze", "frieze", "mosaic"]);
+  const mode = pick(['maze', 'maze', 'frieze', 'mosaic']);
 
-  if (mode === "maze") {
+  if (mode === 'maze') {
     // the stepped answer to the ╱╲ maze: one staircase per cell, in one of the two diagonals
     const cell = S / ri(5, 11),
       cols = Math.ceil(W / cell) + 1,
@@ -214,12 +214,12 @@ export default function greca() {
           two && chance(0.35) ? second : carve,
         );
       },
-      { dur: 1.1 },
+      {dur: 1.1},
     );
     return;
   }
 
-  if (mode === "frieze") {
+  if (mode === 'frieze') {
     const rows = ri(3, 6),
       bh = H / rows,
       per = Math.max(2, Math.round(W / (bh * rand(1.1, 1.8))));
@@ -228,11 +228,11 @@ export default function greca() {
     rrange(
       0,
       rows,
-      (r) => {
+      r => {
         const y = r * bh,
           mirror = r % 2 === 1,
           col = r % 2 ? second : carve;
-        const fix = (pts) =>
+        const fix = pts =>
           mirror ? pts.map(([px, py]) => [px, 2 * y + bh - py]) : pts;
         band(
           fix([
@@ -257,7 +257,7 @@ export default function greca() {
           mix(col, ground, 0.35),
         );
       },
-      { dur: 1, order: "forward" },
+      {dur: 1, order: 'forward'},
     );
     return;
   }
@@ -279,7 +279,7 @@ export default function greca() {
         y = oy + j * cell + gap / 2,
         s = cell - gap;
       // each stone a shade off its neighbours
-      svg.node("rect", {
+      svg.node('rect', {
         x: f1(x),
         y: f1(y),
         width: f1(s),
@@ -293,6 +293,6 @@ export default function greca() {
       for (const pts of PANELS[pick(vocab)](x, y, s))
         band(pts, w, chance(0.25) ? second : carve);
     },
-    { dur: 1.1 },
+    {dur: 1.1},
   );
 }

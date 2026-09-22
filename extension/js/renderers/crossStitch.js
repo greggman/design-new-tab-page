@@ -6,10 +6,9 @@ import {
   line,
   mix,
   pick,
-  choice,
   chance,
   grid,
-} from "../utils.js";
+} from '../utils.js';
 // Cross-stitch: a grid of little X's, like an embroidery sampler. Random dropouts and color banding
 // keep the field from reading as solid, so the hand-stitched texture comes through.
 export default function crossStitch() {
@@ -17,7 +16,7 @@ export default function crossStitch() {
     cw = ctx.W / cols,
     rows = Math.ceil(ctx.H / cw),
     cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const cpol = pick(["random", "gradient", "checker", "rowband"]),
+  const cpol = pick(['random', 'gradient', 'checker', 'rowband']),
     thick = Math.max(2, cw * rand(0.12, 0.2)),
     len = cw * rand(0.72, 0.94);
   grid(cols, rows, (c, r) => {
@@ -25,14 +24,14 @@ export default function crossStitch() {
     const x = (c + 0.5) * cw,
       y = (r + 0.5) * cw;
     const col =
-      cpol === "gradient"
+      cpol === 'gradient'
         ? mix(cs[0], cs[cs.length - 1], (c / cols + r / rows) / 2)
-        : cpol === "checker"
+        : cpol === 'checker'
           ? cs[(c + r) % cs.length]
-          : cpol === "rowband"
+          : cpol === 'rowband'
             ? cs[r % cs.length]
             : pick(cs);
-    line({ x, y, len, rot: 45, thick, color: col, z: 1 });
-    line({ x, y, len, rot: -45, thick, color: col, z: 1 });
+    line({x, y, len, rot: 45, thick, color: col, z: 1});
+    line({x, y, len, rot: -45, thick, color: col, z: 1});
   });
 }

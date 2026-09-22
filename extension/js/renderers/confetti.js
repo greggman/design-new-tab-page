@@ -9,13 +9,13 @@ import {
   shape,
   chance,
   blendMode,
-} from "../utils.js";
+} from '../utils.js';
 // Confetti: small shapes scattered with generous negative space. Controlled randomness — even
 // dispersion and a limited palette keep it festive rather than noisy.
 export default function confetti() {
   const cs = shuffle([ctx.P.accent, ...ctx.POOL]),
     n = ri(22, 46),
-    kinds = ["circle", "square", "triangle", "diamond", "cross", "star"];
+    kinds = ['circle', 'square', 'triangle', 'diamond', 'cross', 'star'];
   const bl = blendMode(),
     kit = chance(0.4) ? [pick(kinds), pick(kinds)] : kinds;
   times(n, () => {

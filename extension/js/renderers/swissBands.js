@@ -10,14 +10,14 @@ import {
   thirds,
   shape,
   blendMode,
-} from "../utils.js";
+} from '../utils.js';
 export default function swissBands() {
   const horiz = chance(0.4),
     n = ri(4, 8),
     cs = shuffle([...ctx.POOL, ctx.POOL[0]]);
-  let ws = Array.from({ length: n }, () => rand(0.6, 1.7));
+  let ws = Array.from({length: n}, () => rand(0.6, 1.7));
   const sum = ws.reduce((a, b) => a + b, 0);
-  ws = ws.map((w) => (w / sum) * (horiz ? ctx.H : ctx.W));
+  ws = ws.map(w => (w / sum) * (horiz ? ctx.H : ctx.W));
   let p = 0;
   ws.forEach((w, i) => {
     horiz
@@ -40,7 +40,7 @@ export default function swissBands() {
   times(ri(2, 4), () => {
     const [fx, fy] = thirds();
     shape(fx, fy, ctx.S * rand(0.18, 0.38), [ctx.P.accent, ctx.P.ink], {
-      kind: pick(["circle", "triangle", "half", "wedge", "diamond", "ring"]),
+      kind: pick(['circle', 'triangle', 'half', 'wedge', 'diamond', 'ring']),
       blend: blendMode(),
     });
   });

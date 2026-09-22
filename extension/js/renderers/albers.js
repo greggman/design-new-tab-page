@@ -1,4 +1,4 @@
-import { ctx, rand, ri, times, shuffle, box, mix, chance } from "../utils.js";
+import {ctx, rand, ri, times, shuffle, box, mix, chance} from '../utils.js';
 // Homage to the Square (Albers): nested squares shifted toward the base, with colors stepped
 // evenly between two endpoints. Studies how adjacent flat colors interact — the design is the color.
 export default function albers() {
@@ -10,7 +10,7 @@ export default function albers() {
   const c0 = cs[0],
     c1 = cs[1] || mix(cs[0], ctx.P.bg, 0.55),
     warm = chance(0.5);
-  times(layers, (i) => {
+  times(layers, i => {
     const t = layers > 1 ? i / (layers - 1) : 0,
       s = base * (1 - (i / layers) * 0.82),
       offY = (base - s) * 0.26;

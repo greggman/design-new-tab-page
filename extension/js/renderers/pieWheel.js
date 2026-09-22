@@ -8,14 +8,14 @@ import {
   circle,
   chance,
   times,
-} from "../utils.js";
+} from '../utils.js';
 export default function pieWheel() {
   const [fx, fy] = thirds(),
     cs = shuffle([...ctx.POOL, ctx.P.accent]),
     seg = ri(5, 12),
     r = ctx.S * rand(0.4, 0.6),
     off = rand(0, 360);
-  times(seg, (i) =>
+  times(seg, i =>
     wedge({
       x: fx,
       y: fy,

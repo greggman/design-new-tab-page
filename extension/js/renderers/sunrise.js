@@ -10,7 +10,7 @@ import {
   circle,
   line,
   mix,
-} from "../utils.js";
+} from '../utils.js';
 // Sunrise: a horizon line splits sky and ground, with a sun placed on a third and graded sky bands.
 // A landscape archetype — strong horizontal anchor plus one focal circle.
 export default function sunrise() {
@@ -18,7 +18,7 @@ export default function sunrise() {
     horizon = ctx.H * rand(0.52, 0.72);
   const sky = cs[0],
     n = ri(3, 6);
-  times(n, (i) =>
+  times(n, i =>
     box({
       x: ctx.W / 2,
       y: ((i + 0.5) / n) * horizon,
@@ -36,10 +36,10 @@ export default function sunrise() {
   });
   const sx = ctx.W * choice([1 / 3, 1 / 2, 2 / 3]),
     r = ctx.S * rand(0.15, 0.26);
-  circle({ x: sx, y: horizon, w: r * 2, h: r * 2, color: ctx.P.accent, z: 3 });
+  circle({x: sx, y: horizon, w: r * 2, h: r * 2, color: ctx.P.accent, z: 3});
   if (chance(0.5)) {
     const m = ri(3, 6);
-    times(m, (i) =>
+    times(m, i =>
       line({
         x: sx,
         y: horizon - r - ctx.S * (0.02 + i * 0.03),

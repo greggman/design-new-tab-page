@@ -12,7 +12,7 @@ import {
   hexToOklch,
   oklchToHex,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Dragon curve: the Heighway dragon, i.e. a strip of paper folded in half n times and opened out so every
 // fold is a right angle. Its turn sequence is the regular paper-folding sequence — turn k (k = 2^j·m, m odd)
 // goes one way when m ≡ 1 (mod 4) and the other when m ≡ 3 — and the resulting lattice path never uses the
@@ -67,16 +67,16 @@ export function dragonPoints(turns, n, d0 = 0, x0 = 0, y0 = 0) {
     xs[i + 1] = x;
     ys[i + 1] = y;
   }
-  return { xs, ys, dir, N };
+  return {xs, ys, dir, N};
 }
 
 // The copies making up each arrangement, at depth n.
 export function arrangement(layout, turns, n) {
-  if (layout === "four")
-    return [0, 1, 2, 3].map((d) => dragonPoints(turns, n, d));
+  if (layout === 'four')
+    return [0, 1, 2, 3].map(d => dragonPoints(turns, n, d));
   const A = dragonPoints(turns, n, 0);
   // heading back from A's end in the opposite direction is A turned 180° about the midpoint of its ends
-  return layout === "twin"
+  return layout === 'twin'
     ? [A, dragonPoints(turns, n, 2, A.xs[A.N], A.ys[A.N])]
     : [A];
 }
@@ -122,30 +122,30 @@ export function coverScale(copies, W, H) {
 }
 
 export default function dragonCurve() {
-  const { ground, fg, ink } = groundScheme();
+  const {ground, fg, ink} = groundScheme();
   const W = ctx.W,
     H = ctx.H,
     S = ctx.S;
   const layout = wpick([
-    ["four", 4],
-    ["single", 3],
-    ["twin", 2],
+    ['four', 4],
+    ['single', 3],
+    ['twin', 2],
   ]);
   const style = wpick([
-    ["ribbon", 5],
-    ["hollow", 2],
-    ["filled", 2],
+    ['ribbon', 5],
+    ['hollow', 2],
+    ['filled', 2],
   ]);
   const turns = foldTurns(MAXN);
 
   // ---- depth, scale and placement. Placement is: lattice point (ux,uy) goes to screen (px,py), rotated rotDeg,
   // s px per edge. Edges have to stay readable, and the arrangement has to fill the canvas.
-  const minEdge = style === "filled" ? 3 : style === "hollow" ? 7 : 4.5;
+  const minEdge = style === 'filled' ? 3 : style === 'hollow' ? 7 : 4.5;
   const maxEdge = Math.max(
     minEdge * 1.6,
-    S / (style === "filled" ? 110 : style === "hollow" ? 26 : 28),
+    S / (style === 'filled' ? 110 : style === 'hollow' ? 26 : 28),
   );
-  const miss = (sk) =>
+  const miss = sk =>
     Math.abs(Math.log(sk / Math.min(maxEdge, Math.max(minEdge, sk)))); // 0 when in range
   let n,
     s,
@@ -155,7 +155,7 @@ export default function dragonCurve() {
     py = H / 2,
     ux = 0,
     uy = 0;
-  if (layout === "four") {
+  if (layout === 'four') {
     // Meeting point near the middle but rarely dead centre. An off-centre origin sees further on one side, so
     // cover a canvas grown to match.
     const fx = rand(-0.12, 0.12),
@@ -180,15 +180,15 @@ export default function dragonCurve() {
     }
     // favour a fine lace (edges ~9–22px); a bolder, shallower fold now and then. If nothing is in range (a
     // huge or tiny canvas), the fold whose covering scale comes closest.
-    const ok = cands.filter((c) => c[3]);
+    const ok = cands.filter(c => c[3]);
     [n, s, copies] = ok.length
-      ? wpick(ok.map((c) => [c, c[3]]))
+      ? wpick(ok.map(c => [c, c[3]]))
       : cands.reduce((a, b) => (miss(b[1]) < miss(a[1]) ? b : a));
     rotDeg = 90 * ri(0, 3);
   } else {
     // A figure rather than a field: usually the whole dragon, sometimes enlarged and cropped to its dense
     // middle. Try the eight 45° orientations at every depth, keep what puts curve into the most of the canvas.
-    const zoom = layout === "single" && Math.random() < 0.35;
+    const zoom = layout === 'single' && Math.random() < 0.35;
     const crop = zoom ? rand(1.35, 1.8) : rand(0.92, 1.12);
     let best = null;
     for (let k = 10; k <= MAXN; k++) {
@@ -239,10 +239,10 @@ export default function dragonCurve() {
           rand(0, 0.05) -
           (miss(sk) ? 2 + miss(sk) : 0) -
           (cs.length * 2 ** k > 7e4 ? 1 : 0);
-        if (!best || score > best.score) best = { score, k, sk, r, cs, cu, cv };
+        if (!best || score > best.score) best = {score, k, sk, r, cs, cu, cv};
       }
     }
-    ({ k: n, sk: s, cs: copies } = best);
+    ({k: n, sk: s, cs: copies} = best);
     rotDeg = best.r * 45;
     // (cu,cv) is in rotated lattice space; turn it back to find the lattice point that lands mid-canvas
     const a = (best.r * Math.PI) / 4;
@@ -254,9 +254,9 @@ export default function dragonCurve() {
   // closest, so a ribbon has to stay under that to stay open. The filled width is past 1 because at exactly 1
   // pinholes are left where no arc sweeps over a lattice point.
   const w =
-    style === "ribbon"
+    style === 'ribbon'
       ? rand(0.2, 0.36)
-      : style === "hollow"
+      : style === 'hollow'
         ? rand(0.33, 0.38)
         : rand(1.12, 1.24);
   const innerW = w * rand(0.36, 0.5);
@@ -276,42 +276,42 @@ export default function dragonCurve() {
       out = [];
     for (let m = min; out.length < want && m > 0.01; m *= 0.7)
       for (const c of ok)
-        if (out.length < want && out.every((o) => labDist(o, c) >= m))
+        if (out.length < want && out.every(o => labDist(o, c) >= m))
           out.push(c);
     while (out.length < want)
       out.push(out[out.length % Math.max(1, out.length)] ?? ink);
     return out;
   };
-  const G = layout === "four" ? 32 : 64; // reveal groups per copy — each one a sub-dragon
+  const G = layout === 'four' ? 32 : 64; // reveal groups per copy — each one a sub-dragon
   const colourMode =
-    layout === "four"
+    layout === 'four'
       ? wpick([
-          ["copy", 5],
-          ["copyShade", 3],
+          ['copy', 5],
+          ['copyShade', 3],
         ])
-      : style === "filled"
-        ? "cycle"
+      : style === 'filled'
+        ? 'cycle'
         : wpick([
-            ["gradient", 4],
-            ["cycle", 2],
-            ["solid", 2],
+            ['gradient', 4],
+            ['cycle', 2],
+            ['solid', 2],
           ]);
   const ramp = distinct(
-    colourMode === "gradient"
+    colourMode === 'gradient'
       ? ri(2, 3)
-      : colourMode === "cycle"
+      : colourMode === 'cycle'
         ? ri(2, 4)
         : 4,
-    colourMode === "gradient" ? 0.25 : 0.16,
+    colourMode === 'gradient' ? 0.25 : 0.16,
   );
   const block =
-    colourMode === "cycle"
-      ? pick(style === "filled" ? [1, 2, 4, 8] : [1, 2, 4])
+    colourMode === 'cycle'
+      ? pick(style === 'filled' ? [1, 2, 4, 8] : [1, 2, 4])
       : 1; // sub-dragons per colour
   const colourOf = (copy, g) => {
-    if (colourMode === "solid") return ink;
-    if (colourMode === "copy") return ramp[copy];
-    if (colourMode === "copyShade") {
+    if (colourMode === 'solid') return ink;
+    if (colourMode === 'copy') return ramp[copy];
+    if (colourMode === 'copyShade') {
       // each copy in its own colour, its sub-dragons stepping in lightness so the self-similar tiling shows
       const [L, C, Hh] = hexToOklch(ramp[copy]);
       return readable(
@@ -326,7 +326,7 @@ export default function dragonCurve() {
         0.2,
       )[0];
     }
-    if (colourMode === "cycle")
+    if (colourMode === 'cycle')
       return ramp[Math.floor(g / block) % ramp.length];
     const t = (g / (G - 1)) * (ramp.length - 1),
       i = Math.min(ramp.length - 2, Math.floor(t));
@@ -335,7 +335,7 @@ export default function dragonCurve() {
 
   // ---- geometry: one path per sub-dragon group per copy, carrying only the fine chunks that reach the canvas.
   const svg = svgRoot(),
-    NS = "http://www.w3.org/2000/svg";
+    NS = 'http://www.w3.org/2000/svg';
   // Built with createElementNS, not svg.node(): these are long stroked paths, which node() would give the dash
   // draw-on that breaks on long paths — and the reveal here is per sub-dragon anyway.
   const mk = (tag, attrs, parent) => {
@@ -347,7 +347,7 @@ export default function dragonCurve() {
   // The lattice lives in edge units under one static transform. Only its children animate: a CSS animation on
   // the element carrying the transform would override it and collapse the drawing onto the origin.
   const root = mk(
-    "g",
+    'g',
     {
       transform: `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${rotDeg}) scale(${s.toFixed(4)}) translate(${(-ux).toFixed(2)} ${(-uy).toFixed(2)})`,
     },
@@ -363,10 +363,10 @@ export default function dragonCurve() {
   const N = 2 ** n,
     F = 2 ** Math.max(0, n - 10),
     per = N / G;
-  const h = (v) => (v > 0 ? ".5" : v < 0 ? "-.5" : "0");
+  const h = v => (v > 0 ? '.5' : v < 0 ? '-.5' : '0');
   const layers = []; // [copy, group, d]
   copies.forEach((c, ci) => {
-    const ds = new Array(G).fill("");
+    const ds = new Array(G).fill('');
     for (let a0 = 0; a0 < N; a0 += F) {
       const b = a0 + F;
       let x0 = 1e9,
@@ -410,32 +410,32 @@ export default function dragonCurve() {
 
   // Reveal in drawing order, sub-dragon by sub-dragon — the four copies grow out from their shared start together.
   const reveal = (e, g) => {
-    e.style.setProperty("--t0", "none");
-    e.style.setProperty("--t1", "none");
-    e.style.setProperty("--op", "1");
+    e.style.setProperty('--t0', 'none');
+    e.style.setProperty('--t1', 'none');
+    e.style.setProperty('--op', '1');
     e.style.animation = `fin .35s ease ${((g / G) * 1.2).toFixed(3)}s both`;
   };
   const common = {
-    fill: "none",
-    "stroke-linecap": "butt",
-    "stroke-linejoin": "round",
+    fill: 'none',
+    'stroke-linecap': 'butt',
+    'stroke-linejoin': 'round',
   };
   for (const [ci, g, d] of layers)
     reveal(
       mk(
-        "path",
-        { ...common, d, stroke: colourOf(ci, g), "stroke-width": w.toFixed(3) },
+        'path',
+        {...common, d, stroke: colourOf(ci, g), 'stroke-width': w.toFixed(3)},
         root,
       ),
       g,
     );
   // hollow: the ground down the middle, as a second pass so it sits over every overlap of the outer strokes
-  if (style === "hollow")
+  if (style === 'hollow')
     for (const [, g, d] of layers)
       reveal(
         mk(
-          "path",
-          { ...common, d, stroke: ground, "stroke-width": innerW.toFixed(3) },
+          'path',
+          {...common, d, stroke: ground, 'stroke-width': innerW.toFixed(3)},
           root,
         ),
         g,

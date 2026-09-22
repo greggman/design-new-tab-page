@@ -8,28 +8,28 @@ import {
   mix,
   hexToOklch,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Atomic diamond: a mid-century scatter of tall motifs on a ground of any colour — solid ones, outlined ones,
 // and little atomic starbursts (spokes tipped with beads). The motif shape (diamond / oval / lopsided
 // rounded-rect) is chosen once for the whole field. Outlines and spokes draw themselves on. 1950s Eames.
 export default function atomicDiamond() {
   // Ground: any palette hue at any lightness (it used to be P.bg, so every render was cream or near-black).
-  const { ground, fg: fills, ink, soft, gL } = groundScheme();
+  const {ground, fg: fills, ink, soft, gL} = groundScheme();
   // Every starburst is a fistful of spokes and beads. They're thin, so they take ink eased toward the ground,
   // or a palette colour that clears the ground by LIGHTNESS — hue contrast alone disappears in a stroke.
-  const spokeOpts = fills.filter((c) => Math.abs(hexToOklch(c)[0] - gL) > 0.3);
+  const spokeOpts = fills.filter(c => Math.abs(hexToOklch(c)[0] - gL) > 0.3);
   const spoke =
     spokeOpts.length && chance(0.3)
       ? pick(spokeOpts)
       : mix(ink, ground, rand(0.08, 0.22));
   const neutral = soft; // outline colour
   const s = svgRoot(),
-    f = (v) => (+v).toFixed(1);
-  const mode = pick(["diamond", "oval", "rrect"]);
+    f = v => (+v).toFixed(1);
+  const mode = pick(['diamond', 'oval', 'rrect']);
   // round every corner of a polygon (quadratic fillets), so a jittered quad reads as a soft rounded rect
   const roundedPoly = (pts, r) => {
     const n = pts.length;
-    let d = "";
+    let d = '';
     for (let i = 0; i < n; i++) {
       const p = pts[(i - 1 + n) % n],
         v = pts[i],
@@ -65,14 +65,14 @@ export default function atomicDiamond() {
     return roundedPoly(pts, hw * rand(0.35, 0.55));
   };
   const shape = (cx, cy, hw, hh, a) => {
-    if (mode === "oval")
-      s.node("ellipse", { cx: f(cx), cy: f(cy), rx: f(hw), ry: f(hh), ...a });
-    else if (mode === "diamond")
-      s.node("polygon", {
+    if (mode === 'oval')
+      s.node('ellipse', {cx: f(cx), cy: f(cy), rx: f(hw), ry: f(hh), ...a});
+    else if (mode === 'diamond')
+      s.node('polygon', {
         points: `${f(cx)},${f(cy - hh)} ${f(cx + hw)},${f(cy)} ${f(cx)},${f(cy + hh)} ${f(cx - hw)},${f(cy)}`,
         ...a,
       });
-    else s.node("path", { d: rr(cx, cy, hw, hh), ...a });
+    else s.node('path', {d: rr(cx, cy, hw, hh), ...a});
   };
   const burst = (cx, cy, r) => {
     // atomic starburst — spokes + bead tips
@@ -84,23 +84,23 @@ export default function atomicDiamond() {
         rr2 = r * rand(0.55, 1);
       const ex = cx + Math.cos(ang) * rr2,
         ey = cy + Math.sin(ang) * rr2;
-      s.node("line", {
+      s.node('line', {
         x1: f(cx),
         y1: f(cy),
         x2: f(ex),
         y2: f(ey),
         stroke: spoke,
-        "stroke-width": f(sw),
-        "stroke-linecap": "round",
+        'stroke-width': f(sw),
+        'stroke-linecap': 'round',
       });
-      s.node("circle", {
+      s.node('circle', {
         cx: f(ex),
         cy: f(ey),
         r: f(r * rand(0.08, 0.13)),
         fill: spoke,
       });
     }
-    s.node("circle", { cx: f(cx), cy: f(cy), r: f(r * 0.12), fill: spoke });
+    s.node('circle', {cx: f(cx), cy: f(cy), r: f(r * 0.12), fill: spoke});
   };
   // random scatter (not a grid); count driven by area so the field stays dense
   const spacing = ctx.S * rand(0.095, 0.125),
@@ -113,28 +113,28 @@ export default function atomicDiamond() {
     const cx = rand(-0.03, 1.03) * ctx.W,
       cy = rand(-0.03, 1.03) * ctx.H;
     const kind = pick([
-      "solid",
-      "solid",
-      "solid",
-      "outline",
-      "outline",
-      "outline",
-      "burst",
-      "burst",
+      'solid',
+      'solid',
+      'solid',
+      'outline',
+      'outline',
+      'outline',
+      'burst',
+      'burst',
     ]);
-    if (kind === "burst") {
+    if (kind === 'burst') {
       bursts.push([cx, cy, ctx.S * rand(0.025, 0.055)]);
       continue;
     } // deferred → drawn on top
     const hw = size(),
       hh = hw * rand(1.6, 2.3);
-    if (kind === "solid") shape(cx, cy, hw, hh, { fill: pick(fills) });
+    if (kind === 'solid') shape(cx, cy, hw, hh, {fill: pick(fills)});
     else
       shape(cx, cy, hw, hh, {
-        fill: "none",
+        fill: 'none',
         stroke: neutral,
-        "stroke-width": f(sw),
-        "stroke-linejoin": "round",
+        'stroke-width': f(sw),
+        'stroke-linejoin': 'round',
       });
   }
   for (const [cx, cy, r] of bursts) burst(cx, cy, r); // atoms/stars always on top

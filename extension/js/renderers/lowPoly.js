@@ -1,14 +1,4 @@
-import {
-  ctx,
-  ri,
-  clamp,
-  rand,
-  times,
-  shuffle,
-  box,
-  mix,
-  chance,
-} from "../utils.js";
+import {ctx, ri, clamp, rand, shuffle, box, mix, chance} from '../utils.js';
 // Low-poly: a jittered point grid triangulated into facets, each shaded by a bilinear color gradient
 // (with occasional light/dark facet variation). The crystalline gradient-mesh look of 2010s wallpaper.
 export default function lowPoly() {
@@ -33,7 +23,7 @@ export default function lowPoly() {
       P[r][c] = [x, y];
     }
   }
-  const pct = (p) =>
+  const pct = p =>
     `${((p[0] / ctx.W) * 100).toFixed(2)}% ${((p[1] / ctx.H) * 100).toFixed(2)}%`;
   const tri = (a, b, c, u, v) =>
     box({
@@ -43,7 +33,7 @@ export default function lowPoly() {
       h: ctx.H,
       color: mix(
         colAt(u, v),
-        chance(0.5) ? "#ffffff" : "#000000",
+        chance(0.5) ? '#ffffff' : '#000000',
         chance(0.4) ? rand(0, 0.14) : 0,
       ),
       clip: `polygon(${pct(a)},${pct(b)},${pct(c)})`,

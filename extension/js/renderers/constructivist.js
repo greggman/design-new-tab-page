@@ -8,7 +8,7 @@ import {
   chance,
   svgRoot,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Constructivist: a vertical-column collage on a ground of any colour — blocks, pills (rounded-end bars), dot
 // columns, thin/segmented/2-tone lines, and circles (some clipped by a ground rect), mostly running
 // vertically with a few horizontal accents. Bauhaus / mid-century poster. SVG.
@@ -18,13 +18,13 @@ export default function constructivist() {
   // was weighted DOUBLE in the shape pool as `light`, so a third of the shapes vanished into the ground. Now
   // the ground is any palette hue at any lightness (painted every time), and `light` becomes a single
   // high-contrast poster colour chosen against that ground.
-  const { ground: bg, fg, ink: light } = groundScheme();
+  const {ground: bg, fg, ink: light} = groundScheme();
   const cs = shuffle([light, ...fg]),
     col = () => pick(cs);
   const s = svgRoot(),
-    f = (v) => (+v).toFixed(1);
+    f = v => (+v).toFixed(1);
   const rr = (x, y, w, h, fill, round = 0) =>
-    s.node("rect", {
+    s.node('rect', {
       x: f(x),
       y: f(y),
       width: f(Math.max(1, w)),
@@ -34,16 +34,16 @@ export default function constructivist() {
       fill,
     });
   const cc = (cx, cy, r, fill) =>
-    s.node("circle", { cx: f(cx), cy: f(cy), r: f(Math.max(0.5, r)), fill });
+    s.node('circle', {cx: f(cx), cy: f(cy), r: f(Math.max(0.5, r)), fill});
   const ln = (x1, y1, x2, y2, w, stroke) =>
-    s.node("line", {
+    s.node('line', {
       x1: f(x1),
       y1: f(y1),
       x2: f(x2),
       y2: f(y2),
       stroke,
-      "stroke-width": f(w),
-      "stroke-linecap": "round",
+      'stroke-width': f(w),
+      'stroke-linecap': 'round',
     });
   const dotsV = (x, y0, y1, r, c) => {
     const gap = r * rand(2.2, 3.2);
@@ -63,9 +63,9 @@ export default function constructivist() {
       x0 = x;
     x += w;
     switch (
-      pick(["block", "block", "pills", "dots", "lines", "circles", "segs"])
+      pick(['block', 'block', 'pills', 'dots', 'lines', 'circles', 'segs'])
     ) {
-      case "block": {
+      case 'block': {
         const y0 = rand(0, 0.3) * ctx.H,
           y1 = rand(0.6, 1) * ctx.H;
         rr(
@@ -86,7 +86,7 @@ export default function constructivist() {
           );
         break;
       }
-      case "pills": {
+      case 'pills': {
         let y = rand(0, 0.15) * ctx.H;
         while (y < ctx.H * rand(0.7, 1)) {
           const hh = ctx.S * rand(0.08, 0.2),
@@ -96,7 +96,7 @@ export default function constructivist() {
         }
         break;
       }
-      case "dots":
+      case 'dots':
         dotsV(
           cx + rand(-w * 0.2, w * 0.2),
           rand(0, 0.1) * ctx.H,
@@ -105,8 +105,8 @@ export default function constructivist() {
           col(),
         );
         break;
-      case "lines":
-        times(ri(1, 3), (i) => {
+      case 'lines':
+        times(ri(1, 3), i => {
           const lx = x0 + ((i + 1) / 4) * w + rand(-w * 0.08, w * 0.08),
             y0 = rand(0, 0.25) * ctx.H,
             y1 = rand(0.55, 1) * ctx.H;
@@ -115,7 +115,7 @@ export default function constructivist() {
           else ln(lx, y0, lx, y1, ctx.S * rand(0.008, 0.018), col());
         });
         break;
-      case "circles": {
+      case 'circles': {
         let y = rand(0, 0.12) * ctx.H;
         while (y < ctx.H * rand(0.7, 1)) {
           const r = w * rand(0.3, 0.48);
@@ -125,7 +125,7 @@ export default function constructivist() {
         }
         break;
       }
-      case "segs":
+      case 'segs':
         segV(
           cx,
           rand(0, 0.2) * ctx.H,

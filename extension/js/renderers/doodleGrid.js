@@ -9,7 +9,7 @@ import {
   lum,
   svgRoot,
   mix,
-} from "../utils.js";
+} from '../utils.js';
 // Doodle-patch grid: a grid of patches, each filled with a different hand-drawn stroke texture (dots,
 // dashes, waves, grids, loops, rings, squiggles…) in an ink that contrasts the patch colour. SVG.
 function tex(n, kind, x, y, w, h, ink, sw) {
@@ -18,14 +18,14 @@ function tex(n, kind, x, y, w, h, ink, sw) {
     Y = y + m,
     W = w - 2 * m,
     H = h - 2 * m,
-    cap = { "stroke-linecap": "round" };
+    cap = {'stroke-linecap': 'round'};
   const j = () => rand(-2, 2);
-  if (kind === "dots") {
+  if (kind === 'dots') {
     const gx = ri(3, 6),
       gy = Math.max(2, Math.round((gx * H) / W));
     for (let iy = 0; iy < gy; iy++)
       for (let ix = 0; ix < gx; ix++)
-        n("circle", {
+        n('circle', {
           cx: X + ((ix + 0.5) / gx) * W + j(),
           cy: Y + ((iy + 0.5) / gy) * H + j(),
           r: Math.min(W / gx, H / gy) * rand(0.12, 0.28),
@@ -33,13 +33,13 @@ function tex(n, kind, x, y, w, h, ink, sw) {
         });
     return;
   }
-  if (kind === "checks") {
+  if (kind === 'checks') {
     const g = ri(3, 6),
       gy = Math.max(2, Math.round((g * H) / W));
     for (let iy = 0; iy < gy; iy++)
       for (let ix = 0; ix < g; ix++)
         if ((ix + iy) % 2)
-          n("rect", {
+          n('rect', {
             x: X + (ix / g) * W,
             y: Y + (iy / gy) * H,
             width: W / g + 1,
@@ -48,20 +48,20 @@ function tex(n, kind, x, y, w, h, ink, sw) {
           });
     return;
   }
-  if (kind === "hdash" || kind === "vdash") {
-    const vert = kind === "vdash",
+  if (kind === 'hdash' || kind === 'vdash') {
+    const vert = kind === 'vdash',
       rows = ri(4, 8);
     for (let i = 0; i < rows; i++) {
       const p = (i + 0.5) / rows,
         main = vert ? X + p * W : Y + p * H;
-      let q = 0,
-        span = vert ? H : W;
+      const span = vert ? H : W;
+      let q = 0;
       while (q < span) {
         const dl = span * rand(0.06, 0.13);
         const a = q,
           b = Math.min(q + dl, span);
         n(
-          "line",
+          'line',
           vert
             ? {
                 x1: main + j(),
@@ -69,7 +69,7 @@ function tex(n, kind, x, y, w, h, ink, sw) {
                 x2: main + j(),
                 y2: Y + b,
                 stroke: ink,
-                "stroke-width": sw,
+                'stroke-width': sw,
                 ...cap,
               }
             : {
@@ -78,7 +78,7 @@ function tex(n, kind, x, y, w, h, ink, sw) {
                 x2: X + b,
                 y2: main + j(),
                 stroke: ink,
-                "stroke-width": sw,
+                'stroke-width': sw,
                 ...cap,
               },
         );
@@ -87,7 +87,7 @@ function tex(n, kind, x, y, w, h, ink, sw) {
     }
     return;
   }
-  if (kind === "wave") {
+  if (kind === 'wave') {
     const rows = ri(3, 6);
     for (let i = 0; i < rows; i++) {
       const yy = Y + ((i + 0.5) / rows) * H,
@@ -100,61 +100,61 @@ function tex(n, kind, x, y, w, h, ink, sw) {
           cy = yy + (k % 2 ? amp : -amp);
         d += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${xx.toFixed(1)} ${yy.toFixed(1)}`;
       }
-      n("path", { d, fill: "none", stroke: ink, "stroke-width": sw, ...cap });
+      n('path', {d, fill: 'none', stroke: ink, 'stroke-width': sw, ...cap});
     }
     return;
   }
-  if (kind === "grid") {
+  if (kind === 'grid') {
     const gx = ri(3, 6),
       gy = ri(3, 6);
     for (let i = 1; i < gx; i++)
-      n("line", {
+      n('line', {
         x1: X + (i / gx) * W + j(),
         y1: Y,
         x2: X + (i / gx) * W + j(),
         y2: Y + H,
         stroke: ink,
-        "stroke-width": sw,
+        'stroke-width': sw,
       });
     for (let i = 1; i < gy; i++)
-      n("line", {
+      n('line', {
         x1: X,
         y1: Y + (i / gy) * H + j(),
         x2: X + W,
         y2: Y + (i / gy) * H + j(),
         stroke: ink,
-        "stroke-width": sw,
+        'stroke-width': sw,
       });
     return;
   }
-  if (kind === "loops") {
+  if (kind === 'loops') {
     times(ri(4, 9), () => {
       const cx = X + rand(0, W),
         cy = Y + rand(0, H),
         rr = Math.min(W, H) * rand(0.06, 0.14);
-      n("ellipse", {
+      n('ellipse', {
         cx,
         cy,
         rx: rr,
         ry: rr * rand(0.6, 1),
-        fill: "none",
+        fill: 'none',
         stroke: ink,
-        "stroke-width": sw,
+        'stroke-width': sw,
         transform: `rotate(${ri(0, 180)} ${cx.toFixed(1)} ${cy.toFixed(1)})`,
       });
     });
     return;
   }
-  if (kind === "rings") {
+  if (kind === 'rings') {
     const rings = ri(2, 4);
     for (let i = 1; i <= rings; i++)
-      n("circle", {
+      n('circle', {
         cx: X + W / 2,
         cy: Y + H / 2,
         r: ((Math.min(W, H) / 2) * i) / rings,
-        fill: "none",
+        fill: 'none',
         stroke: ink,
-        "stroke-width": sw,
+        'stroke-width': sw,
       });
     return;
   }
@@ -196,18 +196,18 @@ function tex(n, kind, x, y, w, h, ink, sw) {
     ang = Math.atan2(my - yy, mx - xx);
     step((xx + nx) / 2, (yy + ny) / 2, nx, ny);
   });
-  n("path", {
+  n('path', {
     d,
-    fill: "none",
+    fill: 'none',
     stroke: ink,
-    "stroke-width": sw,
-    "stroke-linecap": "round",
-    "stroke-linejoin": "round",
+    'stroke-width': sw,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
   });
 }
 export default function doodleGrid() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
-  const paper = mix(ctx.P.bg, "#ffffff", ctx.P.dark ? 0.05 : 0.45),
+  const paper = mix(ctx.P.bg, '#ffffff', ctx.P.dark ? 0.05 : 0.45),
     inkD = mix(ctx.P.ink, ctx.P.bg, 0.05);
   const cols = ri(4, 7),
     rows = ri(4, 8),
@@ -215,29 +215,29 @@ export default function doodleGrid() {
     ch = ctx.H / rows,
     s = svgRoot();
   const kinds = [
-    "dots",
-    "checks",
-    "hdash",
-    "vdash",
-    "wave",
-    "grid",
-    "loops",
-    "rings",
-    "squig",
+    'dots',
+    'checks',
+    'hdash',
+    'vdash',
+    'wave',
+    'grid',
+    'loops',
+    'rings',
+    'squig',
   ];
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
       const x0 = c * cw,
         y0 = r * ch;
       const bg = chance(0.5) ? paper : chance(0.6) ? pick(cs) : inkD;
-      s.node("rect", { x: x0, y: y0, width: cw + 1, height: ch + 1, fill: bg });
+      s.node('rect', {x: x0, y: y0, width: cw + 1, height: ch + 1, fill: bg});
       // Dark ink on a light cell, light ink on a dark one — where "dark ink" really is dark. inkD is only dark on a
       // light palette: on a dark palette P.ink is the LIGHT extreme, and since inkD is also used as a cell fill,
       // the old `lum(bg) > .5 ? inkD : white` put light inkD texture on light inkD cells. Same colour — a blank
       // cell, about one in thirteen overall.
       const dark =
         lum(ctx.P.ink) < lum(ctx.P.bg) ? inkD : mix(ctx.P.bg, ctx.P.ink, 0.05);
-      const ink = lum(bg) > 0.5 ? dark : mix("#ffffff", bg, 0.15);
+      const ink = lum(bg) > 0.5 ? dark : mix('#ffffff', bg, 0.15);
       tex(
         s.node,
         pick(kinds),

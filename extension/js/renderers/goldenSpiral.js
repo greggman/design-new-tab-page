@@ -8,7 +8,7 @@ import {
   mix,
   chance,
   circle,
-} from "../utils.js";
+} from '../utils.js';
 // Golden spiral: squares scaled by 1/φ and rotated a quarter-turn about a shared focus, nesting
 // inward. The Fibonacci ratio is the oldest rule for a proportion that simply feels right.
 export default function goldenSpiral() {
@@ -25,7 +25,7 @@ export default function goldenSpiral() {
       [-1, -1],
       [1, -1],
     ];
-  times(n, (i) => {
+  times(n, i => {
     const k = (start + i) % 4,
       d = dirs[k];
     box({
@@ -39,5 +39,5 @@ export default function goldenSpiral() {
     s /= phi;
   });
   if (chance(0.7))
-    circle({ x: fx, y: fy, w: s * 2, h: s * 2, color: ctx.P.accent, z: n + 1 });
+    circle({x: fx, y: fy, w: s * 2, h: s * 2, color: ctx.P.accent, z: n + 1});
 }

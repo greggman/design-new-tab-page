@@ -12,7 +12,7 @@ import {
   line,
   chance,
   blendMode,
-} from "../utils.js";
+} from '../utils.js';
 // Memphis: 80s postmodern play — bold scattered forms, a hatched patch, a zigzag, and dot clusters.
 // Deliberate clash held together by a tight palette and lots of breathing room.
 export default function memphis() {
@@ -25,13 +25,13 @@ export default function memphis() {
       cs,
       {
         kind: pick([
-          "triangle",
-          "circle",
-          "diamond",
-          "half",
-          "cross",
-          "star",
-          "kite",
+          'triangle',
+          'circle',
+          'diamond',
+          'half',
+          'cross',
+          'star',
+          'kite',
         ]),
         color: pick(cs),
         rot: choice([0, 15, 30, 45, 90, 180]),
@@ -61,10 +61,10 @@ export default function memphis() {
     });
   });
   let px = rand(0.1, 0.4) * ctx.W,
-    py = rand(0.3, 0.7) * ctx.H,
-    step = ctx.S * rand(0.04, 0.07),
+    py = rand(0.3, 0.7) * ctx.H;
+  const step = ctx.S * rand(0.04, 0.07),
     zc = ctx.P.accent;
-  times(ri(4, 8), (k) => {
+  times(ri(4, 8), k => {
     const x = px + step,
       y = py + (k % 2 ? step : -step);
     line({

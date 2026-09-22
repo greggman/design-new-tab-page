@@ -6,10 +6,9 @@ import {
   shuffle,
   line,
   circle,
-  mix,
   clamp,
   chance,
-} from "../utils.js";
+} from '../utils.js';
 // Warp grid: a graph-paper lattice bulged outward by a lens function, so the straight rules curve
 // around an invisible sphere. The line-art cousin of the dot sphere — pure op-art volume.
 export default function warpGrid() {
@@ -29,7 +28,7 @@ export default function warpGrid() {
       k = 1 + push * (1 - t) * (1 - t);
     return [cx + dx * k, cy + dy * k];
   };
-  const polyline = (pts) => {
+  const polyline = pts => {
     for (let i = 1; i < pts.length; i++) {
       const A = pts[i - 1],
         B = pts[i],
@@ -46,16 +45,16 @@ export default function warpGrid() {
       });
     }
   };
-  times(n + 1, (i) => {
+  times(n + 1, i => {
     const gx = (i / n) * ctx.W,
       pts = [];
-    times(seg + 1, (k) => pts.push(warp(gx, (k / seg) * ctx.H)));
+    times(seg + 1, k => pts.push(warp(gx, (k / seg) * ctx.H)));
     polyline(pts);
   });
-  times(n + 1, (i) => {
+  times(n + 1, i => {
     const gy = (i / n) * ctx.H,
       pts = [];
-    times(seg + 1, (k) => pts.push(warp((k / seg) * ctx.W, gy)));
+    times(seg + 1, k => pts.push(warp((k / seg) * ctx.W, gy)));
     polyline(pts);
   });
   if (chance(0.6))

@@ -1,13 +1,4 @@
-import {
-  ctx,
-  ri,
-  rand,
-  shuffle,
-  pick,
-  chance,
-  svgRoot,
-  mix,
-} from "../utils.js";
+import {ctx, ri, rand, shuffle, svgRoot, mix} from '../utils.js';
 // Retro arcs: an arc-Truchet — each tile has thick concentric quarter-circle bands radiating from ONE
 // corner (a random one of four per tile). The band count, stroke width, radii and per-band colours are
 // GLOBAL constants, and arcs are centred on corners, so where neighbouring tiles share a corner their
@@ -36,37 +27,37 @@ export default function retroArcs() {
   // has to be a palindrome: abccba over six bands, abcdcba over seven. Pick colours for the first half and
   // mirror them; without this every seam between opposite-corner tiles changes colour mid-curve.
   const pal = Array.from(
-    { length: Math.ceil(bands / 2) },
+    {length: Math.ceil(bands / 2)},
     (_, i) => cs[(i + off) % cs.length],
   );
-  const bandColor = (a) => pal[Math.min(a - 1, bands - a)];
+  const bandColor = a => pal[Math.min(a - 1, bands - a)];
   const nb = rand(1) >= 0.5; // no background
-  const bgCol = (i) =>
+  const bgCol = i =>
     nb
-      ? "none"
+      ? 'none'
       : mix(cs[((i % cs.length) + cs.length) % cs.length], ctx.P.bg, 0.12);
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
       const x0 = c * cw,
         y0 = r * cw;
       const id = `rc${uid++}`,
-        cp = s.node("clipPath", { id });
-      s.node("rect", { x: x0, y: y0, width: cw, height: cw }, cp);
-      const g = s.node("g", { "clip-path": `url(#${id})` });
+        cp = s.node('clipPath', {id});
+      s.node('rect', {x: x0, y: y0, width: cw, height: cw}, cp);
+      const g = s.node('g', {'clip-path': `url(#${id})`});
       s.node(
-        "rect",
-        { x: x0, y: y0, width: cw, height: cw + 1, fill: bgCol(ri(1, 4) * 2) },
+        'rect',
+        {x: x0, y: y0, width: cw, height: cw + 1, fill: bgCol(ri(1, 4) * 2)},
         g,
       ); // shifting
       //s.node('rect', { x: x0, y: y0, width: cw / 2 + .5, height: cw + 1, fill: 'none'/*bgCol(2 * c)*/ }, g);      // shifting
       s.node(
-        "rect",
+        'rect',
         {
           x: x0 + cw / 2,
           y: y0,
           width: cw / 2 + 0.5,
           height: cw + 1,
-          fill: "none" /*bgCol(2 * c + 1)*/,
+          fill: 'none' /*bgCol(2 * c + 1)*/,
         },
         g,
       ); // vertical stripes
@@ -81,12 +72,12 @@ export default function retroArcs() {
         const rr = (cw * (a - 0.5)) / bands,
           [sx, sy, ex, ey, sweep] = CORNER[k](corner[0], corner[1], rr);
         s.node(
-          "path",
+          'path',
           {
             d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 ${sweep} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
-            fill: "none",
+            fill: 'none',
             stroke: bandColor(a),
-            "stroke-width": sw,
+            'stroke-width': sw,
           },
           g,
         );

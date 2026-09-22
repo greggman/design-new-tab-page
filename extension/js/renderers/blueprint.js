@@ -1,18 +1,15 @@
 import {
   ctx,
   rand,
-  ri,
-  times,
   shuffle,
   line,
   ring,
   box,
   circle,
   mix,
-  chance,
   choice,
   thirds,
-} from "../utils.js";
+} from '../utils.js';
 // Blueprint: a drafting sheet — a fine graph-paper grid overlaid with schematic motifs (a circle with
 // crosshair, an outlined rectangle with corner ticks, a dimension line). Thin line-work over the bg.
 export default function blueprint() {
@@ -44,9 +41,9 @@ export default function blueprint() {
     });
   const [mx, my] = thirds(),
     R = ctx.S * rand(0.14, 0.24);
-  ring({ x: mx, y: my, d: R * 2, w: bold, color: ink, z: 2 });
-  line({ x: mx, y: my, len: R * 2.6, rot: 0, thick: fine, color: ink, z: 2 });
-  line({ x: mx, y: my, len: R * 2.6, rot: 90, thick: fine, color: ink, z: 2 });
+  ring({x: mx, y: my, d: R * 2, w: bold, color: ink, z: 2});
+  line({x: mx, y: my, len: R * 2.6, rot: 0, thick: fine, color: ink, z: 2});
+  line({x: mx, y: my, len: R * 2.6, rot: 90, thick: fine, color: ink, z: 2});
   const rx = choice([0.22, 0.3]) * ctx.W,
     ry = choice([0.5, 0.68]) * ctx.H,
     rw = ctx.S * rand(0.18, 0.3),
@@ -56,7 +53,7 @@ export default function blueprint() {
     y: ry,
     w: rw,
     h: rh,
-    color: "transparent",
+    color: 'transparent',
     border: `${bold}px solid ${ink}`,
     z: 2,
   });
@@ -65,7 +62,7 @@ export default function blueprint() {
     [1, -1],
     [1, 1],
     [-1, 1],
-  ].forEach((s) => {
+  ].forEach(s => {
     line({
       x: rx + (s[0] * rw) / 2,
       y: ry + (s[1] * rh) / 2,
@@ -86,7 +83,7 @@ export default function blueprint() {
     color: ink,
     z: 2,
   });
-  [-1, 1].forEach((s) =>
+  [-1, 1].forEach(s =>
     circle({
       x: ctx.W / 2 + s * ctx.W * 0.25,
       y: dy,

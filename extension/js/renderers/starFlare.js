@@ -13,7 +13,7 @@ import {
   choice,
   pick,
   thirds,
-} from "../utils.js";
+} from '../utils.js';
 // Star flare: a lens flare — bold anamorphic streaks, a fan of fine rays, a blown-out core glow, and
 // ghost rings strung along the flare axis. The cinematic "lens hit" that lit up trance covers.
 export default function starFlare() {
@@ -22,7 +22,7 @@ export default function starFlare() {
   const span = Math.hypot(ctx.W, ctx.H),
     ax = rand(0, 180),
     acc = ctx.P.accent;
-  [0, 90, 45].slice(0, choice([2, 3])).forEach((o) =>
+  [0, 90, 45].slice(0, choice([2, 3])).forEach(o =>
     line({
       x: fx,
       y: fy,
@@ -51,13 +51,13 @@ export default function starFlare() {
       top: `${fy}px`,
       width: `${g}px`,
       height: `${g}px`,
-      borderRadius: "50%",
-      background: `radial-gradient(circle, ${mix(acc, "#ffffff", 0.4)} 0%, transparent 65%)`,
-      mixBlendMode: "screen",
+      borderRadius: '50%',
+      background: `radial-gradient(circle, ${mix(acc, '#ffffff', 0.4)} 0%, transparent 65%)`,
+      mixBlendMode: 'screen',
       zIndex: 4,
     },
-    "translate(-50%,-50%) scale(.6)",
-    "translate(-50%,-50%)",
+    'translate(-50%,-50%) scale(.6)',
+    'translate(-50%,-50%)',
   );
   const ar = (ax * Math.PI) / 180;
   times(ri(3, 6), () => {

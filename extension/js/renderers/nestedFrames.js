@@ -1,4 +1,4 @@
-import { ctx, rand, ri, times, shuffle, box, chance } from "../utils.js";
+import {ctx, rand, ri, times, shuffle, box, chance} from '../utils.js';
 // Nested frames: concentric rectangle outlines that shrink and drift in one direction, creating
 // implied perspective and depth from line weight alone. Minimal, architectural.
 export default function nestedFrames() {
@@ -12,15 +12,15 @@ export default function nestedFrames() {
     dy = rand(-1, 1) * ctx.H * 0.03,
     lw = Math.max(2, ctx.S * rand(0.004, 0.01));
   const fill = chance(0.35) ? cs[cs.length - 1] : null;
-  if (fill) box({ x: cx, y: cy, w: baseW, h: baseH, color: fill, z: 0 });
-  times(n, (i) => {
+  if (fill) box({x: cx, y: cy, w: baseW, h: baseH, color: fill, z: 0});
+  times(n, i => {
     const t = i / n;
     box({
       x: cx + dx * i,
       y: cy + dy * i,
       w: baseW * (1 - t * 0.85),
       h: baseH * (1 - t * 0.85),
-      color: "transparent",
+      color: 'transparent',
       border: `${lw}px solid ${cs[i % cs.length]}`,
       z: i + 1,
     });

@@ -8,8 +8,7 @@ import {
   shape,
   pick,
   mix,
-  chance,
-} from "../utils.js";
+} from '../utils.js';
 // Terrazzo: dense small chips of mixed shape and color flung evenly across a neutral matrix.
 // High count plus uniform dispersion turns randomness into a refined, even surface.
 export default function terrazzo() {
@@ -29,13 +28,13 @@ export default function terrazzo() {
       sz = ctx.S * rand(0.01, 0.045);
     shape(x, y, sz, ctx.POOL, {
       kind: pick([
-        "circle",
-        "circle",
-        "square",
-        "triangle",
-        "diamond",
-        "pentagon",
-        "trapezoid",
+        'circle',
+        'circle',
+        'square',
+        'triangle',
+        'diamond',
+        'pentagon',
+        'trapezoid',
       ]),
       color: pick(cs),
       rot: rand(0, 360),

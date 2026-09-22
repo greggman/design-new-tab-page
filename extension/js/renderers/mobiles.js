@@ -9,7 +9,7 @@ import {
   mix,
   readable,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Mobiles: a 1950s atomic "beads on strings" print. Loosely vertical columns of INDEPENDENT motifs —
 // each a lopsided gray oval with a contrasting lopsided inner oval, and its own tapering spike up and one
 // down (attached at random points across the oval). Spikes carry stacks of 0/3/4/5 thin stroked rings;
@@ -17,7 +17,7 @@ import {
 const K = 0.5523;
 export default function mobiles() {
   // Ground: any palette hue at any lightness (it used to be P.bg, so every render was cream or near-black).
-  const { ground, fg, ink } = groundScheme();
+  const {ground, fg, ink} = groundScheme();
   // Body colour of the ovals + spikes — ONE per composition: sometimes a neutral between ink and the ground,
   // otherwise a palette tone. It is made to read against the ground; the inner ovals and the rings are then
   // made to read against the BODY, because that's what they actually sit on.
@@ -28,13 +28,13 @@ export default function mobiles() {
   )[0];
   const ringCol = readable([mix(body, ink, 0.5)], body, 0.15)[0]; // thin rings on the spikes
   let inks = readable(
-    fg.filter((c) => c !== body),
+    fg.filter(c => c !== body),
     body,
     0.2,
   );
   if (inks.length < 2) inks = readable([...inks, ground, ink], body, 0.2);
   const s = svgRoot(),
-    f = (v) => (+v).toFixed(1);
+    f = v => (+v).toFixed(1);
   // lopsided OVAL: a real ellipse whose 4 cardinal anchors each slide tangentially (top/bottom sideways,
   // left/right up-down), joined by κ béziers — smooth and oval, just asymmetric.
   const oval = (cx, cy, rx, ry, amp) => {
@@ -53,7 +53,7 @@ export default function mobiles() {
     );
   };
   const spike = (bx, by, ax, ay, hw) =>
-    s.node("polygon", {
+    s.node('polygon', {
       points: `${f(bx - hw)},${f(by)} ${f(bx + hw)},${f(by)} ${f(ax)},${f(ay)}`,
       fill: body,
     });
@@ -63,34 +63,32 @@ export default function mobiles() {
     for (let i = 0; i < n; i++) {
       const t = (i + 0.5) / n,
         ew = w * rand(0.8, 1.1);
-      s.node("ellipse", {
+      s.node('ellipse', {
         cx: f(x0 + (x1 - x0) * t),
         cy: f(y0 + (y1 - y0) * t),
         rx: f(ew),
         ry: f(ew * rand(0.28, 0.4)),
-        fill: "none",
+        fill: 'none',
         stroke: ringCol,
-        "stroke-width": f(sw),
+        'stroke-width': f(sw),
       });
     }
   };
   const fan = (cx, cy, rx, ry, col) => {
     // narrow (~70°) shell-fan of rays
-    const spread = (rand(50, 92) * Math.PI) / 180,
-      mid = Math.PI / 2 + rand(-0.35, 0.35);
     const ax = cx + rand(-0.18, 0.18) * rx,
       ay = cy - ry * rand(0.4, 0.72),
       Kn = ri(16, 24),
       sw = Math.max(0.6, ctx.S * 0.0016);
     for (let k = 0; k < Kn; k++) {
       const a = ((k + rand(-0.25, 0.25)) * Math.PI * 2) / Kn;
-      s.node("line", {
+      s.node('line', {
         x1: f(ax),
         y1: f(ay),
         x2: f(cx + Math.cos(a) * rx * 0.92),
         y2: f(cy + Math.sin(a) * ry * 0.92),
         stroke: col,
-        "stroke-width": f(sw),
+        'stroke-width': f(sw),
       });
     }
   };
@@ -140,12 +138,12 @@ export default function mobiles() {
   }
   for (const b of motifs) {
     // pass 2: ovals on top
-    s.node("path", {
+    s.node('path', {
       d: oval(b.x, b.y, b.rx, b.ry, rand(0.16, 0.32)),
       fill: body,
     });
     const inner = pick(inks);
-    s.node("path", {
+    s.node('path', {
       d: oval(
         b.x,
         b.y,
@@ -162,8 +160,8 @@ export default function mobiles() {
         b.rx * 0.58,
         b.ry * 0.58,
         lum(inner) > 0.5
-          ? mix(inner, "#000000", 0.5)
-          : mix(inner, "#ffffff", 0.55),
+          ? mix(inner, '#000000', 0.5)
+          : mix(inner, '#ffffff', 0.55),
       );
   }
 }

@@ -12,7 +12,7 @@ import {
   hexToOklch,
   oklchToHex,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Cut-outs: cut-paper collage — flat organic silhouettes laid on a few large sheets of coloured paper.
 //
 // Every silhouette is a smooth CLOSED curve through a sparse, jittered control polygon (quadratic through the
@@ -26,12 +26,12 @@ import {
 // read on both). Only if none does is a colour searched for, keeping hue where it can.
 
 const TAU = Math.PI * 2,
-  f = (v) => v.toFixed(1);
+  f = v => v.toFixed(1);
 const rot = ([x, y], a) => [
   x * Math.cos(a) - y * Math.sin(a),
   x * Math.sin(a) + y * Math.cos(a),
 ];
-const area = (pts) => {
+const area = pts => {
   let s = 0;
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i],
@@ -42,7 +42,7 @@ const area = (pts) => {
 };
 const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 // Smooth closed curve: each control point is a quadratic control, the curve runs through the midpoints.
-const closedD = (pts) => {
+const closedD = pts => {
   const n = pts.length,
     m0 = mid(pts[n - 1], pts[0]);
   let d = `M${f(m0[0])} ${f(m0[1])}`;
@@ -54,7 +54,7 @@ const closedD = (pts) => {
   return `${d}Z`;
 };
 // The same curve flattened, for hit-testing what the shape sits on.
-const flatten = (pts) => {
+const flatten = pts => {
   const n = pts.length,
     out = [];
   for (let i = 0; i < n; i++) {
@@ -71,10 +71,10 @@ const flatten = (pts) => {
     }
   }
   out.b = [
-    Math.min(...out.map((q) => q[0])),
-    Math.min(...out.map((q) => q[1])),
-    Math.max(...out.map((q) => q[0])),
-    Math.max(...out.map((q) => q[1])),
+    Math.min(...out.map(q => q[0])),
+    Math.min(...out.map(q => q[1])),
+    Math.max(...out.map(q => q[0])),
+    Math.max(...out.map(q => q[1])),
   ];
   return out;
 };
@@ -90,7 +90,7 @@ const inPoly = (x, y, P) => {
 };
 const inShape = (x, y, loops) =>
   loops.some(
-    (l) =>
+    l =>
       x >= l.b[0] &&
       x <= l.b[2] &&
       y >= l.b[1] &&
@@ -99,8 +99,8 @@ const inShape = (x, y, loops) =>
   );
 // A little low-frequency wobble, periodic in s, so a hand-cut edge never repeats a perfect arc.
 const wobbler = (amp, per = 1) => {
-  const h = [2, 3, 5].map((k) => [(rand(-1, 1) * amp) / k, rand(0, TAU), k]);
-  return (s) =>
+  const h = [2, 3, 5].map(k => [(rand(-1, 1) * amp) / k, rand(0, TAU), k]);
+  return s =>
     h.reduce((v, [a, p, k]) => v + a * Math.sin((k * s * TAU) / per + p), 0);
 };
 
@@ -110,7 +110,7 @@ function ribbon(axis, wl, wr, tipExt = 0, baseExt = 0) {
   const n = axis.length,
     L = [],
     R = [];
-  const tan = (i) => {
+  const tan = i => {
     const a = axis[Math.max(0, i - 1)],
       b = axis[Math.min(n - 1, i + 1)],
       l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
@@ -195,7 +195,7 @@ const SHAPES = {
       inner = rand(0.28, 0.45),
       off = rand(0, TAU);
     const ang = Array.from(
-      { length: n },
+      {length: n},
       (_, i) => off + ((i + rand(-0.25, 0.25)) * TAU) / n,
     );
     for (let i = 0; i < n; i++) {
@@ -220,8 +220,8 @@ const SHAPES = {
     const loops = [
       ribbon(
         stem,
-        (u) => sw * (1 - 0.55 * u),
-        (u) => sw * (1 - 0.55 * u),
+        u => sw * (1 - 0.55 * u),
+        u => sw * (1 - 0.55 * u),
         sw * 0.8,
         0,
       ),
@@ -230,7 +230,7 @@ const SHAPES = {
       lobeLen = rand(0.75, 1.1),
       fat = rand(0.2, 0.3);
     // Mitten profile: narrow where it leaves the stem, fullest past the middle, a round end rather than a point.
-    const mitten = (W, c) => (u) =>
+    const mitten = (W, c) => u =>
       u < c
         ? W * (0.3 + 0.7 * Math.sin(((Math.PI / 2) * u) / c))
         : W * Math.sqrt(Math.max(0, 1 - ((u - c) / (1 - c)) ** 2)) + W * 0.02;
@@ -250,8 +250,8 @@ const SHAPES = {
       loops.push(
         ribbon(
           axisOf(p, a, ll, -side * rand(0.1, 0.7), 10),
-          (u) => prof(u) * asym,
-          (u) => prof(u) / asym,
+          u => prof(u) * asym,
+          u => prof(u) / asym,
           W * 0.15,
           0,
         ),
@@ -277,7 +277,7 @@ const SHAPES = {
         0,
       ),
     );
-    return loops.map((l) => l.map(([x, y]) => [x * 0.55, (y - 0.1) * 0.55]));
+    return loops.map(l => l.map(([x, y]) => [x * 0.55, (y - 0.1) * 0.55]));
   },
   // Coral: a short trunk forking three or four times, the branches thinning and ending in rounded knobs. Enough
   // generations that it reads as a colony — at two forks a branching form starts to look like a figure.
@@ -290,7 +290,7 @@ const SHAPES = {
     const grow = (p, a, len, w, d) => {
       const ax = axisOf(p, a, len, rand(-0.5, 0.5), 8),
         knob = d === 0 ? rand(0.15, 0.5) : 0;
-      const prof = (u) =>
+      const prof = u =>
         w * (1 - 0.25 * u + knob * Math.max(0, (u - 0.6) / 0.4) ** 2);
       loops.push(ribbon(ax, prof, prof, prof(1) * 0.9, w * 0.4));
       if (d === 0) return;
@@ -330,7 +330,7 @@ const SHAPES = {
       rand(0.1, 0.14),
       depth,
     );
-    return loops.map((l) => l.map(([x, y]) => [x * s, y * s]));
+    return loops.map(l => l.map(([x, y]) => [x * s, y * s]));
   },
   // Spray of long pointed leaves springing from one base.
   sheaf() {
@@ -342,7 +342,7 @@ const SHAPES = {
         len = rand(1.3, 1.9),
         W = len * rand(0.09, 0.15),
         pk = rand(0.3, 0.5);
-      const prof = (u) =>
+      const prof = u =>
         W *
         Math.pow(
           Math.sin(
@@ -371,12 +371,12 @@ const SHAPES = {
       a0 = -span / 2,
       n = 14,
       asym = rand(0.35, 0.65);
-    const axis = Array.from({ length: n }, (_, i) => {
+    const axis = Array.from({length: n}, (_, i) => {
       const a = a0 + (span * i) / (n - 1);
       return [Math.cos(a) * Rc, Math.sin(a) * Rc];
     }).map(([x, y]) => [x - 0.6, y]);
     const w = wobbler(0.12),
-      prof = (u) =>
+      prof = u =>
         W *
         Math.pow(
           Math.sin(
@@ -394,7 +394,7 @@ const SHAPES = {
       w = wobbler(0.08),
       pts = [],
       ang = Array.from(
-        { length: n },
+        {length: n},
         (_, i) => ((i + rand(-0.2, 0.2)) * TAU) / n,
       );
     for (let i = 0; i < n; i++) {
@@ -430,7 +430,7 @@ const SHAPES = {
 };
 
 export default function cutouts() {
-  const { ground, gL } = groundScheme({ minDist: 0.2 });
+  const {ground, gL} = groundScheme({minDist: 0.2});
   const W = ctx.W,
     H = ctx.H,
     S = ctx.S;
@@ -452,11 +452,11 @@ export default function cutouts() {
   const cellQuad = (x0, y0, x1, y1) =>
     quad(ex(x0, 0, W), ex(y0, 0, H), ex(x1, 0, W), ex(y1, 0, H));
   const layout = wpick([
-    ["single", 1.2],
-    ["split", 2],
-    ["checker", 2.5],
-    ["bands", 2],
-    ["inset", 1.5],
+    ['single', 1.2],
+    ['split', 2],
+    ['checker', 2.5],
+    ['bands', 2],
+    ['inset', 1.5],
   ]);
   const fieldCol = () => {
     // another sheet: a palette hue, clearly but not loudly apart
@@ -483,14 +483,14 @@ export default function cutouts() {
       c: ground,
     },
   ];
-  const cellsX = (n) => {
-    const w = Array.from({ length: n }, () => rand(0.7, 1.3)),
+  const cellsX = n => {
+    const w = Array.from({length: n}, () => rand(0.7, 1.3)),
       s = w.reduce((a, b) => a + b);
     let acc = 0;
-    return [0, ...w.map((v) => (acc += v) / s)];
+    return [0, ...w.map(v => (acc += v) / s)];
   };
   let cells = null;
-  if (layout === "split") {
+  if (layout === 'split') {
     const c = fieldCol(),
       vert = chance(W >= H ? 0.7 : 0.3),
       at = rand(0.35, 0.65),
@@ -508,12 +508,12 @@ export default function cutouts() {
       fields.at(-1).q[0][1] = H * at + t;
       fields.at(-1).q[1][1] = H * at - t;
     }
-  } else if (layout === "checker") {
+  } else if (layout === 'checker') {
     const cell = S * rand(0.3, 0.5),
       nx = Math.max(2, Math.round(W / cell)),
       ny = Math.max(2, Math.round(H / cell));
-    const xs = cellsX(nx).map((v) => v * W),
-      ys = cellsX(ny).map((v) => v * H),
+    const xs = cellsX(nx).map(v => v * W),
+      ys = cellsX(ny).map(v => v * H),
       cs = [fieldCol()];
     if (chance(0.35)) {
       const c2 = fieldCol();
@@ -533,11 +533,11 @@ export default function cutouts() {
             c: cs[(i + j * 3) % cs.length],
           });
       }
-  } else if (layout === "bands") {
+  } else if (layout === 'bands') {
     const vert = W >= H ? chance(0.75) : chance(0.25),
       len = vert ? W : H,
       n = clamp(Math.round(len / (S * rand(0.35, 0.6))), 2, 6);
-    const ps = cellsX(n).map((v) => v * len),
+    const ps = cellsX(n).map(v => v * len),
       cs = [fieldCol()];
     for (let t = 0; t < 10 && cs.length < 2; t++) {
       const c = fieldCol();
@@ -559,10 +559,10 @@ export default function cutouts() {
         c: order[k],
       });
     }
-  } else if (layout === "inset") {
+  } else if (layout === 'inset') {
     const m = () => S * rand(0.05, 0.16),
       c = fieldCol();
-    fields.push({ q: quad(m(), m(), W - m(), H - m()), c });
+    fields.push({q: quad(m(), m(), W - m(), H - m()), c});
     if (chance(0.5)) {
       const c2 = fieldCol(),
         x = rand(0.1, 0.5) * W,
@@ -579,7 +579,7 @@ export default function cutouts() {
       if (inPoly(x, y, fields[i].q)) return fields[i].c;
     return ground;
   };
-  const fieldCols = [...new Set(fields.map((o) => o.c))];
+  const fieldCols = [...new Set(fields.map(o => o.c))];
 
   /* ---- composition colours: the candidates that best clear every sheet at once, so most shapes keep them. ---- */
   const cand = [];
@@ -589,9 +589,9 @@ export default function cutouts() {
       cand.push(oklchToHex(L, C * rand(0.9, 1.1), Hh));
   }
   cand.push(oklchToHex(0.96, 0.015, gH), oklchToHex(0.16, 0.03, gH));
-  const minTo = (c, cols) => Math.min(...cols.map((x) => labDist(c, x)));
-  const scored = cand.map((c) => [c, minTo(c, fieldCols), hexToOklch(c)[1]]);
-  const top = Math.max(...scored.map((o) => o[1])),
+  const minTo = (c, cols) => Math.min(...cols.map(x => labDist(c, x)));
+  const scored = cand.map(c => [c, minTo(c, fieldCols), hexToOklch(c)[1]]);
+  const top = Math.max(...scored.map(o => o[1])),
     bar = Math.min(0.24, top * 0.9);
   const nCols = wpick([
       [1, 2],
@@ -601,22 +601,22 @@ export default function cutouts() {
     comp = [];
   // Random among everything that clears the sheets, leaning toward chroma — ranking by contrast alone always
   // lands on near-white and near-black, and the form reads as a silhouette rather than as coloured paper.
-  let pool = scored.filter((o) => o[1] >= bar);
+  let pool = scored.filter(o => o[1] >= bar);
   while (comp.length < nCols && pool.length) {
-    const c = wpick(pool.map((o) => [o[0], o[1] * (o[2] + 0.025) ** 1.3]));
+    const c = wpick(pool.map(o => [o[0], o[1] * (o[2] + 0.025) ** 1.3]));
     comp.push(c);
-    pool = pool.filter((o) => labDist(o[0], c) > 0.18);
+    pool = pool.filter(o => labDist(o[0], c) > 0.18);
   }
 
   /* ---- placement. One or two form families per composition keeps it a series, not a sampler. ---- */
   const kinds = [
-    ["frond", 3],
-    ["lobed", 2.5],
-    ["star", 2],
-    ["coral", 2],
-    ["sheaf", 2],
-    ["crescent", 1],
-    ["blob", 1.5],
+    ['frond', 3],
+    ['lobed', 2.5],
+    ['star', 2],
+    ['coral', 2],
+    ['sheaf', 2],
+    ['crescent', 1],
+    ['blob', 1.5],
   ];
   const fam = [];
   const nf = ri(2, 3);
@@ -626,19 +626,19 @@ export default function cutouts() {
   }
   const mode =
     cells && chance(0.6)
-      ? "panels"
+      ? 'panels'
       : wpick([
-          ["scatter", 3],
-          ["hero", 2],
+          ['scatter', 3],
+          ['hero', 2],
         ]);
   const placed = [];
   const tryPlace = (x, y, r, kind, strict = 0.85) => {
-    if (placed.some((p) => Math.hypot(p.x - x, p.y - y) < (p.r + r) * strict))
+    if (placed.some(p => Math.hypot(p.x - x, p.y - y) < (p.r + r) * strict))
       return false;
-    placed.push({ x, y, r, kind });
+    placed.push({x, y, r, kind});
     return true;
   };
-  if (mode === "panels") {
+  if (mode === 'panels') {
     for (const [x, y, s] of shuffle(cells))
       if (chance(0.9))
         tryPlace(
@@ -648,7 +648,7 @@ export default function cutouts() {
           pick(fam),
           0.6,
         );
-  } else if (mode === "hero") {
+  } else if (mode === 'hero') {
     const n = ri(1, 3);
     for (let t = 0; t < 60 && placed.length < n; t++)
       tryPlace(
@@ -657,13 +657,13 @@ export default function cutouts() {
         S * rand(0.28, 0.45) * (n === 1 ? 1.3 : 1),
         pick(
           fam
-            .filter((k) => ["frond", "coral", "lobed", "sheaf"].includes(k))
-            .concat("frond"),
+            .filter(k => ['frond', 'coral', 'lobed', 'sheaf'].includes(k))
+            .concat('frond'),
         ),
         0.8,
       );
     const small = Math.round(((W * H) / (S * S)) * rand(5, 14)),
-      filler = pick([["chip"], ["star"], ["chip", "star"]]);
+      filler = pick([['chip'], ['star'], ['chip', 'star']]);
     for (
       let t = 0, k = placed.length + small;
       t < 400 && placed.length < k;
@@ -692,40 +692,40 @@ export default function cutouts() {
           rand(0, 1) * W,
           rand(0, 1) * H,
           S * rand(0.02, 0.045),
-          "chip",
+          'chip',
           1.2,
         );
   }
 
   /* ---- build, colour and draw each shape ---- */
   const svg = svgRoot(),
-    NS = "http://www.w3.org/2000/svg";
+    NS = 'http://www.w3.org/2000/svg';
   const mk = (d, fill, delay, t0) => {
-    const e = document.createElementNS(NS, "path");
-    e.setAttribute("d", d);
-    e.setAttribute("fill", fill);
-    e.style.transformBox = "fill-box";
-    e.style.transformOrigin = "center";
-    e.style.setProperty("--t0", t0);
-    e.style.setProperty("--t1", "none");
-    e.style.setProperty("--op", "1");
+    const e = document.createElementNS(NS, 'path');
+    e.setAttribute('d', d);
+    e.setAttribute('fill', fill);
+    e.style.transformBox = 'fill-box';
+    e.style.transformOrigin = 'center';
+    e.style.setProperty('--t0', t0);
+    e.style.setProperty('--t1', 'none');
+    e.style.setProperty('--op', '1');
     e.style.animation = `fin .55s cubic-bezier(.2,.7,.25,1) ${delay.toFixed(2)}s both`;
     svg.appendChild(e);
     return e;
   };
   fields.slice(1).forEach((o, i) => {
-    const d = `M${o.q.map((p) => `${f(p[0])} ${f(p[1])}`).join("L")}Z`;
-    const e = mk(d, o.c, i * 0.04, "none");
-    e.dataset.field = "1";
+    const d = `M${o.q.map(p => `${f(p[0])} ${f(p[1])}`).join('L')}Z`;
+    const e = mk(d, o.c, i * 0.04, 'none');
+    e.dataset.field = '1';
   });
   const drawn = [],
     order = shuffle(placed).sort(
-      (a, b) => (a.kind === "chip") - (b.kind === "chip"),
+      (a, b) => (a.kind === 'chip') - (b.kind === 'chip'),
     );
   order.forEach((p, idx) => {
     const a =
       rand(0, TAU) *
-      (p.kind === "frond" || p.kind === "coral" || p.kind === "sheaf"
+      (p.kind === 'frond' || p.kind === 'coral' || p.kind === 'sheaf'
         ? rand(0, 0.35)
         : 1) *
       (chance(0.5) ? 1 : -1);
@@ -735,24 +735,21 @@ export default function cutouts() {
       all = raw.flat();
     // Recentre on the bounding box and scale its longer half-side to 1, so every kind honours its placement radius.
     const bx = [
-        Math.min(...all.map((q) => q[0])),
-        Math.max(...all.map((q) => q[0])),
+        Math.min(...all.map(q => q[0])),
+        Math.max(...all.map(q => q[0])),
       ],
-      by = [
-        Math.min(...all.map((q) => q[1])),
-        Math.max(...all.map((q) => q[1])),
-      ];
+      by = [Math.min(...all.map(q => q[1])), Math.max(...all.map(q => q[1]))];
     const cx = (bx[0] + bx[1]) / 2,
       cy = (by[0] + by[1]) / 2,
       k = 2 / Math.max(bx[1] - bx[0], by[1] - by[0]);
     const loops = raw
-      .map((l) =>
+      .map(l =>
         l.map(([x, y]) => {
           const [u, v] = rot([(x - cx) * k * flip, (y - cy) * k], a);
           return [p.x + u * sc, p.y + v * sc];
         }),
       )
-      .map((l) => (area(l) < 0 ? l.reverse() : l)); // one winding for every loop, so the union fills solid
+      .map(l => (area(l) < 0 ? l.reverse() : l)); // one winding for every loop, so the union fills solid
     const flat = loops.map(flatten);
     let x0 = Infinity,
       y0 = Infinity,
@@ -768,14 +765,14 @@ export default function cutouts() {
     // What the shape actually sits on: sample inside its outline, take the sheet (or earlier shape) under each.
     const under = new Map(),
       st = Math.max(2, Math.max(x1 - x0, y1 - y0) / 22);
-    const pts = flat.flatMap((l) => l.filter((_, i) => i % 2 === 0)); // the outline too: thin tips can fall between grid samples
+    const pts = flat.flatMap(l => l.filter((_, i) => i % 2 === 0)); // the outline too: thin tips can fall between grid samples
     for (let y = Math.max(0, y0); y <= Math.min(H, y1); y += st)
       for (let x = Math.max(0, x0); x <= Math.min(W, x1); x += st)
         if (inShape(x, y, flat)) pts.push([x, y]);
     for (const [x, y] of pts) {
       if (x < 0 || y < 0 || x > W || y > H) continue;
       const top = drawn.findLast(
-        (q) =>
+        q =>
           x >= q.b[0] &&
           x <= q.b[2] &&
           y >= q.b[1] &&
@@ -794,7 +791,7 @@ export default function cutouts() {
         q.b[2] > x0 &&
         q.b[1] < y1 &&
         q.b[3] > y0 &&
-        q.flat.some((l) =>
+        q.flat.some(l =>
           l.some(
             ([x, y]) =>
               x >= x0 && x <= x1 && y >= y0 && y <= y1 && inShape(x, y, flat),
@@ -804,20 +801,20 @@ export default function cutouts() {
         under.set(q.c, 0.32);
     if (!under.size) return;
     const surf = [...under],
-      margin = (o) => Math.min(...surf.map(([x, t]) => labDist(o, x) - t));
-    let c = shuffle(comp).find((o) => margin(o) >= 0);
+      margin = o => Math.min(...surf.map(([x, t]) => labDist(o, x) - t));
+    let c = shuffle(comp).find(o => margin(o) >= 0);
     if (!c) {
       // nothing in the set clears these sheets: the nearest candidate that does
-      const ok = cand.filter((o) => margin(o) >= 0),
+      const ok = cand.filter(o => margin(o) >= 0),
         ref = pick(comp);
       c = ok.length
         ? ok.reduce((b, o) => (labDist(o, ref) < labDist(b, ref) ? o : b))
         : cand.reduce((b, o) => (margin(o) > margin(b) ? o : b));
     }
-    drawn.push({ b: [x0, y0, x1, y1], flat, c });
+    drawn.push({b: [x0, y0, x1, y1], flat, c});
     const t0 = `scale(${rand(0.86, 0.94).toFixed(2)}) rotate(${rand(-6, 6).toFixed(1)}deg)`;
     const e = mk(
-      loops.map(closedD).join(""),
+      loops.map(closedD).join(''),
       c,
       0.2 + (0.75 * idx) / Math.max(1, order.length),
       t0,

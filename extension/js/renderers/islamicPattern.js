@@ -10,7 +10,7 @@ import {
   hexToOklch,
   oklchToHex,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Islamic pattern: interlocking star-and-rosette strapwork, built with Hankin's method ("polygons in contact",
 // E. H. Hankin, 1925). Take an edge-to-edge tiling of regular polygons; from the midpoint of every edge send two
 // rays into each tile, each inclined at the same contact angle θ to the edge, and stop each ray where it meets
@@ -30,7 +30,7 @@ const TAU = Math.PI * 2,
 // by pointing an edge normal at each neighbour, so every tiling below is exactly edge-to-edge.
 const regPoly = (cx, cy, n, a, phi) => {
   const R = a / (2 * Math.sin(Math.PI / n));
-  return Array.from({ length: n }, (_, k) => {
+  return Array.from({length: n}, (_, k) => {
     const t = phi + Math.PI / n + (k * TAU) / n;
     return [cx + R * Math.cos(t), cy + R * Math.sin(t)];
   });
@@ -46,7 +46,7 @@ function hankin(pts, theta) {
     area += p[0] * q[1] - q[0] * p[1];
   }
   const sg = area >= 0 ? 1 : -1; // which way "into the tile" is, for either winding
-  const mid = (i) => {
+  const mid = i => {
     const p = pts[i % n],
       q = pts[(i + 1) % n];
     return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
@@ -91,7 +91,7 @@ const mod = (x, m) => ((x % m) + m) % m;
 // `k` is the tile's kind (octagon vs square…) and `par` a proper colouring of that kind, so neighbouring tiles
 // of the same kind can take different colours.
 const TILINGS = {
-  "4.8.8": [
+  '4.8.8': [
     4,
     1 + Math.SQRT2,
     [56, 72],
@@ -105,7 +105,7 @@ const TILINGS = {
         }
     },
   ],
-  "3.12.12": [
+  '3.12.12': [
     2.5,
     2 + SQ3,
     [62, 80],
@@ -124,7 +124,7 @@ const TILINGS = {
       });
     },
   ],
-  "4.6.12": [
+  '4.6.12': [
     2.5,
     3 + SQ3,
     [60, 76],
@@ -146,7 +146,7 @@ const TILINGS = {
       });
     },
   ],
-  "6.6.6": [
+  '6.6.6': [
     2,
     SQ3,
     [48, 68],
@@ -157,7 +157,7 @@ const TILINGS = {
       );
     },
   ],
-  "4.4.4.4": [
+  '4.4.4.4': [
     1,
     1,
     [48, 68],
@@ -171,7 +171,7 @@ const TILINGS = {
 };
 
 export default function islamicPattern() {
-  const { ground, fg, ink } = groundScheme();
+  const {ground, fg, ink} = groundScheme();
   const [, spacing, thRange, across, build] =
     TILINGS[wpick(Object.entries(TILINGS).map(([k, t]) => [k, t[0]]))];
   const a = ctx.S / rand(...across) / spacing; // edge length, shared by every tile
@@ -184,9 +184,9 @@ export default function islamicPattern() {
     : [-pad, -pad, ctx.W + pad, ctx.H + pad];
 
   const mode = wpick([
-    ["zellige", 3],
-    ["stars", 2],
-    ["lines", 2],
+    ['zellige', 3],
+    ['stars', 2],
+    ['lines', 2],
   ]);
   const pal = shuffle(fg);
   const w = a * rand(0.09, 0.2); // strap width
@@ -194,19 +194,18 @@ export default function islamicPattern() {
   // ---- geometry, collected into a few paths per layer and band rather than thousands of elements. A path
   // costs the same whether it carries one polygon or two hundred, and the reveal still sweeps down the field.
   const NB = 8,
-    bandOf = (y) =>
+    bandOf = y =>
       Math.max(
         0,
         Math.min(NB - 1, Math.floor(((y - box[1]) / (box[3] - box[1])) * NB)),
       );
-  const layers = { tile: [], star: [], strap: [] };
+  const layers = {tile: [], star: [], strap: []};
   const add = (layer, band, key, d) => {
     const L = layers[layer][band] ?? (layers[layer][band] = new Map());
-    L.set(key, (L.get(key) ?? "") + d);
+    L.set(key, (L.get(key) ?? '') + d);
   };
-  const f = (v) => v.toFixed(1);
-  const poly = (pts) =>
-    `M${pts.map((p) => `${f(p[0])} ${f(p[1])}`).join("L")}Z`;
+  const f = v => v.toFixed(1);
+  const poly = pts => `M${pts.map(p => `${f(p[0])} ${f(p[1])}`).join('L')}Z`;
   build(a, box, (pts, k, par) => {
     const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length,
       cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
@@ -216,10 +215,10 @@ export default function islamicPattern() {
       corners = hankin(pts, theta);
     // Geometry is keyed by what KIND of surface it is, not by colour — colours are resolved once everything
     // exists, because the strap and the surfaces it crosses have to be fitted to each other.
-    if (mode === "zellige") add("tile", band, `t${k}`, poly(pts));
-    if (mode !== "lines")
+    if (mode === 'zellige') add('tile', band, `t${k}`, poly(pts));
+    if (mode !== 'lines')
       add(
-        "star",
+        'star',
         band,
         `s${k}.${par}`,
         poly(corners.flatMap(([m, x]) => [m, x])),
@@ -229,32 +228,32 @@ export default function islamicPattern() {
     // tile. As open runs with butt ends, the half-strap from this tile and the one from its neighbour meet
     // end-to-end at the midpoint and read as one straight strap passing through.
     add(
-      "strap",
+      'strap',
       band,
-      "s",
+      's',
       corners
         .map(
           ([m, x, n]) =>
             `M${f(m[0])} ${f(m[1])}L${f(x[0])} ${f(x[1])}L${f(n[0])} ${f(n[1])}`,
         )
-        .join(""),
+        .join(''),
     );
   });
 
   // ---- colours. Every colour is checked against what it actually sits on.
-  const keysOf = (layer) => [
-    ...new Set(layers[layer].flatMap((m) => (m ? [...m.keys()] : []))),
+  const keysOf = layer => [
+    ...new Set(layers[layer].flatMap(m => (m ? [...m.keys()] : []))),
   ];
   const col = new Map();
-  for (const key of keysOf("tile"))
+  for (const key of keysOf('tile'))
     col.set(key, pal[+key.slice(1) % pal.length]);
-  for (const key of keysOf("star")) {
-    const [k, par] = key.slice(1).split(".").map(Number);
+  for (const key of keysOf('star')) {
+    const [k, par] = key.slice(1).split('.').map(Number);
     col.set(
       key,
       readable(
         [pal[(k + 1 + par) % pal.length]],
-        mode === "zellige" ? col.get(`t${k}`) : ground,
+        mode === 'zellige' ? col.get(`t${k}`) : ground,
         0.18,
       )[0],
     );
@@ -265,10 +264,10 @@ export default function islamicPattern() {
   // both; so any surface still too close to the strap gives way to it, keeping its hue and moving in lightness.
   const surfaceKeys = [...col.keys()],
     surfaces = () => [
-      ...(mode === "zellige" ? [] : [ground]),
-      ...surfaceKeys.map((k) => col.get(k)),
+      ...(mode === 'zellige' ? [] : [ground]),
+      ...surfaceKeys.map(k => col.get(k)),
     ];
-  const score = (c) => Math.min(...surfaces().map((x) => labDist(c, x)));
+  const score = c => Math.min(...surfaces().map(x => labDist(c, x)));
   let strap = ink,
     best = score(ink);
   for (const base of [ink, ...pal]) {
@@ -282,7 +281,7 @@ export default function islamicPattern() {
       }
     }
   }
-  if (mode === "lines" && labDist(strap, ground) < 0.2) strap = ink; // nothing but ground under it: ink is guaranteed
+  if (mode === 'lines' && labDist(strap, ground) < 0.2) strap = ink; // nothing but ground under it: ink is guaranteed
   for (const key of surfaceKeys)
     col.set(key, readable([col.get(key)], strap, 0.14)[0]);
   const inner = chance(0.5)
@@ -297,12 +296,12 @@ export default function islamicPattern() {
   // straps of band k where the two meet.
   const svg = svgRoot();
   const g = rotDeg
-    ? svg.node("g", {
+    ? svg.node('g', {
         transform: `rotate(${rotDeg.toFixed(1)} ${f(ctx.W / 2)} ${f(ctx.H / 2)})`,
       })
     : svg;
   const reveal = (e, kind, band, base) => {
-    e.style.animation = `${kind} ${kind === "draw" ? ".9" : ".5"}s ease ${(base + band * 0.06).toFixed(2)}s both`;
+    e.style.animation = `${kind} ${kind === 'draw' ? '.9' : '.5'}s ease ${(base + band * 0.06).toFixed(2)}s both`;
   };
   for (let b = 0; b < NB; b++)
     for (const [key, d] of layers.tile[b] ?? []) {
@@ -310,60 +309,60 @@ export default function islamicPattern() {
       const c = col.get(key);
       reveal(
         svg.node(
-          "path",
+          'path',
           {
             d,
             fill: c,
             stroke: c,
-            "stroke-width": 1,
-            "stroke-linejoin": "round",
+            'stroke-width': 1,
+            'stroke-linejoin': 'round',
           },
           g,
         ),
-        "fin",
+        'fin',
         b,
         0,
       );
     }
   for (let b = 0; b < NB; b++)
     for (const [key, d] of layers.star[b] ?? [])
-      reveal(svg.node("path", { d, fill: col.get(key) }, g), "fin", b, 0.1);
+      reveal(svg.node('path', {d, fill: col.get(key)}, g), 'fin', b, 0.1);
   for (let b = 0; b < NB; b++)
     for (const [, d] of layers.strap[b] ?? []) {
       reveal(
         svg.node(
-          "path",
+          'path',
           {
             d,
-            fill: "none",
+            fill: 'none',
             stroke: strap,
-            "stroke-width": f(w),
-            "stroke-linecap": "butt",
-            "stroke-linejoin": "miter",
-            "stroke-miterlimit": 8,
+            'stroke-width': f(w),
+            'stroke-linecap': 'butt',
+            'stroke-linejoin': 'miter',
+            'stroke-miterlimit': 8,
           },
           g,
         ),
-        "draw",
+        'draw',
         b,
         0.2,
       );
       if (inner)
         reveal(
           svg.node(
-            "path",
+            'path',
             {
               d,
-              fill: "none",
+              fill: 'none',
               stroke: inner,
-              "stroke-width": f(innerW),
-              "stroke-linecap": "butt",
-              "stroke-linejoin": "miter",
-              "stroke-miterlimit": 8,
+              'stroke-width': f(innerW),
+              'stroke-linecap': 'butt',
+              'stroke-linejoin': 'miter',
+              'stroke-miterlimit': 8,
             },
             g,
           ),
-          "draw",
+          'draw',
           b,
           0.3,
         );

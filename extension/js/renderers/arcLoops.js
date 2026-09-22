@@ -1,14 +1,4 @@
-import {
-  ctx,
-  ri,
-  rand,
-  shuffle,
-  pick,
-  chance,
-  box,
-  svgRoot,
-  mix,
-} from "../utils.js";
+import {ctx, ri, rand, shuffle, pick, chance, box, svgRoot} from '../utils.js';
 // Arc loops: an arc-Truchet. Each tile connects its edge-midpoints with quarter-circle arcs (radius =
 // half the tile, one of two orientations). Every tile uses the same radius and the arcs meet at shared
 // edge-midpoints, so neighbours link into one continuous network of rounded loops and meanders — a
@@ -16,10 +6,10 @@ import {
 export default function arcLoops() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
   const bg = pick(cs),
-    lc = cs.find((c) => c !== bg) || ctx.P.accent,
-    alt = chance(0.4) ? cs.find((c) => c !== bg && c !== lc) || lc : lc;
-  if (ri(1, 4) == 2)
-    box({ x: ctx.W / 2, y: ctx.H / 2, w: ctx.W, h: ctx.H, color: bg, z: -2 });
+    lc = cs.find(c => c !== bg) || ctx.P.accent,
+    alt = chance(0.4) ? cs.find(c => c !== bg && c !== lc) || lc : lc;
+  if (ri(1, 4) === 2)
+    box({x: ctx.W / 2, y: ctx.H / 2, w: ctx.W, h: ctx.H, color: bg, z: -2});
   const cols = ri(4, 9),
     cw = ctx.W / cols,
     rows = Math.ceil(ctx.H / cw);
@@ -27,12 +17,12 @@ export default function arcLoops() {
     r = cw / 2,
     s = svgRoot();
   const arc = (p, q, sweep, col) =>
-    s.node("path", {
+    s.node('path', {
       d: `M ${p[0].toFixed(1)} ${p[1].toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${sweep} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`,
-      fill: "none",
+      fill: 'none',
       stroke: col,
-      "stroke-width": th,
-      "stroke-linecap": "round",
+      'stroke-width': th,
+      'stroke-linecap': 'round',
     });
   for (let ry = 0; ry < rows; ry++)
     for (let cx = 0; cx < cols; cx++) {

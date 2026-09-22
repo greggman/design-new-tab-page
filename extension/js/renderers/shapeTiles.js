@@ -12,7 +12,7 @@ import {
   grid,
   rrange,
   labDist,
-} from "../utils.js";
+} from '../utils.js';
 // Shape tiles: one shape — half-disc, quarter disc, pointed oval, teardrop, arch, triangle, half-hexagon or
 // disc — repeated all over the page, turned in quarter turns, and filled a different way every time: solid,
 // ruled along or across, dashed, dotted, concentric, or outline. Laid out as a grid of one shape per cell, or
@@ -25,14 +25,14 @@ import {
 // polygon along its vertex bisectors — the obvious way — rounds the corners off and drifts the spacing, which
 // is what made the earlier rings look lopsided.
 
-const f1 = (v) => v.toFixed(3);
-const SVGNS = "http://www.w3.org/2000/svg";
+const f1 = v => v.toFixed(3);
+const SVGNS = 'http://www.w3.org/2000/svg';
 // An arc segment. `sw` is SVG's sweep flag exactly as it will be written — 0 curves anticlockwise on screen,
 // 1 clockwise — not a direction in unit space that then has to be flipped. The shapes are drawn through a
 // y-flip, and juggling the two conventions is what put several of these arcs in backwards. Quarter turns
 // don't change the flag, so what each shape stores is what it needs.
-const A = (r, sw, to, large = false) => ({ r, sw, to, large });
-const L = (to) => ({ to });
+const A = (r, sw, to, large = false) => ({r, sw, to, large});
+const L = to => ({to});
 
 // Inset a convex polygon by d: offset every edge inward and intersect the neighbours, so corners stay sharp.
 // Every resulting vertex must sit on the inner side of EVERY offset edge — otherwise the polygon has folded
@@ -74,7 +74,7 @@ function insetPoly(pts, d) {
   }
   return a * s > 0.004 ? out : null;
 }
-const polyShape = (pts) => (d) => {
+const polyShape = pts => d => {
   const q = d ? insetPoly(pts, d) : pts;
   return (
     q && {
@@ -90,7 +90,7 @@ const polyShape = (pts) => (d) => {
 // Every shape is a function of the inset distance d, returning { s: start point, c: [segments] } or null once
 // it has closed up. All are drawn in the unit square with y pointing up.
 const SHAPES = {
-  disc: (d) => {
+  disc: d => {
     const r = 0.5 - d;
     return (
       r > 0.015 && {
@@ -99,7 +99,7 @@ const SHAPES = {
       }
     );
   },
-  halfDisc: (d) => {
+  halfDisc: d => {
     // flat side down, arc over the top
     // A ring is inset from the straight edge as much as from the arc: the arc's radius drops by d AND the
     // straight edge lifts by d, so the gap is the same all the way round (the ring is a circular segment, not
@@ -116,17 +116,17 @@ const SHAPES = {
       }
     );
   },
-  quarter: (d) => {
+  quarter: d => {
     // corner bottom-left; both legs and the arc all move in by d
     const R = 1,
       r = R - d,
       e = Math.sqrt(Math.max(0, r * r - d * d));
     return (
       r > 0.04 &&
-      e > d + 0.02 && { s: [d, d], c: [L([d, e]), A(r, 1, [e, d]), L([d, d])] }
+      e > d + 0.02 && {s: [d, d], c: [L([d, e]), A(r, 1, [e, d]), L([d, d])]}
     );
   },
-  leaf: (d) => {
+  leaf: d => {
     // pointed oval: two arcs about two centres
     const hh = 0.3,
       rho = (0.25 + hh * hh) / (2 * hh),
@@ -141,7 +141,7 @@ const SHAPES = {
       }
     );
   },
-  arch: (d) => {
+  arch: d => {
     // a box with a semicircle cap on top
     // Base, sides and cap all move in by d — the cap keeps its centre, so the sides stay tangent to it.
     const r = 0.5 - d;
@@ -153,7 +153,7 @@ const SHAPES = {
       }
     );
   },
-  drop: (d) => {
+  drop: d => {
     // teardrop: the whole shape scaled about its circle centre
     const R = 0.35,
       cy = 0.35,
@@ -173,7 +173,7 @@ const SHAPES = {
       0.5 + Math.cos(Math.PI / 2 - ang) * r,
       cy + Math.sin(Math.PI / 2 - ang) * r,
     ];
-    return { s: [0.5, ay], c: [L(t1), A(r, 0, t2, true), L([0.5, ay])] };
+    return {s: [0.5, ay], c: [L(t1), A(r, 0, t2, true), L([0.5, ay])]};
   },
   triangle: polyShape([
     [0.02, 0.02],
@@ -188,20 +188,20 @@ const SHAPES = {
   ]),
 };
 const FILLS = [
-  ["solid", 3],
-  ["along", 2],
-  ["across", 2],
-  ["dash", 1.5],
-  ["dots", 1.2],
-  ["rings", 2.2],
-  ["outline", 1.2],
+  ['solid', 3],
+  ['along', 2],
+  ['across', 2],
+  ['dash', 1.5],
+  ['dots', 1.2],
+  ['rings', 2.2],
+  ['outline', 1.2],
 ];
 
 export default function shapeTiles() {
-  const { ground, fg, ink } = groundScheme();
-  const { W, H, S } = ctx,
+  const {ground, fg, ink} = groundScheme();
+  const {W, H, S} = ctx,
     svg = svgRoot();
-  const defs = document.createElementNS(SVGNS, "defs");
+  const defs = document.createElementNS(SVGNS, 'defs');
   svg.appendChild(defs);
   const cs = shuffle([...fg, ink]);
   const uid = `st${Math.random().toString(36).slice(2)}`;
@@ -213,28 +213,28 @@ export default function shapeTiles() {
     const key = kind + col + (((deg % 360) + 360) % 360);
     if (!pats.has(key)) {
       const id = `${uid}-${pats.size}`,
-        p = document.createElementNS(SVGNS, "pattern");
-      p.setAttribute("id", id);
-      p.setAttribute("width", f1(sp));
-      p.setAttribute("height", f1(sp));
-      p.setAttribute("patternUnits", "userSpaceOnUse");
-      p.setAttribute("patternTransform", `rotate(${deg})`);
+        p = document.createElementNS(SVGNS, 'pattern');
+      p.setAttribute('id', id);
+      p.setAttribute('width', f1(sp));
+      p.setAttribute('height', f1(sp));
+      p.setAttribute('patternUnits', 'userSpaceOnUse');
+      p.setAttribute('patternTransform', `rotate(${deg})`);
       const add = (tag, attrs) => {
         const e = document.createElementNS(SVGNS, tag);
         for (const k in attrs) e.setAttribute(k, attrs[k]);
         p.appendChild(e);
       };
-      if (kind === "line")
-        add("rect", { width: f1(sp * 0.4), height: f1(sp), fill: col });
-      else if (kind === "dash")
-        add("rect", {
+      if (kind === 'line')
+        add('rect', {width: f1(sp * 0.4), height: f1(sp), fill: col});
+      else if (kind === 'dash')
+        add('rect', {
           width: f1(sp * 0.38),
           height: f1(sp * 0.62),
           y: f1(sp * 0.19),
           fill: col,
         });
       else
-        add("circle", {
+        add('circle', {
           cx: f1(sp / 2),
           cy: f1(sp / 2),
           r: f1(sp * 0.19),
@@ -258,7 +258,7 @@ export default function shapeTiles() {
       for (let t = 0; t < turn; t++) [a, b] = [b, -a];
       return `${f1(x + a * size)} ${f1(y - b * size)}`;
     };
-    const d2 = (fig) => {
+    const d2 = fig => {
       let s = `M${P(fig.s)}`;
       for (const seg of fig.c)
         s +=
@@ -268,36 +268,36 @@ export default function shapeTiles() {
       return `${s}Z`;
     };
     const base = SHAPES[shape](0);
-    if (fill === "solid") svg.node("path", { d: d2(base), fill: col });
-    else if (fill === "outline")
-      svg.node("path", {
+    if (fill === 'solid') svg.node('path', {d: d2(base), fill: col});
+    else if (fill === 'outline')
+      svg.node('path', {
         d: d2(base),
-        fill: "none",
+        fill: 'none',
         stroke: col,
-        "stroke-width": f1(lw * 1.6),
-        "stroke-linejoin": "round",
+        'stroke-width': f1(lw * 1.6),
+        'stroke-linejoin': 'round',
       });
-    else if (fill === "rings") {
+    else if (fill === 'rings') {
       const step = rand(0.05, 0.095);
       for (let q = 0; q < 10; q++) {
         const fig = SHAPES[shape](step * q);
         if (!fig) break;
-        svg.node("path", {
+        svg.node('path', {
           d: d2(fig),
-          fill: "none",
+          fill: 'none',
           stroke: col,
-          "stroke-width": f1(lw),
-          "stroke-linejoin": "round",
+          'stroke-width': f1(lw),
+          'stroke-linejoin': 'round',
         });
       }
     } else {
-      const kind = fill === "dash" ? "dash" : fill === "dots" ? "dot" : "line";
-      svg.node("path", {
+      const kind = fill === 'dash' ? 'dash' : fill === 'dots' ? 'dot' : 'line';
+      svg.node('path', {
         d: d2(base),
         fill: pattern(
           kind,
           chance(0.25) ? k : col,
-          (fill === "across" ? 90 : 0) + turn * 90,
+          (fill === 'across' ? 90 : 0) + turn * 90,
         ),
       });
     }
@@ -313,7 +313,7 @@ export default function shapeTiles() {
   if (chance(0.4)) {
     // scatter: the same shape, big, at a few sizes, still only ever on a quarter turn, freely overlapping
     const n = ri(14, 30),
-      items = Array.from({ length: n }, () => ({
+      items = Array.from({length: n}, () => ({
         x: rand(0, 1) * W,
         y: rand(0, 1) * H,
         size: S * pick([rand(0.3, 0.5), rand(0.18, 0.3), rand(0.1, 0.18)]),
@@ -324,11 +324,11 @@ export default function shapeTiles() {
     rrange(
       0,
       items.length,
-      (i) => {
+      i => {
         const t = items[i];
         draw(t.x, t.y, t.size, t.turn, t.fill, ...t.cols);
       },
-      { dur: 1, order: "forward" },
+      {dur: 1, order: 'forward'},
     );
     return;
   }
@@ -345,8 +345,8 @@ export default function shapeTiles() {
     cols,
     rows,
     (i, j) => {
-      const fill = wpick([...FILLS, ["empty", emptyW]]);
-      if (fill === "empty") return;
+      const fill = wpick([...FILLS, ['empty', emptyW]]);
+      if (fill === 'empty') return;
       draw(
         ox + (i + 0.5) * cell,
         oy + (j + 0.5) * cell,
@@ -356,19 +356,19 @@ export default function shapeTiles() {
         ...colours(),
       );
     },
-    { dur: 1 },
+    {dur: 1},
   );
 
   // a hairline grid over it all, now and then — the ruled paper those samplers are drawn on
   if (chance(0.25)) {
-    let d = "";
+    let d = '';
     for (let i = 0; i <= cols; i++) d += `M${f1(ox + i * cell)} 0V${f1(H)}`;
     for (let j = 0; j <= rows; j++) d += `M0 ${f1(oy + j * cell)}H${f1(W)}`;
-    svg.node("path", {
+    svg.node('path', {
       d,
-      fill: "none",
+      fill: 'none',
       stroke: mix(ink, ground, 0.55),
-      "stroke-width": f1(Math.max(0.6, S * 0.0012)),
+      'stroke-width': f1(Math.max(0.6, S * 0.0012)),
     });
   }
 }

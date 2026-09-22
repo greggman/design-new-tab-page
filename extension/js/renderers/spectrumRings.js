@@ -2,14 +2,13 @@ import {
   ctx,
   rand,
   ri,
-  shuffle,
   circle,
   hslToHex,
   choice,
   chance,
   thirds,
   rings,
-} from "../utils.js";
+} from '../utils.js';
 // Spectrum rings: concentric discs sweeping continuously through hue — a rainbow target. Ignores the
 // palette on purpose for a saturated chromatic gradient; the smooth hue ramp is the whole effect.
 export default function spectrumRings() {
@@ -33,7 +32,7 @@ export default function spectrumRings() {
       y: cy,
       w: t * maxR * 2,
       h: t * maxR * 2,
-      color: hslToHex(h0 + dir * t * step * arc, sat, lit * (k % 2 ? 1 : odd)),
+      color: hslToHex(h0 + dir * t * step * arc, sat, l),
       z: 1,
     });
   }

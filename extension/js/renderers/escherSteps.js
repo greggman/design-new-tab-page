@@ -1,13 +1,4 @@
-import {
-  ctx,
-  ri,
-  rand,
-  pick,
-  chance,
-  shuffle,
-  svgRoot,
-  mix,
-} from "../utils.js";
+import {ctx, ri, rand, pick, chance, shuffle, svgRoot, mix} from '../utils.js';
 // Escher steps: a solid staircase climbing across the canvas in axonometric projection. Each step shows three
 // faces — lit tread on top, mid riser facing the viewer, dark flank down the side.
 //
@@ -49,7 +40,7 @@ export default function escherSteps() {
   const svg = svgRoot();
   const root =
     dir < 0
-      ? svg.node("g", { transform: `translate(${ctx.W},0) scale(-1,1)` })
+      ? svg.node('g', {transform: `translate(${ctx.W},0) scale(-1,1)`})
       : svg;
   for (let rb = 0; rb < ribbons; rb++) {
     const lift = rb === 0 ? 0 : (rb % 2 ? 1 : -1) * ri(4, 9) * vh; // a parallel flight, offset up or down
@@ -58,7 +49,7 @@ export default function escherSteps() {
     const P = (i, j, k) =>
       `${(ox + (i - j) * hw).toFixed(1)},${(oy + (i + j) * hh - k * vh + lift).toFixed(1)}`;
     const face = (pts, color) =>
-      svg.node("polygon", { points: pts.join(" "), fill: color }, root);
+      svg.node('polygon', {points: pts.join(' '), fill: color}, root);
     // i counts up toward the viewer, so ascending t is already back-to-front.
     for (let t = 0; t < steps; t++) {
       const b = grade ? mix(c0, c1, t / steps) : c0,
@@ -72,15 +63,15 @@ export default function escherSteps() {
           P(t + 1, d, top),
           P(t + 1, 0, top),
         ],
-        mix(b, "#000000", 0.06),
+        mix(b, '#000000', 0.06),
       ); // riser
       face(
         [P(t, d, bot), P(t + 1, d, bot), P(t + 1, d, top), P(t, d, top)],
-        mix(b, "#000000", 0.34),
+        mix(b, '#000000', 0.34),
       ); // flank
       face(
         [P(t, 0, top), P(t + 1, 0, top), P(t + 1, d, top), P(t, d, top)],
-        mix(b, "#ffffff", 0.2),
+        mix(b, '#ffffff', 0.2),
       ); // tread
     }
   }

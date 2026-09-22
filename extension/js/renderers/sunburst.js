@@ -5,12 +5,11 @@ import {
   chance,
   rand,
   ri,
-  choice,
   line,
   rings,
   mix,
   rrange,
-} from "../utils.js";
+} from '../utils.js';
 export default function sunburst() {
   const [fx, fy] = thirds(),
     cs = shuffle(ctx.POOL),
@@ -19,7 +18,7 @@ export default function sunburst() {
     arc = full ? 360 : ri(70, 220),
     off = full ? 0 : rand(0, 360),
     rays = ri(22, 50);
-  rrange(0, rays, (i) =>
+  rrange(0, rays, i =>
     line({
       x: fx,
       y: fy,

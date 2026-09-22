@@ -9,12 +9,11 @@ import {
   circle,
   box,
   mix,
-  chance,
-} from "../utils.js";
+} from '../utils.js';
 // Atomic: mid-century "Sputnik" motifs — starbursts of spokes tipped with little balls, plus a couple
 // of thin elliptical orbits. Retro 1950s.
 function starburst(cx, cy, r, spokes, col, tip) {
-  times(spokes, (i) => {
+  times(spokes, i => {
     const a = (i / spokes) * 360 + rand(-4, 4),
       rr = r * rand(0.7, 1.1);
     const ex = cx + Math.cos((a * Math.PI) / 180) * rr,
@@ -28,9 +27,9 @@ function starburst(cx, cy, r, spokes, col, tip) {
       color: col,
       z: 2,
     });
-    circle({ x: ex, y: ey, w: r * 0.12, h: r * 0.12, color: tip, z: 3 });
+    circle({x: ex, y: ey, w: r * 0.12, h: r * 0.12, color: tip, z: 3});
   });
-  circle({ x: cx, y: cy, w: r * 0.22, h: r * 0.22, color: tip, z: 3 });
+  circle({x: cx, y: cy, w: r * 0.22, h: r * 0.22, color: tip, z: 3});
 }
 export default function atomic() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
@@ -53,7 +52,7 @@ export default function atomic() {
       y: cy,
       w,
       h: w * rand(0.3, 0.5),
-      radius: "50%",
+      radius: '50%',
       border: `${Math.max(1.5, ctx.S * 0.004)}px solid ${mix(pick(cs), ctx.P.bg, 0.2)}`,
       rot: rand(0, 180),
       z: 1,

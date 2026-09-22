@@ -9,7 +9,7 @@ import {
   groundScheme,
   rrange,
   labDist,
-} from "../utils.js";
+} from '../utils.js';
 // Dots and bars: a grid packed in three passes — big circles first, then bars in the gaps, then a small dot
 // in every square still free.
 //
@@ -19,13 +19,13 @@ import {
 // the centre of the first to the centre of the last, overhanging a quarter square at each end (so it is
 // N−1+½ squares long, and its ends sit where a dot's edge would), and is half a square thick, ends square.
 
-const f1 = (v) => v.toFixed(1);
+const f1 = v => v.toFixed(1);
 
 export default function dotsAndBars() {
-  const { ground, fg, ink } = groundScheme();
-  const { W, H, S } = ctx,
+  const {ground, fg, ink} = groundScheme();
+  const {W, H, S} = ctx,
     svg = svgRoot();
-  const pool = [...fg, ink].filter((c) => labDist(c, ground) > 0.22);
+  const pool = [...fg, ink].filter(c => labDist(c, ground) > 0.22);
   const cs = shuffle(pool.length ? pool : [...fg, ink]);
 
   const g = S / ri(12, 30); // grid square
@@ -56,7 +56,7 @@ export default function dotsAndBars() {
       if (!free(c, r, n, n)) continue;
       claim(c, r, n, n);
       items.push({
-        kind: "circle",
+        kind: 'circle',
         x: ox + (c + n / 2) * g,
         y: oy + (r + n / 2) * g,
         rad: ((n - 1) / 2 + 0.25) * g,
@@ -82,7 +82,7 @@ export default function dotsAndBars() {
       y0 = oy + (r + 0.5) * g,
       long = (n - 1) * g + g / 2;
     items.push({
-      kind: "bar",
+      kind: 'bar',
       x: x0 - g / 4,
       y: y0 - g / 4,
       w: horiz ? long : g / 2,
@@ -96,7 +96,7 @@ export default function dotsAndBars() {
     for (let c = 0; c < cols; c++)
       if (!taken[r * cols + c])
         items.push({
-          kind: "dot",
+          kind: 'dot',
           x: ox + (c + 0.5) * g,
           y: oy + (r + 0.5) * g,
           rad: g * 0.25,
@@ -117,19 +117,18 @@ export default function dotsAndBars() {
   rrange(
     0,
     items.length,
-    (i) => {
-      const it = items[i],
-        small = it.kind === "circle" && it.rad <= g * 0.26;
+    i => {
+      const it = items[i];
       const col = twoTone ? colors[it.kind] : pick(cs);
-      if (it.kind === "circle" || it.kind === "dot")
-        svg.node("circle", {
+      if (it.kind === 'circle' || it.kind === 'dot')
+        svg.node('circle', {
           cx: f1(it.x),
           cy: f1(it.y),
           r: f1(it.rad),
           fill: col,
         });
       else
-        svg.node("rect", {
+        svg.node('rect', {
           x: f1(it.x),
           y: f1(it.y),
           width: f1(it.w),
@@ -137,6 +136,6 @@ export default function dotsAndBars() {
           fill: col,
         });
     },
-    { dur: 1.1 },
+    {dur: 1.1},
   );
 }

@@ -12,7 +12,7 @@ import {
   hexToOklch,
   oklchToHex,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Kente: Asante / Ewe strip-woven cloth. A narrow loom makes a long strip a hand-span wide; the cloth is many
 // strips sewn edge to edge. Along each strip the weaver alternates warp-faced sections — the warp threads on
 // top, so all you see is the strip's own fine lengthwise pinstripes — with weft-faced blocks, where the weft is
@@ -24,7 +24,7 @@ import {
 // motif is a cell function on that grid, and all edges snap to whole pixels, so the steps in a zigzag or diamond
 // are the stepped edges of real weaving and neighbouring rectangles never leave an antialiased hairline between.
 
-const NS = "http://www.w3.org/2000/svg";
+const NS = 'http://www.w3.org/2000/svg';
 
 // Motifs. Each factory takes the block's grid (nx across, ny down) and returns (i, j) -> slot: 0 is the block's
 // ground, 1 and 2 its two thread colours.
@@ -40,7 +40,7 @@ const MOTIFS = {
     }
     return (i, j) => rows[Math.min(j, ny - 1 - j)];
   },
-  checks(nx, ny) {
+  checks(nx, _ny) {
     const k = Math.max(1, Math.floor(nx / ri(4, 7))),
       two = chance(0.5);
     return (i, j) =>
@@ -109,7 +109,7 @@ const MOTIFS = {
       return e >= 0 ? (e >= 2.5 ? 2 : 1) : 0;
     };
   },
-  ladder(nx, ny) {
+  ladder(nx, _ny) {
     const rail = nx >= 14 ? 2 : 1,
       step = ri(2, 3);
     return (i, j) =>
@@ -123,7 +123,7 @@ const MOTIFS = {
 
 // Strip and block layout, pure so it can be checked: strips tile [0, W] edge to edge, blocks run contiguously down
 // each strip from above the top edge to past the bottom, and odd strips run half a repeat out of step.
-export function layoutKente(W, H, { n, weft, warp, inlay }) {
+export function layoutKente(W, H, {n, weft, warp, inlay}) {
   const P = weft + warp,
     strips = [],
     phase = ri(0, P - 1);
@@ -134,40 +134,39 @@ export function layoutKente(W, H, { n, weft, warp, inlay }) {
     let y = -phase - (s & 1 ? Math.round(P / 2) : 0) - P,
       k = 0;
     while (y < H) {
-      blocks.push({ y0: y, y1: y + weft, kind: "weft", k });
+      blocks.push({y0: y, y1: y + weft, kind: 'weft', k});
       y += weft;
       if (inlay) {
         // a narrow weft band inlaid in the middle of the warp section
-        const a = Math.floor((warp - inlay) / 2),
-          b = warp - inlay - a;
+        const a = Math.floor((warp - inlay) / 2);
         blocks.push(
-          { y0: y, y1: y + a, kind: "warp" },
-          { y0: y + a, y1: y + a + inlay, kind: "inlay" },
-          { y0: y + a + inlay, y1: y + warp, kind: "warp" },
+          {y0: y, y1: y + a, kind: 'warp'},
+          {y0: y + a, y1: y + a + inlay, kind: 'inlay'},
+          {y0: y + a + inlay, y1: y + warp, kind: 'warp'},
         );
-      } else blocks.push({ y0: y, y1: y + warp, kind: "warp" });
+      } else blocks.push({y0: y, y1: y + warp, kind: 'warp'});
       y += warp;
       k++;
     }
-    strips.push({ s, x0, x1, blocks });
+    strips.push({s, x0, x1, blocks});
   }
   return strips;
 }
 
 export default function kente() {
-  const { ground, fg, ink } = groundScheme();
+  const {ground, fg, ink} = groundScheme();
   const W = ctx.W,
     H = ctx.H,
     S = ctx.S;
 
   // ---- the thread palette: kente is saturated, so the palette's colours get their chroma pushed up.
-  const vivid = (c) => {
+  const vivid = c => {
     const [L, C, Hh] = hexToOklch(c);
     return oklchToHex(L, Math.min(0.3, C * rand(1.1, 1.5)), Hh);
   };
   const cloth = [];
   for (const c of shuffle([...fg.map(vivid), ink, ground]))
-    if (cloth.every((o) => labDist(o, c) >= 0.14)) cloth.push(c);
+    if (cloth.every(o => labDist(o, c) >= 0.14)) cloth.push(c);
   const nCol = Math.min(cloth.length, ri(3, 5));
   const pal = cloth.slice(0, Math.max(3, nCol));
   while (pal.length < 3)
@@ -180,9 +179,9 @@ export default function kente() {
     );
   const on = (bg, avoid = []) => {
     // a thread colour that reads on `bg`; prefer ones not already used in this block
-    const ok = shuffle(pal.filter((c) => labDist(c, bg) >= 0.22));
+    const ok = shuffle(pal.filter(c => labDist(c, bg) >= 0.22));
     return (
-      ok.find((c) => !avoid.includes(c)) ??
+      ok.find(c => !avoid.includes(c)) ??
       ok[0] ??
       readable([pick(pal)], bg, 0.22)[0]
     );
@@ -196,7 +195,7 @@ export default function kente() {
   const weft = Math.round(sw * rand(0.9, 1.4));
   const warp = chance(0.55) ? weft : Math.round(weft * rand(1.1, 1.35));
   const inlay = chance(0.35) ? Math.max(3, Math.round(unit * ri(2, 3))) : 0;
-  const strips = layoutKente(W, H, { n, weft, warp, inlay });
+  const strips = layoutKente(W, H, {n, weft, warp, inlay});
 
   const kinds = shuffle(Object.keys(MOTIFS)).slice(0, ri(2, 4)),
     nyWeft = Math.max(4, Math.round(weft / unit));
@@ -207,7 +206,7 @@ export default function kente() {
   // Strip types get different warp colours where the palette allows, and weft blocks avoid every warp colour, so a
   // motif block always stands out from the plain warp beside and above it — that contrast IS the checkerboard.
   const bases = shuffle(pal);
-  const types = Array.from({ length: nTypes }, (_, ti) => {
+  const types = Array.from({length: nTypes}, (_, ti) => {
     const base = bases[ti % bases.length],
       pin1 = on(base),
       pin2 = on(base, [pin1]);
@@ -232,34 +231,34 @@ export default function kente() {
     }
     const stripes = [...half, ...half.slice().reverse()];
     // each weft block in turn: its ground and two thread colours, and its motif
-    const blocks = Array.from({ length: ri(2, 3) }, (_, q) => {
+    const blocks = Array.from({length: ri(2, 3)}, (_, q) => {
       const free = pal.filter(
-        (c) => !bases.slice(0, nTypes).includes(c) && labDist(c, base) >= 0.12,
+        c => !bases.slice(0, nTypes).includes(c) && labDist(c, base) >= 0.12,
       );
       const bg =
           free.length && chance(0.8)
             ? pick(free)
-            : (pick(pal.filter((c) => c !== base)) ?? base),
+            : (pick(pal.filter(c => c !== base)) ?? base),
         c1 = on(bg),
         c2 = on(bg, [c1]);
       const kind = kinds[(q + ti) % kinds.length];
       // built once per strip type, so every strip of this type carries the identical block — it's one loom setup
-      return { bg, c1, c2, f: MOTIFS[kind](nx, nyWeft), border: chance(0.4) };
+      return {bg, c1, c2, f: MOTIFS[kind](nx, nyWeft), border: chance(0.4)};
     });
     return {
       base,
       cols: [base, pin1, pin2],
       stripes,
       blocks,
-      inlay: { bg: on(base), c: base },
+      inlay: {bg: on(base), c: base},
     };
   });
-  const typeOf = (s) =>
+  const typeOf = s =>
     nTypes === 3 ? types[[0, 1, 0, 2][s % 4]] : types[s & 1];
 
   // ---- geometry, one path per (layer, reveal group, colour). Grounds go in the lower layer, threads above.
   const G = Math.min(n, 8),
-    groupOf = (s) => Math.floor((s * G) / n);
+    groupOf = s => Math.floor((s * G) / n);
   const layers = [new Map(), new Map()],
     tex = [[], []]; // tex: [horizontal, vertical] per group
   const rect = (L, g, col, x0, y0, x1, y1) => {
@@ -268,21 +267,21 @@ export default function kente() {
       m = layers[L];
     m.set(
       key,
-      (m.get(key) ?? "") + `M${x0} ${y0}h${x1 - x0}v${y1 - y0}h${x0 - x1}z`,
+      (m.get(key) ?? '') + `M${x0} ${y0}h${x1 - x0}v${y1 - y0}h${x0 - x1}z`,
     );
   };
   const pitch = Math.max(2.2, unit * rand(0.45, 0.6));
   for (const st of strips) {
     const T = typeOf(st.s),
       g = groupOf(st.s),
-      X = (i) => st.x0 + Math.round((i * (st.x1 - st.x0)) / nx);
-    tex[0][g] ??= "";
-    tex[1][g] ??= "";
+      X = i => st.x0 + Math.round((i * (st.x1 - st.x0)) / nx);
+    tex[0][g] ??= '';
+    tex[1][g] ??= '';
     for (const b of st.blocks) {
       const y0 = Math.max(b.y0, -2),
         y1 = Math.min(b.y1, H + 2);
       if (y1 <= y0) continue;
-      if (b.kind === "warp") {
+      if (b.kind === 'warp') {
         rect(0, g, T.base, st.x0, y0, st.x1, y1);
         let i = 0;
         for (const [w, slot] of T.stripes) {
@@ -293,7 +292,7 @@ export default function kente() {
           tex[1][g] += `M${x.toFixed(1)} ${y0}V${y1}`;
         continue;
       }
-      if (b.kind === "inlay") {
+      if (b.kind === 'inlay') {
         rect(0, g, T.inlay.bg, st.x0, y0, st.x1, y1);
         const t = Math.max(1, Math.round((b.y1 - b.y0) / 3));
         rect(1, g, T.inlay.c, st.x0, b.y0 + t, st.x1, b.y1 - t);
@@ -303,7 +302,7 @@ export default function kente() {
       const B = T.blocks[b.k % T.blocks.length],
         ny = nyWeft,
         f = B.f;
-      const Y = (j) => b.y0 + Math.round((j * (b.y1 - b.y0)) / ny),
+      const Y = j => b.y0 + Math.round((j * (b.y1 - b.y0)) / ny),
         cols = [B.bg, B.c1, B.c2];
       rect(0, g, B.bg, st.x0, y0, st.x1, y1);
       for (let j = 0; j < ny; j++) {
@@ -330,31 +329,31 @@ export default function kente() {
   // ---- draw
   const svg = svgRoot();
   const grp = () => {
-    const e = document.createElementNS(NS, "g");
+    const e = document.createElementNS(NS, 'g');
     svg.appendChild(e);
     return e;
   };
   const mk = (parent, attrs, delay) => {
-    const e = document.createElementNS(NS, "path");
+    const e = document.createElementNS(NS, 'path');
     for (const k in attrs) e.setAttribute(k, attrs[k]);
-    e.style.setProperty("--t0", "none");
-    e.style.setProperty("--t1", "none");
-    e.style.setProperty("--op", "1");
+    e.style.setProperty('--t0', 'none');
+    e.style.setProperty('--t1', 'none');
+    e.style.setProperty('--op', '1');
     e.style.animation = `fin .5s ease ${delay.toFixed(2)}s both`;
     parent.appendChild(e);
   };
-  const order = chance(0.5) ? (i) => i : (i) => G - 1 - i; // strips sewn on from either side
-  const delayOf = (g) => order(g) * 0.12;
+  const order = chance(0.5) ? i => i : i => G - 1 - i; // strips sewn on from either side
+  const delayOf = g => order(g) * 0.12;
   const lower = grp(),
     upper = grp(),
     texG = grp();
   for (const [key, d] of layers[0]) {
-    const [g, col] = key.split("|");
-    mk(lower, { d, fill: col }, delayOf(+g));
+    const [g, col] = key.split('|');
+    mk(lower, {d, fill: col}, delayOf(+g));
   }
   for (const [key, d] of layers[1]) {
-    const [g, col] = key.split("|");
-    mk(upper, { d, fill: col }, delayOf(+g) + 0.08);
+    const [g, col] = key.split('|');
+    mk(upper, {d, fill: col}, delayOf(+g) + 0.08);
   }
   // Woven texture: hairlines along the weft in the weft-faced blocks and along the warp elsewhere, a shade darker
   // than whatever thread they cross.
@@ -366,15 +365,15 @@ export default function kente() {
           texG,
           {
             d: tex[dir][g],
-            fill: "none",
-            stroke: "#000",
-            "stroke-opacity": texOp,
-            "stroke-width": 0.7,
+            fill: 'none',
+            stroke: '#000',
+            'stroke-opacity': texOp,
+            'stroke-width': 0.7,
           },
           delayOf(g) + 0.15,
         );
   // seams: a darker line where each strip is sewn to the next
-  let seam = "";
+  let seam = '';
   for (let s = 1; s < n; s++) {
     const x = strips[s].x0;
     seam += `M${x} 0V${H}`;
@@ -384,10 +383,10 @@ export default function kente() {
       texG,
       {
         d: seam,
-        fill: "none",
-        stroke: "#000",
-        "stroke-opacity": rand(0.3, 0.45).toFixed(2),
-        "stroke-width": Math.max(1, S * 0.0016).toFixed(1),
+        fill: 'none',
+        stroke: '#000',
+        'stroke-opacity': rand(0.3, 0.45).toFixed(2),
+        'stroke-width': Math.max(1, S * 0.0016).toFixed(1),
       },
       0.9,
     );

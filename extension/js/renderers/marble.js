@@ -8,7 +8,7 @@ import {
   svgRoot,
   mix,
   lum,
-} from "../utils.js";
+} from '../utils.js';
 // Marble: breccia — stone that fractured and healed, so the veining is cut and DISPLACED at every seam.
 //
 // That displacement is the whole thing. The vein network is defined ONCE, then each fragment clips it to a
@@ -20,8 +20,8 @@ import {
 // Only the veins go in the reusable group. The body and its cloudiness are painted once underneath: they'd
 // look near-identical displaced, and every blurred shape inside the group would otherwise be re-rasterised
 // once per fragment.
-const NS = "http://www.w3.org/2000/svg";
-const area = (p) =>
+const NS = 'http://www.w3.org/2000/svg';
+const area = p =>
   Math.abs(
     p.reduce((s, [x, y], i) => {
       const q = p[(i + 1) % p.length];
@@ -71,16 +71,16 @@ export default function marble() {
     parent.appendChild(e);
     return e;
   };
-  const defs = mk("defs", {}, svg);
+  const defs = mk('defs', {}, svg);
   const body = mix(ctx.P.bg, cs[0], rand(0.05, 0.18)); // the stone itself, barely tinted
   const pale = lum(body) > 0.5;
-  const veinOf = (i) =>
-    mix(cs[(i + 1) % cs.length], pale ? ctx.P.ink : "#ffffff", rand(0.1, 0.4));
+  const veinOf = i =>
+    mix(cs[(i + 1) % cs.length], pale ? ctx.P.ink : '#ffffff', rand(0.1, 0.4));
   const ov = ctx.S * 0.2; // overhang, so rotated copies never expose an edge
 
   // ---- body + cloudiness, painted once, never displaced ----
   mk(
-    "rect",
+    'rect',
     {
       x: -ov,
       y: -ov,
@@ -93,7 +93,7 @@ export default function marble() {
   for (let i = 0, n = ri(3, 6); i < n; i++) {
     const d = ctx.S * rand(0.45, 1);
     mk(
-      "ellipse",
+      'ellipse',
       {
         cx: rand(-0.1, 1.1) * ctx.W,
         cy: rand(-0.1, 1.1) * ctx.H,
@@ -108,7 +108,7 @@ export default function marble() {
   }
 
   // ---- the vein network, defined once and re-used by every fragment ----
-  const net = mk("g", { id: uid }, defs);
+  const net = mk('g', {id: uid}, defs);
   const bed = rand(0, Math.PI); // bedding direction: veins run roughly parallel
   let budget = 0;
   const drawVein = (x, y, a, w0, steps, depth, col) => {
@@ -149,8 +149,8 @@ export default function marble() {
       L.push([P[k][0] + ox, P[k][1] + oy]);
       R.push([P[k][0] - ox, P[k][1] - oy]);
     }
-    const pt = (arr) =>
-      arr.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ");
+    const pt = arr =>
+      arr.map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
     if (depth === 0) {
       // A wider, fainter copy behind for a soft shoulder. Scaling the offsets rather than blurring: a filter
       // here would be re-rasterised once per fragment.
@@ -164,13 +164,13 @@ export default function marble() {
         p[1] + (R[k][1] - p[1]) * g,
       ]);
       mk(
-        "polygon",
-        { points: pt([...HL, ...HR.reverse()]), fill: col, opacity: 0.14 },
+        'polygon',
+        {points: pt([...HL, ...HR.reverse()]), fill: col, opacity: 0.14},
         net,
       );
     }
     mk(
-      "polygon",
+      'polygon',
       {
         points: pt([...L, ...R.reverse()]),
         fill: col,
@@ -219,7 +219,7 @@ export default function marble() {
   }
 
   // ---- fracture the canvas, then clip a rotated copy of the network into each piece ----
-  let polys = [
+  const polys = [
     [
       [0, 0],
       [ctx.W, 0],
@@ -235,20 +235,20 @@ export default function marble() {
   }
   const seam = mix(c1, ctx.P.ink, 0.35);
   polys.forEach((p, i) => {
-    const pts = p.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ");
+    const pts = p.map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
     const cx = p.reduce((s, q) => s + q[0], 0) / p.length,
       cy = p.reduce((s, q) => s + q[1], 0) / p.length;
     const cp = mk(
-      "clipPath",
-      { id: `${uid}c${i}`, clipPathUnits: "userSpaceOnUse" },
+      'clipPath',
+      {id: `${uid}c${i}`, clipPathUnits: 'userSpaceOnUse'},
       defs,
     );
-    mk("polygon", { points: pts }, cp);
-    const g = mk("g", { "clip-path": `url(#${uid}c${i})` }, svg);
+    mk('polygon', {points: pts}, cp);
+    const g = mk('g', {'clip-path': `url(#${uid}c${i})`}, svg);
     // Small rotation about the fragment's own centre: enough to break every vein crossing the seam, not so
     // much that the piece reads as a separate object.
     mk(
-      "use",
+      'use',
       {
         href: `#${uid}`,
         transform: `rotate(${rand(-2.6, 2.6).toFixed(2)} ${cx.toFixed(1)} ${cy.toFixed(1)}) translate(${(rand(-1, 1) * ctx.S * 0.012).toFixed(1)} ${(rand(-1, 1) * ctx.S * 0.012).toFixed(1)})`,
@@ -257,20 +257,20 @@ export default function marble() {
     );
     if (chance(0.8))
       mk(
-        "polygon",
+        'polygon',
         {
           points: pts,
-          fill: "none",
+          fill: 'none',
           stroke: seam,
-          "stroke-width": Math.max(0.6, ctx.S * rand(0.0007, 0.0018)),
+          'stroke-width': Math.max(0.6, ctx.S * rand(0.0007, 0.0018)),
           opacity: rand(0.2, 0.5),
         },
         svg,
       );
     // <use> and <g> aren't shapes svgRoot animates, so drive the reveal here: fragments settle in one by one.
-    g.style.setProperty("--t0", "none");
-    g.style.setProperty("--t1", "none");
-    g.style.setProperty("--op", "1");
+    g.style.setProperty('--t0', 'none');
+    g.style.setProperty('--t1', 'none');
+    g.style.setProperty('--op', '1');
     g.style.animation = `fin .5s ease ${(i * rand(0.05, 0.11)).toFixed(3)}s both`;
   });
 }

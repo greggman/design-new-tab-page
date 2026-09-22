@@ -10,7 +10,7 @@ import {
   rrange,
   hexToOklch,
   oklchToHex,
-} from "../utils.js";
+} from '../utils.js';
 // Kilim (the "Aztec" / Navajo eye-dazzler look): a field of triangles on a lattice stretched so each up/down
 // pair makes a diamond, coloured by distance — concentric diamond rings around a lattice of centres.
 //
@@ -23,18 +23,18 @@ import {
 // Triangles are merged into one path per (ring, centre type, tone), so thousands of triangles are ~100 nodes,
 // and the rings reveal in order from the centres out (or in).
 
-const f1 = (v) => v.toFixed(1);
+const f1 = v => v.toFixed(1);
 
 export default function kilim() {
-  const { ground, fg, ink } = groundScheme();
-  const { W, H, S } = ctx,
+  const {ground, fg, ink} = groundScheme();
+  const {W, H, S} = ctx,
     svg = svgRoot();
   // Half the time the whole weave is turned 90°: laid out over the swapped extents around the same centre, in a
   // rotated group (the group carries the rotation; the paths' own fade-in animation can't override it).
   const turned = chance(0.5),
     [GW, GH] = turned ? [H, W] : [W, H];
   const g = turned
-    ? svg.node("g", { transform: `rotate(90 ${f1(W / 2)} ${f1(H / 2)})` })
+    ? svg.node('g', {transform: `rotate(90 ${f1(W / 2)} ${f1(H / 2)})`})
     : svg;
   // Where the centre sits: in the middle of a diamond (two triangles back to back), or on the vertex where four
   // diamonds meet (two triangles tip to tip) — a half-cell offset of the ring centres.
@@ -102,28 +102,28 @@ export default function kilim() {
         : `M${f1(x0)} ${f1(y0)}L${f1(x0 + b)} ${f1(y0)}L${f1(x0 + half)} ${f1(y1)}Z`;
       if (!paths.has(ring)) paths.set(ring, new Map());
       const m = paths.get(ring);
-      m.set(col, (m.get(col) ?? "") + tri);
+      m.set(col, (m.get(col) ?? '') + tri);
     }
   }
   const rings = [...paths.keys()].sort((p, q) => p - q);
   rrange(
     0,
     rings.length,
-    (i) => {
+    i => {
       // a hairline stroke in the fill colour closes the antialiasing seams between neighbouring triangles
       for (const [col, d] of paths.get(rings[i]))
         svg.node(
-          "path",
+          'path',
           {
             d,
             fill: col,
             stroke: col,
-            "stroke-width": 0.8,
-            "stroke-linejoin": "round",
+            'stroke-width': 0.8,
+            'stroke-linejoin': 'round',
           },
           g,
         );
     },
-    { order: pick(["forward", "forward", "backward"]), dur: 1 },
+    {order: pick(['forward', 'forward', 'backward']), dur: 1},
   );
 }

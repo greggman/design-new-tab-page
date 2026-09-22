@@ -12,7 +12,7 @@ import {
   hexToOklch,
   oklchToHex,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Ice-ray lattice (bīngliè, "cracked ice"): the Chinese window lattice whose bars run at irregular angles, like
 // ice breaking up on a pond. Built the way the joiner lays it out: start with the whole window opening and keep
 // splitting the largest remaining pane with one straight bar right across it, through a point near its middle at
@@ -24,22 +24,22 @@ import {
 // leaves a corner sharper than ~30°, a pane far below the target size, or a joint landing right next to an
 // existing one (two T's meeting across a bar read as a clumsy cross).
 
-const NS = "http://www.w3.org/2000/svg";
+const NS = 'http://www.w3.org/2000/svg';
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
-export const area = (pts) => {
+export const area = pts => {
   let s = 0;
   for (let i = 0; i < pts.length; i++)
     s += cross(pts[i], pts[(i + 1) % pts.length]);
   return Math.abs(s) / 2;
 };
-const centroid = (pts) => {
+const centroid = pts => {
   const n = pts.length;
   return [
     pts.reduce((s, p) => s + p[0], 0) / n,
     pts.reduce((s, p) => s + p[1], 0) / n,
   ];
 };
-export const minAngle = (pts) => {
+export const minAngle = pts => {
   let m = 180;
   for (let i = 0; i < pts.length; i++) {
     const p = pts[(i + pts.length - 1) % pts.length],
@@ -65,7 +65,7 @@ export const minAngle = (pts) => {
   return m;
 };
 // 2A / (P·√A): ~.5 for a square, .44 for an equilateral triangle, falling toward 0 as a pane stretches into a strip.
-export const compact = (pts) => {
+export const compact = pts => {
   let P = 0;
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i],
@@ -79,7 +79,7 @@ export const compact = (pts) => {
 // Split convex `pts` by the line through p with direction d. Returns [A, B, endpoint1, endpoint2] or null.
 function split(pts, p, d) {
   const n = pts.length,
-    s = pts.map((v) => cross(d, [v[0] - p[0], v[1] - p[1]]));
+    s = pts.map(v => cross(d, [v[0] - p[0], v[1] - p[1]]));
   const hits = [];
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
@@ -107,11 +107,11 @@ function split(pts, p, d) {
 
 // Crack a convex opening. `sizeAt(x, y)` gives the target pane area there. Returns the panes and the bars, each
 // bar tagged with the order it was laid so the reveal can crack the ice in the same order.
-export function crack(opening, { sizeAt, minAng = 38, gap }) {
+export function crack(opening, {sizeAt, minAng = 38, gap}) {
   const panes = [
-    { pts: opening, limit: sizeAt(...centroid(opening)) * rand(0.7, 1.3) },
+    {pts: opening, limit: sizeAt(...centroid(opening)) * rand(0.7, 1.3)},
   ];
-  const joints = opening.map((v) => v.slice()),
+  const joints = opening.map(v => v.slice()),
     bars = [];
   for (let guard = 0; guard < 4000; guard++) {
     let best = null;
@@ -160,7 +160,7 @@ export function crack(opening, { sizeAt, minAng = 38, gap }) {
         continue;
       if (
         joints.some(
-          (j) =>
+          j =>
             Math.hypot(j[0] - P[0], j[1] - P[1]) < gap ||
             Math.hypot(j[0] - Q[0], j[1] - Q[1]) < gap,
         )
@@ -169,8 +169,8 @@ export function crack(opening, { sizeAt, minAng = 38, gap }) {
       panes.splice(
         panes.indexOf(best),
         1,
-        { pts: A, limit: sizeAt(...centroid(A)) * rand(0.7, 1.3) },
-        { pts: B, limit: sizeAt(...centroid(B)) * rand(0.7, 1.3) },
+        {pts: A, limit: sizeAt(...centroid(A)) * rand(0.7, 1.3)},
+        {pts: B, limit: sizeAt(...centroid(B)) * rand(0.7, 1.3)},
       );
       joints.push(P, Q);
       bars.push([P, Q]);
@@ -178,28 +178,28 @@ export function crack(opening, { sizeAt, minAng = 38, gap }) {
     }
     if (!ok) best.done = true;
   }
-  return { panes: panes.map((q) => q.pts), bars };
+  return {panes: panes.map(q => q.pts), bars};
 }
 
 export default function iceRay() {
-  const { ground, fg, ink, gL } = groundScheme();
+  const {ground, fg, ink, gL} = groundScheme();
   const W = ctx.W,
     H = ctx.H,
     S = ctx.S;
   const cell = S / rand(4.5, 10); // typical pane diameter
   const w = Math.max(2.5, cell * rand(0.06, 0.12)); // bar width
-  const f = (v) => v.toFixed(1);
+  const f = v => v.toFixed(1);
 
   // ---- openings: the whole field, or a window of framed panels divided by heavier mullions
   const layout = wpick([
-    ["field", 4],
-    ["window", 5],
+    ['field', 4],
+    ['window', 5],
   ]);
   const openings = [];
-  let frameD = "",
-    beadD = "",
+  let frameD = '',
+    beadD = '',
     F = 0;
-  if (layout === "field") {
+  if (layout === 'field') {
     const m = cell;
     openings.push([
       [-m, -m],
@@ -246,10 +246,10 @@ export default function iceRay() {
   // ---- decorative inset: a round, square or octagonal pane set into the lattice, its own finer ice inside
   const insets = [];
   if (chance(0.4)) {
-    const kind = pick(["circle", "circle", "square", "octagon"]),
+    const kind = pick(['circle', 'circle', 'square', 'octagon']),
       diamond = chance(0.5);
     const targets =
-      layout === "field"
+      layout === 'field'
         ? [
             [
               W / 2,
@@ -257,7 +257,7 @@ export default function iceRay() {
               Math.max(S * rand(0.14, 0.24), cell * rand(0.9, 1.2)),
             ],
           ]
-        : openings.map((o) => {
+        : openings.map(o => {
             const x0 = o[0][0],
               y0 = o[0][1],
               x1 = o[2][0],
@@ -270,18 +270,18 @@ export default function iceRay() {
           });
     for (const [x, y, r] of targets) {
       let d;
-      if (kind === "circle")
+      if (kind === 'circle')
         d = `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z`;
       else {
-        const n = kind === "square" ? 4 : 8,
-          rr = kind === "square" ? r * 1.15 : r / Math.cos(Math.PI / 8),
-          rot = kind === "square" && diamond ? Math.PI / 4 : 0;
-        d = `M${Array.from({ length: n }, (_, i) => {
+        const n = kind === 'square' ? 4 : 8,
+          rr = kind === 'square' ? r * 1.15 : r / Math.cos(Math.PI / 8),
+          rot = kind === 'square' && diamond ? Math.PI / 4 : 0;
+        d = `M${Array.from({length: n}, (_, i) => {
           const t = ((i + 0.5) * 2 * Math.PI) / n + rot;
           return `${f(x + rr * Math.cos(t))} ${f(y + rr * Math.sin(t))}`;
-        }).join("L")}Z`;
+        }).join('L')}Z`;
       }
-      insets.push({ x, y, r, d, fine: chance(0.6) });
+      insets.push({x, y, r, d, fine: chance(0.6)});
     }
   }
 
@@ -289,7 +289,7 @@ export default function iceRay() {
   const panes = [],
     bars = [];
   for (const o of openings) {
-    const r = crack(o, { sizeAt, gap });
+    const r = crack(o, {sizeAt, gap});
     panes.push(...r.panes);
     r.bars.forEach((b, i) => bars.push([b, i / Math.max(1, r.bars.length)]));
   }
@@ -329,11 +329,11 @@ export default function iceRay() {
     [rand(0.25, 0.45), 1],
   ]);
   const tints = readable(
-    shuffle(fg).map((c) => mix(c, ground, rand(0, 0.45))),
+    shuffle(fg).map(c => mix(c, ground, rand(0, 0.45))),
     ground,
     0.12,
   )
-    .map((c) => readable([c], bar, 0.2)[0])
+    .map(c => readable([c], bar, 0.2)[0])
     .filter(Boolean);
   // A moulding line down the middle of the heavy frame. Only there: on the thin lattice bars it breaks up at
   // every T joint and reads as a doubled line rather than a moulding.
@@ -348,43 +348,42 @@ export default function iceRay() {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
     if (delay != null) {
-      e.style.setProperty("--t0", "none");
-      e.style.setProperty("--t1", "none");
-      e.style.setProperty("--op", "1");
+      e.style.setProperty('--t0', 'none');
+      e.style.setProperty('--t1', 'none');
+      e.style.setProperty('--op', '1');
       e.style.animation = `fin .45s ease ${delay.toFixed(2)}s both`;
     }
     parent.appendChild(e);
     return e;
   };
-  const poly = (pts) =>
-    `M${pts.map((p) => `${f(p[0])} ${f(p[1])}`).join("L")}Z`;
+  const poly = pts => `M${pts.map(p => `${f(p[0])} ${f(p[1])}`).join('L')}Z`;
   let g = svg;
   if (insets.length) {
     // The lattice stops at each inset's rim: clip it out with an even-odd hole, and the rim bar covers the cut.
     const id = `ir${Math.floor(Math.random() * 1e9).toString(36)}`;
-    const clip = mk("clipPath", { id }, null, mk("defs", {}, null));
+    const clip = mk('clipPath', {id}, null, mk('defs', {}, null));
     mk(
-      "path",
+      'path',
       {
-        d: `M-9 -9H${W + 9}V${H + 9}H-9Z` + insets.map((i) => i.d).join(""),
-        "clip-rule": "evenodd",
+        d: `M-9 -9H${W + 9}V${H + 9}H-9Z` + insets.map(i => i.d).join(''),
+        'clip-rule': 'evenodd',
       },
       null,
       clip,
     );
-    g = mk("g", { "clip-path": `url(#${id})` }, null);
+    g = mk('g', {'clip-path': `url(#${id})`}, null);
   }
   const NB = 12;
   const drawLattice = (panesL, barsL, parent, t0, width = w) => {
     if (glaze && tints.length) {
-      const byCol = tints.map(() => "");
+      const byCol = tints.map(() => '');
       for (const q of panesL)
         if (chance(glaze)) byCol[ri(0, tints.length - 1)] += poly(q);
       byCol.forEach(
-        (d, k) => d && mk("path", { d, fill: tints[k] }, t0 + 0.55, parent),
+        (d, k) => d && mk('path', {d, fill: tints[k]}, t0 + 0.55, parent),
       );
     }
-    const buckets = Array.from({ length: NB }, () => "");
+    const buckets = Array.from({length: NB}, () => '');
     for (const [[P, Q], t] of barsL)
       buckets[Math.min(NB - 1, Math.floor(t * NB))] +=
         `M${f(P[0])} ${f(P[1])}L${f(Q[0])} ${f(Q[1])}`;
@@ -393,13 +392,13 @@ export default function iceRay() {
       // Round caps: a bar ends on the centreline of the bar it joins, and a cap of radius w/2 there stays
       // entirely inside that bar at any angle — a butt or square end would poke out past it on the acute side.
       mk(
-        "path",
+        'path',
         {
           d,
-          fill: "none",
+          fill: 'none',
           stroke: bar,
-          "stroke-width": f(width),
-          "stroke-linecap": "round",
+          'stroke-width': f(width),
+          'stroke-linecap': 'round',
         },
         t0 + k * 0.06,
         parent,
@@ -411,42 +410,42 @@ export default function iceRay() {
     if (ins.fine) {
       const id = `ii${Math.floor(Math.random() * 1e9).toString(36)}`;
       mk(
-        "path",
-        { d: ins.d },
+        'path',
+        {d: ins.d},
         null,
-        mk("clipPath", { id }, null, mk("defs", {}, null)),
+        mk('clipPath', {id}, null, mk('defs', {}, null)),
       );
       drawLattice(
         ins.panes,
         ins.bars.map((b, i) => [b, i / ins.bars.length]),
-        mk("g", { "clip-path": `url(#${id})` }, null),
+        mk('g', {'clip-path': `url(#${id})`}, null),
         0.4,
         w * 0.7,
       );
     } else if (tints.length && chance(0.5))
-      mk("path", { d: ins.d, fill: tints[0] }, 0.6);
+      mk('path', {d: ins.d, fill: tints[0]}, 0.6);
     mk(
-      "path",
+      'path',
       {
         d: ins.d,
-        fill: "none",
+        fill: 'none',
         stroke: bar,
-        "stroke-width": f(Math.min(w * rand(1.4, 1.9), w + 8)),
-        "stroke-linejoin": "miter",
+        'stroke-width': f(Math.min(w * rand(1.4, 1.9), w + 8)),
+        'stroke-linejoin': 'miter',
       },
       0.5,
     );
   }
   if (frameD) {
-    mk("path", { d: frameD, fill: bar, "fill-rule": "evenodd" }, 0);
+    mk('path', {d: frameD, fill: bar, 'fill-rule': 'evenodd'}, 0);
     if (bead)
       mk(
-        "path",
+        'path',
         {
           d: beadD,
-          fill: "none",
+          fill: 'none',
           stroke: bead,
-          "stroke-width": f(Math.max(1.2, F * 0.12)),
+          'stroke-width': f(Math.max(1.2, F * 0.12)),
         },
         0.05,
       );

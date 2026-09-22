@@ -8,7 +8,7 @@ import {
   box,
   bgFull,
   mix,
-} from "../utils.js";
+} from '../utils.js';
 // Step ramps: the canvas sliced into colour bands whose shared edge is a staircase rather than a straight
 // line. Every band follows the SAME step profile, offset by one band thickness, so they nest and the whole
 // field reads as stepped diagonals — a ramp, a V, or a zigzag — laid up as separate tiles.
@@ -26,7 +26,7 @@ export default function stepRamps() {
   // join the blocks into a diagonal. Small fractions (1/4, 1/3) barely shift anything and read as brickwork;
   // exactly 1/2 realigns every other column into a checkerboard. Hence a list, not a range.
   const rise = band * pick([2 / 3, 3 / 4, 1, 1, 1, 5 / 4, 4 / 3]);
-  const kind = pick(["ramp", "ramp", "v", "zig"]);
+  const kind = pick(['ramp', 'ramp', 'v', 'zig']);
   const flipX = chance(0.5),
     flipY = chance(0.5);
   const period = ri(3, 7); // zigzag half-period, in columns
@@ -41,17 +41,17 @@ export default function stepRamps() {
   const gap = Math.max(2, Math.min(sw, band) * rand(0.04, 0.09));
   const mid = (cols - 1) / 2;
   // Profile in pixels: how far this column's bands are pushed down the canvas.
-  const profile = (c) => {
+  const profile = c => {
     const i = flipX ? cols - 1 - c : c;
-    if (kind === "v") return Math.abs(i - mid) * rise;
-    if (kind === "zig") {
+    if (kind === 'v') return Math.abs(i - mid) * rise;
+    if (kind === 'zig') {
       const t = i % (period * 2);
       return (t < period ? t : period * 2 - t) * rise;
     }
     return i * rise;
   };
-  const at = (k) => cs[((k % cs.length) + cs.length) % cs.length];
-  bgFull({ background: mix(ctx.P.ink, ctx.P.bg, 0.22) }); // the grout behind the gutters
+  const at = k => cs[((k % cs.length) + cs.length) % cs.length];
+  bgFull({background: mix(ctx.P.ink, ctx.P.bg, 0.22)}); // the grout behind the gutters
   for (let c = 0; c < cols; c++) {
     const p = profile(c);
     // Bands are indexed globally off the profile, so band k is the same colour in every column and its edge

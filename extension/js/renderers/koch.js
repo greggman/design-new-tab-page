@@ -8,7 +8,7 @@ import {
   chance,
   el,
   mix,
-} from "../utils.js";
+} from '../utils.js';
 // Koch / Cesàro fractal: each edge's middle third is replaced by a peak, but the PEAK ANGLE is a
 // parameter. At 60° it's the classic Koch snowflake; larger angles give tall spiky, self-overlapping
 // curves (rendered even-odd so the overlaps read as holes/crosshatch); the base can also be a square
@@ -40,10 +40,10 @@ function flake(cx, cy, R, rot, depth, sides, th) {
   for (let i = 0; i < sides; i++) seg(v[i], v[(i + 1) % sides], depth, out, th);
   return `polygon(evenodd,${out
     .map(
-      (p) =>
+      p =>
         `${((p[0] / ctx.W) * 100).toFixed(2)}% ${((p[1] / ctx.H) * 100).toFixed(2)}%`,
     )
-    .join(",")})`;
+    .join(',')})`;
 }
 export default function koch() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
@@ -61,30 +61,30 @@ export default function koch() {
       col = pick(cs);
     el(
       {
-        left: "0px",
-        top: "0px",
+        left: '0px',
+        top: '0px',
         width: `${ctx.W}px`,
         height: `${ctx.H}px`,
         background: col,
         clipPath: flake(cx, cy, R, rot, depth, sides, th),
         zIndex: 2,
       },
-      "none",
-      "none",
+      'none',
+      'none',
     );
     if (!wild && chance(0.5))
       el(
         {
-          left: "0px",
-          top: "0px",
+          left: '0px',
+          top: '0px',
           width: `${ctx.W}px`,
           height: `${ctx.H}px`,
           background: mix(col, ctx.P.bg, 0.45),
           clipPath: flake(cx, cy, R * 0.6, rot, depth, sides, th),
           zIndex: 3,
         },
-        "none",
-        "none",
+        'none',
+        'none',
       );
   });
 }

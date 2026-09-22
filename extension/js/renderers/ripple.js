@@ -1,14 +1,13 @@
 import {
   ctx,
   rand,
-  ri,
   times,
   shuffle,
   ring,
   circle,
   chance,
   choice,
-} from "../utils.js";
+} from '../utils.js';
 // Ripple: full-bleed concentric rings spreading from an off-center point. Either open rings or
 // solid alternating discs — the off-center origin makes the radial field feel dynamic, not static.
 export default function ripple() {
@@ -31,7 +30,7 @@ export default function ripple() {
         z: n - i,
       });
   else
-    times(n, (i) =>
+    times(n, i =>
       ring({
         x,
         y,

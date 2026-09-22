@@ -8,7 +8,7 @@ import {
   smoothPath,
   mix,
   clamp,
-} from "../utils.js";
+} from '../utils.js';
 // Flow field: streamlines released across the canvas, each stepping along a smooth sine-driven vector field,
 // so the strokes comb into swirling currents.
 //
@@ -30,7 +30,7 @@ export default function flowField() {
     swirl = rand(0.5, 1.8);
   const w0 = ctx.S * rand(0.0016, 0.0032),
     vary = chance(0.6);
-  const grad = (t) => {
+  const grad = t => {
     const n = cs.length - 1,
       f = clamp(t, 0, 0.999) * n,
       i = Math.floor(f);
@@ -50,13 +50,13 @@ export default function flowField() {
       y += Math.sin(a) * stepLen;
       P.push([x, y]);
     }
-    svg.node("path", {
+    svg.node('path', {
       d: smoothPath(P),
-      fill: "transparent",
+      fill: 'transparent',
       stroke: grad(clamp(P[0][1] / ctx.H, 0, 1)),
-      "stroke-width": Math.max(0.6, w0 * (vary ? rand(0.5, 1.9) : 1)),
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
+      'stroke-width': Math.max(0.6, w0 * (vary ? rand(0.5, 1.9) : 1)),
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
       opacity: rand(0.55, 0.95),
     });
   }

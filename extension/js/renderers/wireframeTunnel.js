@@ -9,7 +9,7 @@ import {
   circle,
   mix,
   chance,
-} from "../utils.js";
+} from '../utils.js';
 // Wireframe tunnel: concentric square or circle outlines shrinking toward a vanishing point, each
 // rotated a touch more than the last, so the stack spirals into a vortex. Pure 90s demoscene depth.
 export default function wireframeTunnel() {
@@ -21,7 +21,7 @@ export default function wireframeTunnel() {
     maxR = Math.hypot(ctx.W, ctx.H) * 0.62,
     twist = rand(2, 11) * (chance(0.5) ? 1 : -1),
     lw = Math.max(1.5, ctx.S * 0.004);
-  times(n, (i) => {
+  times(n, i => {
     const t = i / n,
       r = maxR * Math.pow(1 - t, 1.7),
       col = mix(cs[0], cs[cs.length - 1], t);
@@ -31,12 +31,12 @@ export default function wireframeTunnel() {
         y: cy,
         w: r * 2,
         h: r * 2,
-        color: "transparent",
+        color: 'transparent',
         border: `${lw}px solid ${col}`,
         rot: i * twist,
         z: i,
       });
-    else ring({ x: cx, y: cy, d: r * 2, w: lw, color: col, z: i });
+    else ring({x: cx, y: cy, d: r * 2, w: lw, color: col, z: i});
   });
   circle({
     x: cx,

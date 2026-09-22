@@ -4,7 +4,6 @@ import {
   rand,
   pick,
   choice,
-  shuffle,
   chance,
   clamp,
   wpick,
@@ -13,7 +12,7 @@ import {
   grid,
   groundScheme,
   oneSide,
-} from "../utils.js";
+} from '../utils.js';
 // Wave grid: a grid of shapes whose rows ride a sine wave. The whole point is that you can SEE the wave, so
 // three things have to hold that a plain jittered grid doesn't: the amplitude is a real multiple of the row
 // pitch (not a fraction of it), every row carries very nearly the same phase so the rows stay parallel
@@ -46,31 +45,31 @@ export default function waveGrid() {
   const swell = chance(0.7) ? rand(0.15, 0.32) : 0;
   const bank = chance(0.75); // rotate each shape to the wave's local slope
   const k = pick([
-    "circle",
-    "square",
-    "diamond",
-    "triangle",
-    "half",
-    "hexagon",
-    "ring",
+    'circle',
+    'square',
+    'diamond',
+    'triangle',
+    'half',
+    'hexagon',
+    'ring',
   ]);
   // Colouring per wave line paints each undulating line its own colour and is the clearest read of the wave;
   // by wave value is subtler but still tracks it. Colouring ACROSS the wave is just banding — it fights the
   // wave rather than showing it, so it isn't an option here.
   const cpol = wpick([
-    ["line", 3],
-    ["phase", 1],
+    ['line', 3],
+    ['phase', 1],
   ]);
   // The ground is any palette hue at any lightness. Phase colouring blends between colours, so it keeps them all
   // on one side of the ground's lightness (oneSide) — otherwise part of the ramp can fade into the ground.
-  const { ground, fg } = groundScheme(),
-    cs = cpol === "phase" ? oneSide(fg, ground) : fg;
+  const {ground, fg} = groundScheme(),
+    cs = cpol === 'phase' ? oneSide(fg, ground) : fg;
   // Cap so even a swollen crest shape only just touches its neighbour — past that the crests fuse into solid
   // blocks and the individual shapes (and with them the grid) stop reading.
   const cell = Math.min(du, dv),
     base = Math.min(cell * rand(0.62, 0.95), (cell * 1.02) / (1 + swell));
-  const at = (i) => cs[((i % cs.length) + cs.length) % cs.length];
-  const ramp = (t) => {
+  const at = i => cs[((i % cs.length) + cs.length) % cs.length];
+  const ramp = t => {
     const q = Math.min(Math.max(t, 0), 0.999) * (cs.length - 1),
       i = Math.floor(q);
     return mix(cs[i], cs[i + 1] ?? cs[i], q - i);
@@ -90,7 +89,7 @@ export default function waveGrid() {
       -40,
       40,
     );
-    const col = cpol === "line" ? at(j) : ramp((val + 1) / 2);
+    const col = cpol === 'line' ? at(j) : ramp((val + 1) / 2);
     shape(vert ? v : u, vert ? u : v, base * (1 + val * swell), cs, {
       kind: k,
       color: col,

@@ -2,14 +2,13 @@ import {
   ctx,
   ri,
   rand,
-  shuffle,
   pick,
   circle,
   chance,
   clamp,
   grid,
   groundScheme,
-} from "../utils.js";
+} from '../utils.js';
 // Halftone: a regular dot grid whose dot size ramps along a gradient (linear or radial).
 // The size gradient creates implied tone and depth from a single flat color — a print-shop staple.
 // The paper is any palette hue at any lightness (groundScheme), with the dot colours made readable against it.
@@ -18,7 +17,7 @@ export default function halftone() {
     cw = ctx.W / cols,
     rows = Math.ceil(ctx.H / cw) + 1,
     cs = groundScheme().fg;
-  const mode = pick(["linear", "radial"]),
+  const mode = pick(['linear', 'radial']),
     invert = chance(0.5),
     ang = rand(0, Math.PI * 2);
   const dir = [Math.cos(ang), Math.sin(ang)],
@@ -29,7 +28,7 @@ export default function halftone() {
     const x = (c + 0.5) * cw,
       y = (r + 0.5) * cw;
     let t =
-      mode === "linear"
+      mode === 'linear'
         ? clamp((x * dir[0] + y * dir[1]) / maxD + 0.5, 0, 1)
         : clamp(Math.hypot(x - fx, y - fy) / (maxD * 0.55), 0, 1);
     if (invert) t = 1 - t;

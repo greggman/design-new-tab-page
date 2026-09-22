@@ -8,7 +8,7 @@ import {
   mix,
   chance,
   CLIPS,
-} from "../utils.js";
+} from '../utils.js';
 // Penrose sun: concentric decagonal rings of alternating "thick" and "thin" rhombi radiating from a
 // centre — the 5-/10-fold aperiodic look of a Penrose P3 vertex. (Rhombi are approximated with scaled
 // diamonds rather than a true de Bruijn tiling.)
@@ -20,10 +20,10 @@ export default function penrose() {
   const rings = ri(6, 14),
     sym = 10,
     rw = maxR / rings;
-  times(rings, (k) => {
+  times(rings, k => {
     const rr = (maxR * (k + 0.6)) / rings,
       n = sym * (k + 1);
-    times(n, (i) => {
+    times(n, i => {
       const a = (i / n) * Math.PI * 2 + (k % 2 ? Math.PI / n : 0);
       const x = cx + Math.cos(a) * rr,
         y = cy + Math.sin(a) * rr;

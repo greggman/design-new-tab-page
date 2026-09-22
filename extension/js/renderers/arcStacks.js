@@ -1,4 +1,4 @@
-import { ctx, ri, times, shuffle, rand, choice, halfDisc } from "../utils.js";
+import {ctx, ri, times, shuffle, rand, choice, halfDisc} from '../utils.js';
 export default function arcStacks() {
   const groups = ri(1, 3),
     cs = shuffle([ctx.P.accent, ...ctx.POOL]);
@@ -8,7 +8,7 @@ export default function arcStacks() {
       R = ctx.S * rand(0.22, 0.42),
       n = ri(3, 6),
       rot = choice([0, 90, 180, 270, 45]);
-    times(n, (i) =>
+    times(n, i =>
       halfDisc({
         x,
         y,

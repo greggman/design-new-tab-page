@@ -9,7 +9,7 @@ import {
   mix,
   chance,
   blendMode,
-} from "../utils.js";
+} from '../utils.js';
 // Plaid / tartan: translucent vertical and horizontal bands overlaid with a multiply/screen blend,
 // so the crossings deepen into a woven third color. Order from layered transparency.
 export default function plaid() {

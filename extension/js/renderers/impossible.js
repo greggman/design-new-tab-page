@@ -1,14 +1,4 @@
-import {
-  ctx,
-  ri,
-  rand,
-  times,
-  shuffle,
-  pick,
-  line,
-  box,
-  chance,
-} from "../utils.js";
+import {ctx, ri, rand, times, shuffle, pick, line, chance} from '../utils.js';
 // Impossible / ambiguous cubes: scattered isometric wireframe cubes. A full 12-edge cube with no
 // occlusion reads as a Necker cube — the eye keeps flipping which face is in front.
 function edge(a, b, th, col) {

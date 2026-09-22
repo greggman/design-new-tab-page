@@ -10,7 +10,7 @@ import {
   svgRoot,
   groundScheme,
   rrange,
-} from "../utils.js";
+} from '../utils.js';
 // Paisley: the boteh — a teardrop whose tail tapers and curls — drawn the way the shawl/bandana tradition does:
 // a beaded or scalloped fringe, then nested inset outlines, a bead row, and an interior of veins, a rosette or
 // a smaller nested boteh. Botehs are packed (largest first) or set in alternating rows, the gaps between them
@@ -25,14 +25,14 @@ import {
 // Bead rows and petal rings are single stroked paths with a zero-length dash and round caps — one element for
 // a whole row of dots — which is what keeps a design this dense to a couple of thousand nodes.
 
-const SVGNS = "http://www.w3.org/2000/svg";
+const SVGNS = 'http://www.w3.org/2000/svg';
 const add = (parent, tag, attrs) => {
   const e = document.createElementNS(SVGNS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
   parent.appendChild(e);
   return e;
 };
-const f3 = (v) => v.toFixed(3);
+const f3 = v => v.toFixed(3);
 
 function makeBoteh() {
   const L = rand(2.2, 2.8),
@@ -45,16 +45,16 @@ function makeBoteh() {
   for (let i = 0; i <= n; i++) {
     const u = i / n,
       th = -Math.PI / 2 + curl * u * u;
-    sp.push({ u, x, y, nx: -Math.sin(th), ny: Math.cos(th) });
+    sp.push({u, x, y, nx: -Math.sin(th), ny: Math.cos(th)});
     x += (Math.cos(th) * L) / n;
     y += (Math.sin(th) * L) / n;
   }
-  const w = (u) => Math.pow(Math.max(0, Math.cos((u * Math.PI) / 2)), p);
-  return { sp, w };
+  const w = u => Math.pow(Math.max(0, Math.cos((u * Math.PI) / 2)), p);
+  return {sp, w};
 }
 
 // Closed contour at `inset` inside the outline (negative = outside it).
-function contour({ sp, w }, inset) {
+function contour({sp, w}, inset) {
   const A = [],
     B = [];
   for (const q of sp) {
@@ -73,67 +73,67 @@ function contour({ sp, w }, inset) {
     cap.push([r0 * Math.cos(a), r0 * Math.sin(a)]);
   }
   return `M${[...A, ...B.reverse(), ...cap]
-    .map((q) => `${f3(q[0])} ${f3(q[1])}`)
-    .join("L")}Z`;
+    .map(q => `${f3(q[0])} ${f3(q[1])}`)
+    .join('L')}Z`;
 }
 
 // A dotted stroke: zero-length dashes with round caps, `gap` apart, `size` across.
 const beads = (size, gap, color) => ({
-  fill: "none",
+  fill: 'none',
   stroke: color,
-  "stroke-width": f3(size),
-  "stroke-dasharray": `0 ${f3(gap)}`,
-  "stroke-linecap": "round",
+  'stroke-width': f3(size),
+  'stroke-dasharray': `0 ${f3(gap)}`,
+  'stroke-linecap': 'round',
 });
 
 function rosette(parent, x, y, r, c, ink) {
   const n = ri(6, 10),
     pr = r * 0.66;
-  add(parent, "circle", {
+  add(parent, 'circle', {
     cx: f3(x),
     cy: f3(y),
     r: f3(pr),
     ...beads(r * 0.62, (2 * Math.PI * pr) / n, c[0]),
   });
-  add(parent, "circle", {
+  add(parent, 'circle', {
     cx: f3(x),
     cy: f3(y),
     r: f3(r * 0.36),
     fill: c[1],
     stroke: ink,
-    "stroke-width": f3(r * 0.06),
+    'stroke-width': f3(r * 0.06),
   });
-  add(parent, "circle", { cx: f3(x), cy: f3(y), r: f3(r * 0.13), fill: c[2] });
+  add(parent, 'circle', {cx: f3(x), cy: f3(y), r: f3(r * 0.13), fill: c[2]});
 }
 
 function drawBoteh(g, b, col, ink, style) {
   const lw = 0.035;
-  if (style.fringe === "beads")
-    add(g, "path", { d: contour(b, -0.12), ...beads(0.12, 0.2, col(4)) });
-  else if (style.fringe === "scallop")
-    add(g, "path", { d: contour(b, -0.03), ...beads(0.24, 0.22, col(4)) });
-  add(g, "path", {
+  if (style.fringe === 'beads')
+    add(g, 'path', {d: contour(b, -0.12), ...beads(0.12, 0.2, col(4))});
+  else if (style.fringe === 'scallop')
+    add(g, 'path', {d: contour(b, -0.03), ...beads(0.24, 0.22, col(4))});
+  add(g, 'path', {
     d: contour(b, 0),
     fill: col(0),
     stroke: ink,
-    "stroke-width": lw,
+    'stroke-width': lw,
   });
-  add(g, "path", {
+  add(g, 'path', {
     d: contour(b, 0.15),
     fill: col(1),
     stroke: ink,
-    "stroke-width": lw * 0.7,
+    'stroke-width': lw * 0.7,
   });
-  add(g, "path", { d: contour(b, 0.24), ...beads(0.075, 0.13, col(2)) });
-  add(g, "path", {
+  add(g, 'path', {d: contour(b, 0.24), ...beads(0.075, 0.13, col(2))});
+  add(g, 'path', {
     d: contour(b, 0.33),
     fill: col(3),
     stroke: ink,
-    "stroke-width": lw * 0.6,
+    'stroke-width': lw * 0.6,
   });
-  if (style.inner === "veins") {
+  if (style.inner === 'veins') {
     // a comb of short strokes set in from both edges of the inner field, like the striated border of a woven boteh
-    let d = "";
+    let d = '';
     b.sp.forEach((q, i) => {
       const h = b.w(q.u) - 0.36;
       if (i % 2 || h < 0.1) return;
@@ -142,61 +142,61 @@ function drawBoteh(g, b, col, ink, style) {
         d += `M${f3(q.x + s * q.nx * h)} ${f3(q.y + s * q.ny * h)}L${f3(q.x + s * q.nx * (h - t))} ${f3(q.y + s * q.ny * (h - t))}`;
     });
     if (d)
-      add(g, "path", {
+      add(g, 'path', {
         d,
-        fill: "none",
+        fill: 'none',
         stroke: col(0),
-        "stroke-width": 0.035,
-        "stroke-linecap": "round",
+        'stroke-width': 0.035,
+        'stroke-linecap': 'round',
       });
-    add(g, "circle", {
+    add(g, 'circle', {
       cx: 0,
       cy: 0.05,
       r: 0.3,
       fill: col(2),
       stroke: ink,
-      "stroke-width": lw * 0.6,
+      'stroke-width': lw * 0.6,
     });
-    add(g, "circle", { cx: 0, cy: 0.05, r: 0.12, fill: col(0) });
-  } else if (style.inner === "nested") {
-    add(g, "path", {
+    add(g, 'circle', {cx: 0, cy: 0.05, r: 0.12, fill: col(0)});
+  } else if (style.inner === 'nested') {
+    add(g, 'path', {
       d: contour(b, 0.46),
       fill: col(1),
       stroke: ink,
-      "stroke-width": lw * 0.5,
+      'stroke-width': lw * 0.5,
     });
-    add(g, "path", { d: contour(b, 0.54), ...beads(0.06, 0.11, col(4)) });
-    add(g, "path", {
+    add(g, 'path', {d: contour(b, 0.54), ...beads(0.06, 0.11, col(4))});
+    add(g, 'path', {
       d: contour(b, 0.62),
       fill: col(2),
       stroke: ink,
-      "stroke-width": lw * 0.5,
+      'stroke-width': lw * 0.5,
     });
-    add(g, "circle", { cx: 0, cy: 0.1, r: 0.14, fill: col(0) });
+    add(g, 'circle', {cx: 0, cy: 0.1, r: 0.14, fill: col(0)});
   } else {
     rosette(g, 0, 0.02, 0.5, [col(1), col(2), col(0)], ink);
     // a bead trail running up the tail from the rosette
-    let d = "";
+    let d = '';
     for (const q of b.sp)
       if (q.u > 0.3 && b.w(q.u) > 0.42)
-        d += `${(d ? "L" : "M") + f3(q.x)} ${f3(q.y)}`;
-    if (d) add(g, "path", { d, ...beads(0.09, 0.15, col(2)) });
+        d += `${(d ? 'L' : 'M') + f3(q.x)} ${f3(q.y)}`;
+    if (d) add(g, 'path', {d, ...beads(0.09, 0.15, col(2))});
   }
 }
 
 function animate(g, delay) {
   Object.assign(g.style, {
-    transformBox: "fill-box",
-    transformOrigin: "center",
+    transformBox: 'fill-box',
+    transformOrigin: 'center',
     animation: `fin .6s cubic-bezier(.2,.7,.25,1) ${delay.toFixed(3)}s both`,
   });
-  g.style.setProperty("--t0", "scale(.4)");
-  g.style.setProperty("--t1", "none");
-  g.style.setProperty("--op", "1");
+  g.style.setProperty('--t0', 'scale(.4)');
+  g.style.setProperty('--t1', 'none');
+  g.style.setProperty('--op', '1');
 }
 
 export default function paisley() {
-  const { ground, fg, ink } = groundScheme();
+  const {ground, fg, ink} = groundScheme();
   const cs = shuffle(
     fg.length >= 3
       ? fg
@@ -211,13 +211,13 @@ export default function paisley() {
   const id = `pz${Math.random().toString(36).slice(2)}`,
     pw = S * rand(0.012, 0.02),
     pc = mix(ground, pick(cs), 0.4);
-  const pat = add(add(svg, "defs", {}), "pattern", {
+  const pat = add(add(svg, 'defs', {}), 'pattern', {
     id,
     width: f3(pw),
     height: f3(pw),
-    patternUnits: "userSpaceOnUse",
+    patternUnits: 'userSpaceOnUse',
   });
-  add(pat, "circle", {
+  add(pat, 'circle', {
     cx: f3(pw / 2),
     cy: f3(pw / 2),
     r: f3(pw * 0.2),
@@ -229,8 +229,8 @@ export default function paisley() {
     [0, pw],
     [pw, pw],
   ])
-    add(pat, "circle", { cx: f3(x), cy: f3(y), r: f3(pw * 0.09), fill: pc });
-  svg.node("rect", { x: 0, y: 0, width: W, height: H, fill: `url(#${id})` });
+    add(pat, 'circle', {cx: f3(x), cy: f3(y), r: f3(pw * 0.09), fill: pc});
+  svg.node('rect', {x: 0, y: 0, width: W, height: H, fill: `url(#${id})`});
 
   // Occupied space as circles (botehs approximated by circles along the spine), bucketed in a coarse grid so the
   // thousands of packing attempts only test nearby circles.
@@ -249,14 +249,14 @@ export default function paisley() {
       )
         f(`${i},${j}`);
   };
-  const occupy = (c) =>
-    cells(c[0], c[1], c[2], (k) => {
+  const occupy = c =>
+    cells(c[0], c[1], c[2], k => {
       if (!buckets.has(k)) buckets.set(k, []);
       buckets.get(k).push(c);
     });
   const fits = (x, y, r) => {
     let ok = true;
-    cells(x, y, r, (k) => {
+    cells(x, y, r, k => {
       if (ok)
         for (const c of buckets.get(k) ?? [])
           if ((c[0] - x) ** 2 + (c[1] - y) ** 2 < (c[2] + r) ** 2) {
@@ -268,11 +268,11 @@ export default function paisley() {
   };
   // dense: smaller botehs packed tighter and the gaps filled down to specks — no ground left to see
   const mode = wpick([
-      ["packed", 2],
-      ["dense", 2],
-      ["rows", 1],
+      ['packed', 2],
+      ['dense', 2],
+      ['rows', 1],
     ]),
-    dense = mode === "dense",
+    dense = mode === 'dense',
     margin = dense ? 0.14 : 0.2;
   const place = (x, y, R, rot, flip, force) => {
     const b = makeBoteh(),
@@ -290,12 +290,12 @@ export default function paisley() {
         (b.w(q.u) + margin) * R,
       ]);
     }
-    if (!force && !cir.every((c) => fits(...c))) return null;
+    if (!force && !cir.every(c => fits(...c))) return null;
     cir.forEach(occupy);
-    return { b, x, y, R, rot, flip };
+    return {b, x, y, R, rot, flip};
   };
   const botehs = [];
-  if (mode !== "rows") {
+  if (mode !== 'rows') {
     let R = S * (dense ? rand(0.07, 0.1) : rand(0.09, 0.14));
     while (R >= S * (dense ? 0.02 : 0.03)) {
       for (let t = 0; t < (dense ? 160 : 90); t++) {
@@ -348,26 +348,26 @@ export default function paisley() {
     }
 
   const style = {
-    fringe: pick(["beads", "scallop", "none"]),
-    inner: pick(["veins", "nested", "rosette"]),
+    fringe: pick(['beads', 'scallop', 'none']),
+    inner: pick(['veins', 'nested', 'rosette']),
   };
   const mixed = chance(0.5); // every boteh alike (a formal repeat) or each with its own fringe and interior
   const key = pick([
-    (b) => b.x,
-    (b) => b.y,
-    (b) => Math.hypot(b.x - W / 2, b.y - H / 2),
-    (b) => -b.R,
+    b => b.x,
+    b => b.y,
+    b => Math.hypot(b.x - W / 2, b.y - H / 2),
+    b => -b.R,
   ]);
   botehs.sort((p, q) => key(p) - key(q));
   rrange(
     0,
     botehs.length,
-    (i) => {
+    i => {
       const bt = botehs[i],
         o = ri(0, cs.length - 1),
-        col = (k) => cs[(o + k) % cs.length];
-      const outer = add(svg, "g", {}),
-        g = add(outer, "g", {
+        col = k => cs[(o + k) % cs.length];
+      const outer = add(svg, 'g', {}),
+        g = add(outer, 'g', {
           transform: `translate(${f3(bt.x)} ${f3(bt.y)}) rotate(${f3(bt.rot)}) scale(${f3(bt.flip * bt.R)} ${f3(bt.R)})`,
         });
       drawBoteh(
@@ -377,35 +377,35 @@ export default function paisley() {
         ink,
         mixed
           ? {
-              fringe: pick(["beads", "scallop", "none"]),
-              inner: pick(["veins", "nested", "rosette"]),
+              fringe: pick(['beads', 'scallop', 'none']),
+              inner: pick(['veins', 'nested', 'rosette']),
             }
           : style,
       );
       animate(outer, ctx.cellDelay);
     },
-    { dur: 1 },
+    {dur: 1},
   );
   rrange(
     0,
     fill.length,
-    (i) => {
+    i => {
       const [x, y, r] = fill[i],
-        g = add(svg, "g", {}),
+        g = add(svg, 'g', {}),
         o = ri(0, cs.length - 1),
-        c = [0, 1, 2].map((k) => cs[(o + k) % cs.length]);
+        c = [0, 1, 2].map(k => cs[(o + k) % cs.length]);
       if (r > S * 0.012) rosette(g, x, y, r * 0.95, c, ink);
       else
-        add(g, "circle", {
+        add(g, 'circle', {
           cx: f3(x),
           cy: f3(y),
           r: f3(r * 0.8),
           fill: c[0],
           stroke: ink,
-          "stroke-width": f3(r * 0.12),
+          'stroke-width': f3(r * 0.12),
         });
       animate(g, 0.35 + ctx.cellDelay);
     },
-    { dur: 0.9, order: "random" },
+    {dur: 0.9, order: 'random'},
   );
 }

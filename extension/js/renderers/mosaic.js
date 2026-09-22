@@ -1,4 +1,17 @@
-import { ctx, ri, rand, box, circle, mix, pick, chance, clamp, groundScheme, oneSide, grid } from '../utils.js';
+import {
+  ctx,
+  ri,
+  rand,
+  box,
+  circle,
+  mix,
+  pick,
+  chance,
+  clamp,
+  groundScheme,
+  oneSide,
+  grid,
+} from "../utils.js";
 // Mosaic: square and round tiles set with grout showing between them. The visible grout lines and slightly
 // rounded tiles read as hand-laid ceramic rather than a flat grid.
 //
@@ -7,14 +20,32 @@ import { ctx, ri, rand, box, circle, mix, pick, chance, clamp, groundScheme, one
 // greyish mix would fade straight into.
 export default function mosaic() {
   const { ground, fg } = groundScheme();
-  const cols = ri(8, 16), cw = ctx.W / cols, rows = Math.ceil(ctx.H / cw);
-  const cpol = pick(['random', 'gradient', 'gradient']), g = cw * rand(.1, .18);
+  const cols = ri(8, 16),
+    cw = ctx.W / cols,
+    rows = Math.ceil(ctx.H / cw);
+  const cpol = pick(["random", "gradient", "gradient"]),
+    g = cw * rand(0.1, 0.18);
   // a gradient mixes between colours, so they all go to one side of the grout's lightness — see oneSide()
-  const cs = cpol === 'gradient' ? oneSide(fg, ground) : fg;
-  const grad = t => { const n = cs.length - 1, f = clamp(t, 0, .999) * n, i = Math.floor(f); return mix(cs[i], cs[i + 1], f - i); };
+  const cs = cpol === "gradient" ? oneSide(fg, ground) : fg;
+  const grad = (t) => {
+    const n = cs.length - 1,
+      f = clamp(t, 0, 0.999) * n,
+      i = Math.floor(f);
+    return mix(cs[i], cs[i + 1], f - i);
+  };
   grid(cols, rows, (c, r) => {
-    const x = (c + .5) * cw, y = (r + .5) * cw, col = cpol === 'gradient' ? grad((c / cols + r / rows) / 2) : pick(cs);
-    if (chance(.13)) circle({ x, y, w: cw - g, h: cw - g, color: col });
-    else box({ x, y, w: cw - g, h: cw - g, color: col, radius: chance(.25) ? cw * .16 : 0 });
+    const x = (c + 0.5) * cw,
+      y = (r + 0.5) * cw,
+      col = cpol === "gradient" ? grad((c / cols + r / rows) / 2) : pick(cs);
+    if (chance(0.13)) circle({ x, y, w: cw - g, h: cw - g, color: col });
+    else
+      box({
+        x,
+        y,
+        w: cw - g,
+        h: cw - g,
+        color: col,
+        radius: chance(0.25) ? cw * 0.16 : 0,
+      });
   });
 }

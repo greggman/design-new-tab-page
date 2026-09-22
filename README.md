@@ -30,12 +30,12 @@ or [from the firefox store](https://addons.mozilla.org/addon/design-new-tab-page
 <img src="./promos/screenshot-18.png">
 <img src="./promos/screenshot-19.png">
 
-## Process to manually install in Google Chrome as extension: 
+## Process to manually install in Google Chrome as extension:
 
-* Open Terminal/Command Prompt
-* `git clone https://github.com/greggman/design-new-tab-page.git`
-   OR [download the zip](https://github.com/greggman/design-new-tab-page/archive/refs/heads/main.zip) and unzip it.
-* Copy this link  `chrome://extensions/` and paste in Chrome
-* Enable Developer Mode and click `Load unpacked extension` button and select the extension folder.
+- Open Terminal/Command Prompt
+- `git clone https://github.com/greggman/design-new-tab-page.git`
+  OR [download the zip](https://github.com/greggman/design-new-tab-page/archive/refs/heads/main.zip) and unzip it.
+- Copy this link `chrome://extensions/` and paste in Chrome
+- Enable Developer Mode and click `Load unpacked extension` button and select the extension folder.
 
 ## License: [MIT](LICENSE.md).

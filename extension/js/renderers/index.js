@@ -16,6 +16,7 @@ import dotsAndBars from './dotsAndBars.js';
 import motifGrid from './motifGrid.js';
 import azulejo from './azulejo.js';
 import lotus from './lotus.js';
+import greca from './greca.js';
 import { midCenturyRibbons, midCenturyWaves, midCenturyGarden } from './midCentury.js';
 import concentricCircles from './concentricCircles.js';
 import concentricSquares from './concentricSquares.js';
@@ -184,6 +185,7 @@ import botanical from './botanical.js';
 import chladni from './chladni.js';
 import apollonian from './apollonian.js';
 import dragonCurve from './dragonCurve.js';
+import dMaze from './dMaze.js';
 
 // One per line
 export const SYSTEMS = [
@@ -376,5 +378,7 @@ export const SYSTEMS = [
   ['Motif grid', motifGrid, .5],
   ['Azulejo', azulejo, .5],
   ['Lotus mandala', lotus, .5],
+  ['Greca', greca, .5],
+  ['DMaze', dMaze, .5],
 ];
 export default SYSTEMS;

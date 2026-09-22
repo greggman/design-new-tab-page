@@ -1,13 +1,12 @@
 {
   "name": "design-new-tab-page",
-  "version": "1.0.0",
-  "description": "A random design new tab page replacement for Google Chrome.",
+  "version": "0.0.0",
+  "description": "A random design new tab page replacement.",
   "main": "index.js",
   "scripts": {
     "build": "node build.js",
     "lint": "gts lint",
-    "fix": "gts fix",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "fix": "gts fix"
   },
   "repository": {
     "type": "git",
@@ -15,7 +14,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "bugs": {
     "url": "https://github.com/greggman/design-new-tab-page/issues"

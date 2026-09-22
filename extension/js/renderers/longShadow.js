@@ -23,7 +23,7 @@ import {
 const f1 = (v) => v.toFixed(1);
 const SVGNS = "http://www.w3.org/2000/svg";
 const poly = (pts) =>
-  "M" + pts.map((p) => f1(p[0]) + " " + f1(p[1])).join("L") + "Z";
+  `M${pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}Z`;
 
 // convex hull (monotone chain) — the silhouette and its far copy, wrapped
 function hull(pts) {
@@ -78,7 +78,7 @@ export default function longShadow() {
     svg = svgRoot();
   const defs = document.createElementNS(SVGNS, "defs");
   svg.appendChild(defs);
-  const uid = "ls" + Math.random().toString(36).slice(2);
+  const uid = `ls${Math.random().toString(36).slice(2)}`;
   const cs = shuffle(
     fg.filter((c) => labDist(c, ground) > 0.25).length
       ? fg.filter((c) => labDist(c, ground) > 0.25)

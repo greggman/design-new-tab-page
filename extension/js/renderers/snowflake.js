@@ -73,7 +73,7 @@ function drawFlake(svg, x, y, R, P, col, op) {
           const t = (i * Math.PI) / 3 + Math.PI / 6;
           pts.push(p(hx + Math.cos(t) * hr, hy + Math.sin(t) * hr));
         }
-        hd += "M" + pts.join("L") + "Z";
+        hd += `M${pts.join("L")}Z`;
       }
     }
   const w = Math.max(0.8, R * P.weight);
@@ -95,7 +95,7 @@ function drawFlake(svg, x, y, R, P, col, op) {
     pts.push(`${f1(x + Math.cos(t) * hub)} ${f1(y + Math.sin(t) * hub)}`);
   }
   svg.node("path", {
-    d: "M" + pts.join("L") + "Z",
+    d: `M${pts.join("L")}Z`,
     fill: P.hollowHub ? "none" : col,
     stroke: col,
     "stroke-width": f1(w),
@@ -162,7 +162,7 @@ function drawMandala(svg, x, y, R, els, cs, hubCol) {
       };
       const ps = (u, v) => {
         const q = p(u, v);
-        return f1(q[0]) + " " + f1(q[1]);
+        return `${f1(q[0])} ${f1(q[1])}`;
       };
       const ngon = (u, v, r, sides, turn = 0) => {
         const out = [];
@@ -170,7 +170,7 @@ function drawMandala(svg, x, y, R, els, cs, hubCol) {
           const th = turn + (i * Math.PI * 2) / sides;
           out.push(ps(u + Math.cos(th) * r, v + Math.sin(th) * r));
         }
-        return "M" + out.join("L") + "Z";
+        return `M${out.join("L")}Z`;
       };
       for (const e of els) {
         const { kind, t, o, s, col } = e;
@@ -211,7 +211,7 @@ function drawMandala(svg, x, y, R, els, cs, hubCol) {
       r = R * 0.13;
     pts.push(`${f1(x + Math.cos(th) * r)} ${f1(y + Math.sin(th) * r)}`);
   }
-  svg.node("path", { d: "M" + pts.join("L") + "Z", fill: hubCol });
+  svg.node("path", { d: `M${pts.join("L")}Z`, fill: hubCol });
 }
 
 export default function snowflake() {

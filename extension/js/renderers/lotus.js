@@ -36,7 +36,7 @@ function petal(cx, cy, a, r0, r1, w) {
   const m = (r0 + r1) / 2,
     s1 = [cx + dx * m + nx * w, cy + dy * m + ny * w],
     s2 = [cx + dx * m - nx * w, cy + dy * m - ny * w];
-  const P = (p) => f1(p[0]) + " " + f1(p[1]);
+  const P = (p) => `${f1(p[0])} ${f1(p[1])}`;
   return `M${P(b)}Q${P(s1)} ${P(t)}Q${P(s2)} ${P(b)}Z`;
 }
 

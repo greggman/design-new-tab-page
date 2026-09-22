@@ -51,7 +51,7 @@ const closedD = (pts) => {
       m = mid(p, pts[(i + 1) % n]);
     d += `Q${f(p[0])} ${f(p[1])} ${f(m[0])} ${f(m[1])}`;
   }
-  return d + "Z";
+  return `${d}Z`;
 };
 // The same curve flattened, for hit-testing what the shape sits on.
 const flatten = (pts) => {
@@ -714,7 +714,7 @@ export default function cutouts() {
     return e;
   };
   fields.slice(1).forEach((o, i) => {
-    const d = "M" + o.q.map((p) => `${f(p[0])} ${f(p[1])}`).join("L") + "Z";
+    const d = `M${o.q.map((p) => `${f(p[0])} ${f(p[1])}`).join("L")}Z`;
     const e = mk(d, o.c, i * 0.04, "none");
     e.dataset.field = "1";
   });

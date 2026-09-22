@@ -204,7 +204,7 @@ export default function shapeTiles() {
   const defs = document.createElementNS(SVGNS, "defs");
   svg.appendChild(defs);
   const cs = shuffle([...fg, ink]);
-  const uid = "st" + Math.random().toString(36).slice(2);
+  const uid = `st${Math.random().toString(36).slice(2)}`;
 
   // line / dash / dot patterns, made on demand per colour and direction
   const pats = new Map(),
@@ -259,13 +259,13 @@ export default function shapeTiles() {
       return `${f1(x + a * size)} ${f1(y - b * size)}`;
     };
     const d2 = (fig) => {
-      let s = "M" + P(fig.s);
+      let s = `M${P(fig.s)}`;
       for (const seg of fig.c)
         s +=
           seg.r == null
-            ? "L" + P(seg.to)
+            ? `L${P(seg.to)}`
             : `A${f1(seg.r * size)} ${f1(seg.r * size)} 0 ${seg.large ? 1 : 0} ${seg.sw} ${P(seg.to)}`;
-      return s + "Z";
+      return `${s}Z`;
     };
     const base = SHAPES[shape](0);
     if (fill === "solid") svg.node("path", { d: d2(base), fill: col });

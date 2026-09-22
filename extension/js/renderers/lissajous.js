@@ -27,14 +27,10 @@ export default function lissajous() {
     let d = "";
     for (let i = 0; i <= N; i++) {
       const t = (i / N) * 2 * Math.PI;
-      d +=
-        (i ? " L " : "M ") +
-        f(cx + A * Math.sin(a * t + delta)) +
-        " " +
-        f(cy + B * Math.sin(b * t));
+      d += `${(i ? " L " : "M ") + f(cx + A * Math.sin(a * t + delta))} ${f(cy + B * Math.sin(b * t))}`;
     }
     s.node("path", {
-      d: d + " Z",
+      d: `${d} Z`,
       fill: "none",
       stroke: mix(c1, c2, u),
       "stroke-width": f(w),

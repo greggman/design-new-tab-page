@@ -39,7 +39,7 @@ const PI = Math.PI,
   TAU = PI * 2,
   NS = "http://www.w3.org/2000/svg";
 const f = (v) => String(Math.round(v * 10) / 10);
-const P2 = (p) => f(p[0]) + " " + f(p[1]);
+const P2 = (p) => `${f(p[0])} ${f(p[1])}`;
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth01 = (t) => {
   t = clamp(t, 0, 1);
@@ -1324,12 +1324,7 @@ function closed(start, segs, want) {
     }
     segs = rev;
   }
-  return (
-    "M" +
-    P2(start) +
-    segs.map(([t, ...q]) => t + q.map(P2).join(" ")).join("") +
-    "Z"
-  );
+  return `M${P2(start)}${segs.map(([t, ...q]) => t + q.map(P2).join(" ")).join("")}Z`;
 }
 // A circle as two half arcs, both swept clockwise on screen — the same winding closed() gives every filled shape.
 const circle = (x, y, r) =>

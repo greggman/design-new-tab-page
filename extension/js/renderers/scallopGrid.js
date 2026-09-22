@@ -53,7 +53,7 @@ export default function scallopGrid() {
     parent.appendChild(e);
     return e;
   };
-  const uid = "sc" + ((Math.random() * 1e9) | 0).toString(36);
+  const uid = `sc${((Math.random() * 1e9) | 0).toString(36)}`;
   const defs = mk("defs", {}, svg);
   mk(
     "path",

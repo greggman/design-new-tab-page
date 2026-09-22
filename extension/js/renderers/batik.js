@@ -186,12 +186,9 @@ function parang(svg, P) {
             (i === 3 ? "M" : i > 3 && i < 22 ? "L" : "") +
             (i >= 3 && i < 22 ? `${f2(px)} ${f2(py)}` : "");
         }
-        blades +=
-          "M" +
-          [...L, ...R.reverse()]
-            .map((q) => f2(q[0]) + " " + f2(q[1]))
-            .join("L") +
-          "Z";
+        blades += `M${[...L, ...R.reverse()]
+          .map((q) => `${f2(q[0])} ${f2(q[1])}`)
+          .join("L")}Z`;
         heads += `M${f2(X[3] + p * 0.2)} ${f2(yb - p * 0.1)}a${f2(p * 0.1)} ${f2(p * 0.1)} 0 1 0 0.01 0`;
       }
       fade(
@@ -378,7 +375,7 @@ export default function batik() {
   const P = { wax: ink, fill, lw: Math.max(1, S * rand(0.0025, 0.004)) };
 
   // cecek: a fine dot lattice over the ground, so no bare cloth shows between motifs
-  const id = "bk" + Math.random().toString(36).slice(2),
+  const id = `bk${Math.random().toString(36).slice(2)}`,
     pw = S * rand(0.011, 0.018);
   const pat = add(add(svg, "defs", {}), "pattern", {
     id,

@@ -64,7 +64,7 @@ function splitPoly(poly) {
 export default function marble() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);
   const svg = svgRoot(),
-    uid = "mb" + ((Math.random() * 1e9) | 0).toString(36);
+    uid = `mb${((Math.random() * 1e9) | 0).toString(36)}`;
   const mk = (tag, attrs, parent) => {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);

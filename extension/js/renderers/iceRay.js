@@ -276,13 +276,10 @@ export default function iceRay() {
         const n = kind === "square" ? 4 : 8,
           rr = kind === "square" ? r * 1.15 : r / Math.cos(Math.PI / 8),
           rot = kind === "square" && diamond ? Math.PI / 4 : 0;
-        d =
-          "M" +
-          Array.from({ length: n }, (_, i) => {
-            const t = ((i + 0.5) * 2 * Math.PI) / n + rot;
-            return `${f(x + rr * Math.cos(t))} ${f(y + rr * Math.sin(t))}`;
-          }).join("L") +
-          "Z";
+        d = `M${Array.from({ length: n }, (_, i) => {
+          const t = ((i + 0.5) * 2 * Math.PI) / n + rot;
+          return `${f(x + rr * Math.cos(t))} ${f(y + rr * Math.sin(t))}`;
+        }).join("L")}Z`;
       }
       insets.push({ x, y, r, d, fine: chance(0.6) });
     }
@@ -360,11 +357,11 @@ export default function iceRay() {
     return e;
   };
   const poly = (pts) =>
-    "M" + pts.map((p) => `${f(p[0])} ${f(p[1])}`).join("L") + "Z";
+    `M${pts.map((p) => `${f(p[0])} ${f(p[1])}`).join("L")}Z`;
   let g = svg;
   if (insets.length) {
     // The lattice stops at each inset's rim: clip it out with an even-odd hole, and the rim bar covers the cut.
-    const id = "ir" + Math.floor(Math.random() * 1e9).toString(36);
+    const id = `ir${Math.floor(Math.random() * 1e9).toString(36)}`;
     const clip = mk("clipPath", { id }, null, mk("defs", {}, null));
     mk(
       "path",
@@ -412,7 +409,7 @@ export default function iceRay() {
   drawLattice(panes, bars, g, 0.1);
   for (const ins of insets) {
     if (ins.fine) {
-      const id = "ii" + Math.floor(Math.random() * 1e9).toString(36);
+      const id = `ii${Math.floor(Math.random() * 1e9).toString(36)}`;
       mk(
         "path",
         { d: ins.d },

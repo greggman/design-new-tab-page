@@ -34,7 +34,7 @@ const U =
 const mapPath = (d, f) =>
   d.replace(/(-?\d*\.?\d+)[ ,]+(-?\d*\.?\d+)/g, (_, a, b) => {
     const [x, y] = f(+a, +b);
-    return f1(x) + " " + f1(y);
+    return `${f1(x)} ${f1(y)}`;
   });
 
 export default function haida() {

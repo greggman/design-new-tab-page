@@ -39,7 +39,7 @@ export default function groovy() {
     let d = `M ${f(xs[0])} ${f(topY[0])}`;
     for (let j = 1; j <= SAMP; j++) d += ` L ${f(xs[j])} ${f(topY[j])}`;
     for (let j = SAMP; j >= 0; j--) d += ` L ${f(xs[j])} ${f(botY[j])}`;
-    s.node("path", { d: d + " Z", fill: b.col });
+    s.node("path", { d: `${d} Z`, fill: b.col });
     topY = botY;
   }
 }

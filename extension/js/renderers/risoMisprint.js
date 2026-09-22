@@ -51,19 +51,16 @@ const hueGap = (a, b) => {
 const blendRGB = (a, b, mode) => {
   const x = hexToRgb(a),
     y = hexToRgb(b);
-  return (
-    "#" +
-    x
-      .map((v, i) => {
-        const p = v / 255,
-          q = y[i] / 255,
-          r = mode === "multiply" ? p * q : p + q - p * q;
-        return Math.round(r * 255)
-          .toString(16)
-          .padStart(2, "0");
-      })
-      .join("")
-  );
+  return `#${x
+    .map((v, i) => {
+      const p = v / 255,
+        q = y[i] / 255,
+        r = mode === "multiply" ? p * q : p + q - p * q;
+      return Math.round(r * 255)
+        .toString(16)
+        .padStart(2, "0");
+    })
+    .join("")}`;
 };
 
 // ---- geometry, all as path data. Fills wind clockwise (on screen), knockouts anticlockwise, so one nonzero path
@@ -83,7 +80,7 @@ const polyArea = (P) => {
 };
 const poly = (P, hole = false) => {
   if (polyArea(P) > 0 === hole) P = P.slice().reverse();
-  return "M" + P.map((p) => `${f(p[0])} ${f(p[1])}`).join("L") + "Z";
+  return `M${P.map((p) => `${f(p[0])} ${f(p[1])}`).join("L")}Z`;
 };
 // Pie sector from angle a0 to a1 (a1 > a0, screen angles, so increasing = clockwise).
 const sector = (cx, cy, r, a0, a1) => {

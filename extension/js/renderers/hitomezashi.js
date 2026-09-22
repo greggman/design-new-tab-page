@@ -235,7 +235,7 @@ export default function hitomezashi() {
             y = k0 % 4096,
             [nx, ny] = list.pop(),
             dir = [nx - x, ny - y];
-          d += "M" + P(x, y);
+          d += `M${P(x, y)}`;
           for (;;) {
             x = nx;
             y = ny;
@@ -244,11 +244,11 @@ export default function hitomezashi() {
             [nx, ny] = next.pop();
             const nd = [nx - x, ny - y];
             if (nd[0] !== dir[0] || nd[1] !== dir[1]) {
-              d += "L" + P(x, y);
+              d += `L${P(x, y)}`;
               dir = nd;
             } // corners only
           }
-          fill[b][t] += d + "Z";
+          fill[b][t] += `${d}Z`;
           d = "";
         }
     }

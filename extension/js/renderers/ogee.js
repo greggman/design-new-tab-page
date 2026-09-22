@@ -49,7 +49,7 @@ export default function ogee() {
       const m = mid(pts[i], pts[(i + 1) % n]);
       d += ` Q ${f(pts[i][0])} ${f(pts[i][1])} ${f(m[0])} ${f(m[1])}`;
     }
-    return d + " Z";
+    return `${d} Z`;
   };
   const path = (cx, cy, W, H) => {
     const t = cy - H,

@@ -241,8 +241,8 @@ function renderDesign(root, w, h, rendererName) {
   if (ctx.POOL.length < 2)
     ctx.POOL = [ctx.POOL[0], mix(ctx.POOL[0], ctx.P.ink, 0.5)];
   ctx.root = root;
-  root.style.width = w + "px";
-  root.style.height = h + "px";
+  root.style.width = `${w}px`;
+  root.style.height = `${h}px`;
   return compose(rendererName);
 }
 
@@ -384,7 +384,7 @@ function generatePaletteGrid(n) {
     card.title = bars.join("  ");
     stage.appendChild(card);
   }
-  ctx.label.textContent = `${n} palettes${baseColor ? " · " + baseColor : ""}`;
+  ctx.label.textContent = `${n} palettes${baseColor ? ` · ${baseColor}` : ""}`;
 }
 
 export function generate() {

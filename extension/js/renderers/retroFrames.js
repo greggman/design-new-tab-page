@@ -13,7 +13,7 @@ import {
 // oval), each an outline whose hole is offset — the four border widths differ, so the frame is thicker
 // on some sides than others. Transparent centres let overlapping frames show through. 1960s mod look.
 function frame(cx, cy, w, h, rot, col, base) {
-  const bw = () => (base * rand(0.4, 1.7)).toFixed(1) + "px";
+  const bw = () => `${(base * rand(0.4, 1.7)).toFixed(1)}px`;
   el(
     {
       left: `${cx}px`,

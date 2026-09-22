@@ -206,7 +206,7 @@ export default function islamicPattern() {
   };
   const f = (v) => v.toFixed(1);
   const poly = (pts) =>
-    "M" + pts.map((p) => `${f(p[0])} ${f(p[1])}`).join("L") + "Z";
+    `M${pts.map((p) => `${f(p[0])} ${f(p[1])}`).join("L")}Z`;
   build(a, box, (pts, k, par) => {
     const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length,
       cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;

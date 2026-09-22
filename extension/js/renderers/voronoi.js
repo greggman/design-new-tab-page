@@ -27,7 +27,7 @@ import {
 
 const f1 = (v) => v.toFixed(1);
 const poly = (pts) =>
-  "M" + pts.map((p) => f1(p[0]) + " " + f1(p[1])).join("L") + "Z";
+  `M${pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}Z`;
 
 // Sutherland–Hodgman clip by the half-plane of points nearer `a` than `b`.
 function clipHalf(pts, a, b) {
@@ -172,7 +172,7 @@ export default function voronoi() {
     ["hatch", 1.5],
   ]);
   const lead = Math.max(1.5, S * rand(0.004, 0.012));
-  const uid = "vo" + Math.random().toString(36).slice(2);
+  const uid = `vo${Math.random().toString(36).slice(2)}`;
   rrange(
     0,
     cells.length,

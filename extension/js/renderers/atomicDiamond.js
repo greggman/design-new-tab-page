@@ -50,7 +50,7 @@ export default function atomicDiamond() {
         (i ? `L ${f(ax)} ${f(ay)}` : `M ${f(ax)} ${f(ay)}`) +
         ` Q ${f(v[0])} ${f(v[1])} ${f(bx)} ${f(by)}`;
     }
-    return d + " Z";
+    return `${d} Z`;
   };
   // lopsided rounded-rect: the four rectangle corners each nudged a little, then all corners rounded
   const rr = (cx, cy, hw, hh) => {

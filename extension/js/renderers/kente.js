@@ -264,7 +264,7 @@ export default function kente() {
     tex = [[], []]; // tex: [horizontal, vertical] per group
   const rect = (L, g, col, x0, y0, x1, y1) => {
     if (x1 <= x0 || y1 <= y0) return;
-    const key = g + "|" + col,
+    const key = `${g}|${col}`,
       m = layers[L];
     m.set(
       key,

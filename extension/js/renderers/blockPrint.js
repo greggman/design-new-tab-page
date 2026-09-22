@@ -110,7 +110,7 @@ const MOTIFS = {
       h = m * rand(0.25, 0.4),
       j = () => rand(-1, 1) * m * 0.04;
     const dia = (pts) =>
-      "M" + pts.map(([x, y]) => P(x + j(), y + j())).join("L") + "Z";
+      `M${pts.map(([x, y]) => P(x + j(), y + j())).join("L")}Z`;
     return {
       d:
         dia([
@@ -164,13 +164,11 @@ const MOTIFS = {
       pts.push([x1, y1]);
     }
     return {
-      d:
-        "M" +
-        pts
-          .map(([x, y]) =>
-            P(x + rand(-1, 1) * m * 0.02, y + rand(-1, 1) * m * 0.02),
-          )
-          .join("L"),
+      d: `M${pts
+        .map(([x, y]) =>
+          P(x + rand(-1, 1) * m * 0.02, y + rand(-1, 1) * m * 0.02),
+        )
+        .join("L")}`,
       stroke: sw,
     };
   },
@@ -194,7 +192,7 @@ export default function blockPrint() {
   const { W, H, S } = ctx,
     svg = svgRoot(),
     defs = add(svg, "defs", {}),
-    id = "bp" + Math.random().toString(36).slice(2);
+    id = `bp${Math.random().toString(36).slice(2)}`;
   // one ink, occasionally a second from the palette that also stands well clear of the ground
   const second = fg.filter(
     (c) => labDist(c, ground) > 0.3 && labDist(c, ink) > 0.15,

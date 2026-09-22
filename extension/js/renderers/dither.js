@@ -5,7 +5,7 @@ export default function dither() {
   const [a, b] =
     rand(0, 3) < 1
       ? ["#ffffff20", "#00000020"]
-      : contrastPair([...ctx.POOL, ctx.P.accent]).map((c) => c + "80");
+      : contrastPair([...ctx.POOL, ctx.P.accent]).map((c) => `${c}80`);
   const cols = ri(40, 64),
     cw = ctx.W / cols,
     rows = Math.ceil(ctx.H / cw);

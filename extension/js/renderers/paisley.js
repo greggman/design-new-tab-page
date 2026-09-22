@@ -72,13 +72,9 @@ function contour({ sp, w }, inset) {
     const a = Math.PI - (i / 28) * Math.PI;
     cap.push([r0 * Math.cos(a), r0 * Math.sin(a)]);
   }
-  return (
-    "M" +
-    [...A, ...B.reverse(), ...cap]
-      .map((q) => f3(q[0]) + " " + f3(q[1]))
-      .join("L") +
-    "Z"
-  );
+  return `M${[...A, ...B.reverse(), ...cap]
+    .map((q) => `${f3(q[0])} ${f3(q[1])}`)
+    .join("L")}Z`;
 }
 
 // A dotted stroke: zero-length dashes with round caps, `gap` apart, `size` across.
@@ -183,7 +179,7 @@ function drawBoteh(g, b, col, ink, style) {
     let d = "";
     for (const q of b.sp)
       if (q.u > 0.3 && b.w(q.u) > 0.42)
-        d += (d ? "L" : "M") + f3(q.x) + " " + f3(q.y);
+        d += `${(d ? "L" : "M") + f3(q.x)} ${f3(q.y)}`;
     if (d) add(g, "path", { d, ...beads(0.09, 0.15, col(2)) });
   }
 }
@@ -212,7 +208,7 @@ export default function paisley() {
     svg = svgRoot();
 
   // fine dot lattice over the ground: the last line of defence against bare background
-  const id = "pz" + Math.random().toString(36).slice(2),
+  const id = `pz${Math.random().toString(36).slice(2)}`,
     pw = S * rand(0.012, 0.02),
     pc = mix(ground, pick(cs), 0.4);
   const pat = add(add(svg, "defs", {}), "pattern", {
@@ -251,7 +247,7 @@ export default function paisley() {
         j <= Math.floor((y + r) / cell);
         j++
       )
-        f(i + "," + j);
+        f(`${i},${j}`);
   };
   const occupy = (c) =>
     cells(c[0], c[1], c[2], (k) => {

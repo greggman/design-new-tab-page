@@ -35,7 +35,7 @@ export default function seigaiha() {
     parent.appendChild(e);
     return e;
   };
-  const uid = "sg" + ((Math.random() * 1e9) | 0).toString(36);
+  const uid = `sg${((Math.random() * 1e9) | 0).toString(36)}`;
   // ---- one fan, described once ----
   const defs = mk("defs", {}, svg);
   const fan = mk("g", { id: uid }, defs);

@@ -34,8 +34,8 @@ const add = (parent, tag, attrs) => {
   return e;
 };
 const f1 = (v) => v.toFixed(1);
-const closed = (pts) => smoothPath([...pts, pts[0], pts[1]]) + "Z";
-const uid = () => "mc" + Math.random().toString(36).slice(2);
+const closed = (pts) => `${smoothPath([...pts, pts[0], pts[1]])}Z`;
+const uid = () => `mc${Math.random().toString(36).slice(2)}`;
 
 // a soft, roughly round outline
 function pebble(x, y, R, wob = 0.1) {
@@ -441,7 +441,7 @@ function garden(svg, defs, P) {
         return `${f1(x + Math.cos(a) * s * 0.35)} ${f1(y + Math.sin(a) * s * 0.35)}`;
       });
       svg.node("path", {
-        d: "M" + pts.join("L") + "Z",
+        d: `M${pts.join("L")}Z`,
         fill: c,
         stroke: c,
         "stroke-width": f1(lw),

@@ -224,7 +224,7 @@ export default function azulejo() {
     svg = svgRoot();
   const defs = document.createElementNS(SVGNS, "defs");
   svg.appendChild(defs);
-  const uid = "az" + Math.random().toString(36).slice(2);
+  const uid = `az${Math.random().toString(36).slice(2)}`;
 
   // glaze and pigment: the palest colour to hand for the tile, the deepest for the painting, and a third
   // between them for the accents these tiles always carry
@@ -309,7 +309,7 @@ export default function azulejo() {
       };
       const pt = (u, v) => {
         const q = P(u, v);
-        return f1(q[0]) + " " + f1(q[1]);
+        return `${f1(q[0])} ${f1(q[1])}`;
       };
       const K = {
         disc: (u, v, r, col) => {
@@ -323,7 +323,7 @@ export default function azulejo() {
         poly: (pts, col) =>
           svg.node(
             "path",
-            { d: "M" + pts.map((q) => pt(...q)).join("L") + "Z", fill: col },
+            { d: `M${pts.map((q) => pt(...q)).join("L")}Z`, fill: col },
             g,
           ),
         diamond: (u, v, r, col) =>
@@ -340,17 +340,14 @@ export default function azulejo() {
           svg.node(
             "path",
             {
-              d:
-                "M" +
-                [
-                  [u, v - r],
-                  [u + r, v],
-                  [u, v + r],
-                  [u - r, v],
-                ]
-                  .map((q) => pt(...q))
-                  .join("L") +
-                "Z",
+              d: `M${[
+                [u, v - r],
+                [u + r, v],
+                [u, v + r],
+                [u - r, v],
+              ]
+                .map((q) => pt(...q))
+                .join("L")}Z`,
               fill: "none",
               stroke: col,
               "stroke-width": f1(w * s),
@@ -464,7 +461,7 @@ export default function azulejo() {
   );
 
   // the fired surface: a fine speckle over everything
-  const fid = uid + "-grain",
+  const fid = `${uid}-grain`,
     f = document.createElementNS(SVGNS, "filter");
   f.setAttribute("id", fid);
   f.setAttribute("x", 0);

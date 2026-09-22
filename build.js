@@ -49,4 +49,4 @@ writeFileSync(outFile, Buffer.from(await blob.arrayBuffer()));
 console.log(
   `built ${relative(ROOT, outFile)} — ${files.length} files, ${(blob.size / 1024).toFixed(1)} KB`,
 );
-for (const f of files) console.log("  " + f.name);
+for (const f of files) console.log(`  ${f.name}`);

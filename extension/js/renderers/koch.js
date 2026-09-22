@@ -38,16 +38,12 @@ function flake(cx, cy, R, rot, depth, sides, th) {
     v.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
   }
   for (let i = 0; i < sides; i++) seg(v[i], v[(i + 1) % sides], depth, out, th);
-  return (
-    "polygon(evenodd," +
-    out
-      .map(
-        (p) =>
-          `${((p[0] / ctx.W) * 100).toFixed(2)}% ${((p[1] / ctx.H) * 100).toFixed(2)}%`,
-      )
-      .join(",") +
-    ")"
-  );
+  return `polygon(evenodd,${out
+    .map(
+      (p) =>
+        `${((p[0] / ctx.W) * 100).toFixed(2)}% ${((p[1] / ctx.H) * 100).toFixed(2)}%`,
+    )
+    .join(",")})`;
 }
 export default function koch() {
   const cs = shuffle([...ctx.POOL, ctx.P.accent]);

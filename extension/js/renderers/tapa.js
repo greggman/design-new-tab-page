@@ -29,7 +29,7 @@ const add = (parent, tag, attrs) => {
   return e;
 };
 const f1 = (v) => v.toFixed(1);
-const uid = () => "tp" + Math.random().toString(36).slice(2);
+const uid = () => `tp${Math.random().toString(36).slice(2)}`;
 
 // Pattern tiles. Each takes (p, t, C) — the <pattern>, the tile size, the colours — and returns the tile's
 // [w, h] (most are t×t).
@@ -75,7 +75,7 @@ const MOTIFS = {
         rr = i % 2 ? r : R;
       pts.push(`${f1(c + Math.cos(a) * rr)} ${f1(c + Math.sin(a) * rr)}`);
     }
-    add(p, "path", { d: "M" + pts.join("L") + "Z", fill: C.ink });
+    add(p, "path", { d: `M${pts.join("L")}Z`, fill: C.ink });
     add(p, "rect", {
       x: f1(c - t * 0.08),
       y: f1(c - t * 0.08),

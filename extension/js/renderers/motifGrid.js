@@ -104,7 +104,7 @@ const MOTIFS = {
           k / 24,
           y + Math.sin((k / 24) * Math.PI * 4) * amp,
         ]);
-      K.stroke("M" + pts.map((q) => K.p(...q)).join("L"), c[1], 0.07);
+      K.stroke(`M${pts.map((q) => K.p(...q)).join("L")}`, c[1], 0.07);
     }
   },
   orbit: (K, c) => {
@@ -214,7 +214,7 @@ export default function motifGrid() {
     svg = svgRoot();
   const defs = document.createElementNS(SVGNS, "defs");
   svg.appendChild(defs);
-  const uid = "mg" + Math.random().toString(36).slice(2);
+  const uid = `mg${Math.random().toString(36).slice(2)}`;
   // a small poster palette: the scheme's colours plus a pale one, all of them usable as a tile ground
   const pal = [...new Set([...fg, ink, mix(ground, ink, 0.08)])].filter(
     (c, i, a) => a.findIndex((q) => labDist(q, c) < 0.1) === i,
@@ -269,7 +269,7 @@ export default function motifGrid() {
         s,
         p: (u, v) => {
           const q = P(u, v);
-          return f1(q[0]) + " " + f1(q[1]);
+          return `${f1(q[0])} ${f1(q[1])}`;
         },
         disc: (u, v, r, col) => {
           const q = P(u, v);
@@ -347,7 +347,7 @@ export default function motifGrid() {
         poly: (pts, col) =>
           svg.node(
             "path",
-            { d: "M" + pts.map((q) => K.p(...q)).join("L") + "Z", fill: col },
+            { d: `M${pts.map((q) => K.p(...q)).join("L")}Z`, fill: col },
             g,
           ),
         path: (d, col) => svg.node("path", { d, fill: col }, g),

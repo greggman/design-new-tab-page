@@ -31,7 +31,7 @@ export default function isoBlocks() {
   const defs = document.createElementNS(SVGNS, "defs");
   svg.appendChild(defs);
   const cs = shuffle([...fg, ink]);
-  const uid = "ib" + Math.random().toString(36).slice(2);
+  const uid = `ib${Math.random().toString(36).slice(2)}`;
 
   // striped faces: one pattern per (colour, direction), made on demand
   const pats = new Map(),
@@ -90,12 +90,10 @@ export default function isoBlocks() {
           ? [cx + (p[0] - cx) * (1 - gap / a), cy + (p[1] - cy) * (1 - gap / a)]
           : p;
       const poly = (pts) =>
-        "M" +
-        pts
+        `M${pts
           .map(pull)
-          .map((p) => f1(p[0]) + " " + f1(p[1]))
-          .join("L") +
-        "Z";
+          .map((p) => `${f1(p[0])} ${f1(p[1])}`)
+          .join("L")}Z`;
       const paint = (d, col, deg) =>
         svg.node("path", { d, fill: chance(striped) ? stripe(col, deg) : col });
 
@@ -149,7 +147,7 @@ export default function isoBlocks() {
         cy + Math.sin((k * Math.PI) / 3) * r,
       ]);
       svg.node("path", {
-        d: "M" + pts.map((p) => f1(p[0]) + " " + f1(p[1])).join("L") + "Z",
+        d: `M${pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}Z`,
         fill: chance(0.5) ? stripe(col, pick([0, 60, 120])) : col,
         opacity: rand(0.85, 1),
       });

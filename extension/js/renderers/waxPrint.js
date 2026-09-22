@@ -146,7 +146,7 @@ function drawMedallion(g, x, y, R, D, shift, lw) {
           pts.push(`${f2(x + Math.cos(a) * rr)} ${f2(y + Math.sin(a) * rr)}`);
         }
         add(g, "path", {
-          d: "M" + pts.join("L") + "Z",
+          d: `M${pts.join("L")}Z`,
           fill: q.c1,
           stroke: D.key,
           "stroke-width": f2(lw * 0.6),
@@ -207,7 +207,7 @@ export default function waxPrint() {
   );
 
   // ground pattern: tiny rings or dots in a muted key colour
-  const id = "wx" + Math.random().toString(36).slice(2),
+  const id = `wx${Math.random().toString(36).slice(2)}`,
     pw = S * rand(0.02, 0.035),
     pc = mix(ground, key, 0.3);
   const pat = add(add(svg, "defs", {}), "pattern", {

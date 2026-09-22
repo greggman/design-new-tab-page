@@ -9,7 +9,7 @@ export default function molten() {
     f = (v) => (+v).toFixed(1);
   const scale = Math.min(ctx.W, ctx.H) * rand(0.3, 0.6),
     bf = rand(0.006, 0.018),
-    id = "mt" + uid++;
+    id = `mt${uid++}`;
   const filt = s.node("filter", {
     id,
     x: "-30%",

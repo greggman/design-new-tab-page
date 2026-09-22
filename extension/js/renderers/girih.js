@@ -26,7 +26,7 @@ function starPoly(n, inner) {
       `${(50 + rr * Math.cos(a) * 100).toFixed(1)}% ${(50 + rr * Math.sin(a) * 100).toFixed(1)}%`,
     );
   }
-  return "polygon(" + pts.join(",") + ")";
+  return `polygon(${pts.join(",")})`;
 }
 
 export default function girih() {

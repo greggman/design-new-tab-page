@@ -29,7 +29,7 @@ function blob(cx, cy, r, wob, n) {
     const m = mid(p[i], p[(i + 1) % n]);
     d += ` Q ${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`;
   }
-  return d + " Z";
+  return `${d} Z`;
 }
 export default function blobScribble() {
   // paint:false — the ground goes on as an opaque box so it also covers any setBg() treatment underneath

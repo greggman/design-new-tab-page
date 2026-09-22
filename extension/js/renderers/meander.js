@@ -41,17 +41,11 @@ const DOUBLE = { P: 6, H: 3, s: 0, m: "000012100330" };
 // Corner blocks (w × (H+1), outer-left → inner-right), minimum-turn Hamiltonian paths; then one step inward.
 // Frames only use the square block, w = H+1.
 const corner = (H, w) =>
-  (H === 2
-    ? "0".repeat(w - 1) + "1" + "2".repeat(w - 1) + "1" + "0".repeat(w - 1)
-    : "0".repeat(w - 1) +
-      "111" +
-      "2".repeat(w - 2) +
-      "3" +
-      "0".repeat(w - 3) +
-      "3" +
-      "2".repeat(w - 2) +
-      "111" +
-      "0".repeat(w - 1)) + "1";
+  `${
+    H === 2
+      ? `${"0".repeat(w - 1)}1${"2".repeat(w - 1)}1${"0".repeat(w - 1)}`
+      : `${"0".repeat(w - 1)}111${"2".repeat(w - 2)}3${"0".repeat(w - 3)}3${"2".repeat(w - 2)}111${"0".repeat(w - 1)}`
+  }1`;
 
 const STEP = [
   [1, 0],
@@ -260,10 +254,7 @@ export default function meander() {
     }
   for (const b of bands) {
     const pts = corners(b.pts, b.closed);
-    const d =
-      "M" +
-      pts.map((p) => `${f(p[0])} ${f(p[1])}`).join("L") +
-      (b.closed ? "Z" : "");
+    const d = `M${pts.map((p) => `${f(p[0])} ${f(p[1])}`).join("L")}${b.closed ? "Z" : ""}`;
     const delay =
       ((layout === "frames" ? b.idx : b.idx + b.sub * 0.5) / nIdx) * 0.8;
     const dir = b.idx % 2 ? -1 : 1,

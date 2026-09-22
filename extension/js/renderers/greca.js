@@ -28,7 +28,7 @@ import {
 // Every band is cut twice, a dark copy offset behind the light one, which is the shadow in a carved relief.
 
 const f1 = (v) => v.toFixed(1);
-const poly = (pts) => "M" + pts.map((p) => f1(p[0]) + " " + f1(p[1])).join("L");
+const poly = (pts) => `M${pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}`;
 
 // a staircase between two corners of a cell, as a polyline of n treads
 function stair(x, y, s, n, flip) {

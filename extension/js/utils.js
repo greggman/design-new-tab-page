@@ -191,7 +191,7 @@ export function hslToHex(h, s, l) {
     Math.round(255 * x)
       .toString(16)
       .padStart(2, "0");
-  return "#" + to(f(0)) + to(f(8)) + to(f(4));
+  return `#${to(f(0))}${to(f(8))}${to(f(4))}`;
 }
 export const hexToRgb = (h) => {
   h = h.replace("#", "");
@@ -203,11 +203,10 @@ export const hexToRgb = (h) => {
   return [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16));
 };
 export const mix = (a, b, t) =>
-  "#" +
-  hexToRgb(a)
+  `#${hexToRgb(a)
     .map((v, i) => Math.round(v + (hexToRgb(b)[i] - v) * t))
     .map((v) => v.toString(16).padStart(2, "0"))
-    .join("");
+    .join("")}`;
 export const lum = (hex) => {
   const [r, g, b] = hexToRgb(hex);
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
@@ -522,7 +521,7 @@ export function generatedPalette() {
     m = cfg[mood],
     dark = chance(prefersDark() ? DARK_LEAN : 0.45);
   return {
-    name: scheme.toUpperCase() + "·" + mood.toUpperCase(),
+    name: `${scheme.toUpperCase()}·${mood.toUpperCase()}`,
     bg: dark
       ? hslToHex(baseH + ri(-20, 20), rand(18, 35), rand(8, 14))
       : hslToHex(baseH + ri(-20, 20), rand(12, 28), rand(91, 96)),
@@ -614,7 +613,7 @@ export function oklchToHex(L, C, H) {
       .toString(16)
       .padStart(2, "0");
   const [r, g, b] = lin(lo);
-  return "#" + to(r) + to(g) + to(b);
+  return `#${to(r)}${to(g)}${to(b)}`;
 }
 
 // Inverse of hslToHex: returns [h(0-360), s(0-100), l(0-100)] for a hex color.
@@ -740,7 +739,7 @@ export function paletteFromBase(hex) {
     colors[0],
   );
   return {
-    name: "BASE·" + schemeName,
+    name: `BASE·${schemeName}`,
     bg: dark
       ? oklchToHex(rand(0.13, 0.19), clamp(sat * 0.4, 0.02, 0.08), bH)
       : oklchToHex(rand(0.93, 0.97), clamp(sat * 0.28, 0.008, 0.045), bH),
@@ -763,7 +762,7 @@ export function normalizeHex(v) {
       .split("")
       .map((c) => c + c)
       .join("");
-  return /^[0-9a-f]{6}$/i.test(h) ? "#" + h.toLowerCase() : null;
+  return /^[0-9a-f]{6}$/i.test(h) ? `#${h.toLowerCase()}` : null;
 }
 
 /* ---------- clip-path shapes ---------- */

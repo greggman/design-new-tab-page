@@ -594,7 +594,7 @@ export default function chladni() {
       for (const ch of chains) {
         const bp = bandPaths(1);
         pieces(ch, (s, c, e) => bp.add(0, s, c, e));
-        d += bp.d[0] + "Z";
+        d += `${bp.d[0]}Z`;
       }
       if (nb === 1) {
         // a small plate: its own stagger across the grid is the reveal
@@ -614,7 +614,7 @@ export default function chladni() {
         );
         if (!lineCol) return;
       }
-      const uid = "ch" + ((Math.random() * 1e9) | 0).toString(36);
+      const uid = `ch${((Math.random() * 1e9) | 0).toString(36)}`;
       const defs = nb > 1 ? mk("defs", {}, parent) : null;
       if (nb > 1) mk("path", { id: uid, d, "fill-rule": "evenodd" }, defs);
       for (let b = 0; b < nb && nb > 1; b++) {
@@ -633,7 +633,7 @@ export default function chladni() {
         );
         const use = mk(
           "use",
-          { href: "#" + uid, fill: fillCol, "clip-path": `url(#${uid}b${b})` },
+          { href: `#${uid}`, fill: fillCol, "clip-path": `url(#${uid}b${b})` },
           parent,
         );
         fade(use, delay(b), 0.6);
@@ -859,7 +859,7 @@ export default function chladni() {
       const delay0 = (r + c) * 0.07 * Math.min(1, 10 / (rows + cols));
       const g = mk("g", {}, svg);
       // plate fill and frame: the plate square is also the clip for grains and line caps
-      const uid = "cp" + ((Math.random() * 1e9) | 0).toString(36);
+      const uid = `cp${((Math.random() * 1e9) | 0).toString(36)}`;
       const cp = mk("clipPath", { id: uid }, mk("defs", {}, g));
       mk(
         "rect",

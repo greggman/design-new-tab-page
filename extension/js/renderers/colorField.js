@@ -27,10 +27,10 @@ export default function colorField() {
     const layer = (grow, blur, op) =>
       el(
         {
-          left: x - grow + "px",
-          top: p - grow + "px",
-          width: w + grow * 2 + "px",
-          height: h + grow * 2 + "px",
+          left: `${x - grow}px`,
+          top: `${p - grow}px`,
+          width: `${w + grow * 2}px`,
+          height: `${h + grow * 2}px`,
           background: c,
           filter: `blur(${blur.toFixed(1)}px)`,
           opacity: op,

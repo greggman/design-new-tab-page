@@ -23,10 +23,10 @@ export default function bokeh() {
       col = pick(cs);
     el(
       {
-        left: x + "px",
-        top: y + "px",
-        width: d + "px",
-        height: d + "px",
+        left: `${x}px`,
+        top: `${y}px`,
+        width: `${d}px`,
+        height: `${d}px`,
         borderRadius: "50%",
         background: chance(0.55)
           ? `radial-gradient(circle, ${col} 0%, ${col} 52%, transparent 72%)`

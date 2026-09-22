@@ -18,10 +18,10 @@ export default function tieDye() {
   });
   el(
     {
-      left: fx + "px",
-      top: fy + "px",
-      width: span + "px",
-      height: span + "px",
+      left: `${fx}px`,
+      top: `${fy}px`,
+      width: `${span}px`,
+      height: `${span}px`,
       borderRadius: "50%",
       background: `conic-gradient(from ${rand(0, 360)}deg, ${stops.join(",")})`,
       filter: `blur(${ctx.S * 0.022}px)`,
@@ -35,10 +35,10 @@ export default function tieDye() {
     const rr = (span * 0.5 * (i + 1)) / (turns * arms);
     el(
       {
-        left: fx + "px",
-        top: fy + "px",
-        width: rr * 2 + "px",
-        height: rr * 2 + "px",
+        left: `${fx}px`,
+        top: `${fy}px`,
+        width: `${rr * 2}px`,
+        height: `${rr * 2}px`,
         borderRadius: "50%",
         border: `${ctx.S * rand(0.04, 0.01)}px solid ${mix(cs[i % cs.length], ctx.P.bg, 0.35)}`,
         opacity: 0.35,

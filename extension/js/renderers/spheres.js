@@ -20,10 +20,10 @@ export default function spheres() {
       ly = rand(24, 38);
     el(
       {
-        left: s.x + "px",
-        top: s.y + s.d * 0.42 + "px",
-        width: s.d * 0.9 + "px",
-        height: s.d * 0.26 + "px",
+        left: `${s.x}px`,
+        top: `${s.y + s.d * 0.42}px`,
+        width: `${s.d * 0.9}px`,
+        height: `${s.d * 0.26}px`,
         background: "rgba(0,0,0,.28)",
         borderRadius: "50%",
         filter: `blur(${s.d * 0.05}px)`,
@@ -34,10 +34,10 @@ export default function spheres() {
     );
     el(
       {
-        left: s.x + "px",
-        top: s.y + "px",
-        width: s.d + "px",
-        height: s.d + "px",
+        left: `${s.x}px`,
+        top: `${s.y}px`,
+        width: `${s.d}px`,
+        height: `${s.d}px`,
         borderRadius: "50%",
         background: `radial-gradient(circle at ${lx}% ${ly}%, ${hi}, ${s.c} 46%, ${sh} 100%)`,
         zIndex: 2,

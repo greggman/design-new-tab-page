@@ -857,8 +857,8 @@ export function svgRoot() {
     position: "absolute",
     left: "0px",
     top: "0px",
-    width: ctx.W + "px",
-    height: ctx.H + "px",
+    width: `${ctx.W}px`,
+    height: `${ctx.H}px`,
     overflow: "visible",
   });
   ctx.root.appendChild(s);
@@ -924,12 +924,12 @@ export function box({
 }) {
   return el(
     {
-      left: x + "px",
-      top: y + "px",
-      width: w + "px",
-      height: h + "px",
+      left: `${x}px`,
+      top: `${y}px`,
+      width: `${w}px`,
+      height: `${h}px`,
       background: color || "transparent",
-      borderRadius: typeof radius === "number" ? radius + "px" : radius,
+      borderRadius: typeof radius === "number" ? `${radius}px` : radius,
       opacity,
       mixBlendMode: blend || "normal",
       zIndex: z,
@@ -946,10 +946,10 @@ export const ring = ({ x, y, d, w, color, z = 1 }) =>
 export const wedge = ({ x, y, r, color, start = 0, sweep = 90, z = 1 }) =>
   el(
     {
-      left: x + "px",
-      top: y + "px",
-      width: r * 2 + "px",
-      height: r * 2 + "px",
+      left: `${x}px`,
+      top: `${y}px`,
+      width: `${r * 2}px`,
+      height: `${r * 2}px`,
       borderRadius: "50%",
       zIndex: z,
       background: `conic-gradient(from ${start}deg, ${color} 0 ${sweep}deg, transparent ${sweep}deg)`,
@@ -960,10 +960,10 @@ export const wedge = ({ x, y, r, color, start = 0, sweep = 90, z = 1 }) =>
 export const halfDisc = ({ x, y, r, color, rot = 0, z = 1 }) =>
   el(
     {
-      left: x + "px",
-      top: y + "px",
-      width: r * 2 + "px",
-      height: r + "px",
+      left: `${x}px`,
+      top: `${y}px`,
+      width: `${r * 2}px`,
+      height: `${r}px`,
       background: color,
       borderRadius: `${r}px ${r}px 0 0`,
       zIndex: z,
@@ -976,10 +976,10 @@ export const line = ({ x, y, len, rot, thick, color, z = 2 }) =>
 export const stripe = ({ x, y, w, h, rot, color, lw, gap }) =>
   el(
     {
-      left: x + "px",
-      top: y + "px",
-      width: w + "px",
-      height: h + "px",
+      left: `${x}px`,
+      top: `${y}px`,
+      width: `${w}px`,
+      height: `${h}px`,
       background: `repeating-linear-gradient(90deg, ${color} 0 ${lw}px, transparent ${lw}px ${lw + gap}px)`,
     },
     `translate(-50%,-50%) rotate(${rot}deg) scale(.85)`,
@@ -1007,10 +1007,10 @@ export function rings({ x, y, r, colors, rw = null, square = false }) {
   const B = rot ? R * Math.SQRT2 : R;
   svg.setAttribute("viewBox", `${x - B} ${y - B} ${B * 2} ${B * 2}`);
   Object.assign(svg.style, {
-    left: x - B + "px",
-    top: y - B + "px",
-    width: B * 2 + "px",
-    height: B * 2 + "px",
+    left: `${x - B}px`,
+    top: `${y - B}px`,
+    width: `${B * 2}px`,
+    height: `${B * 2}px`,
     zIndex: 1,
   });
   const g0 = rot
@@ -1154,8 +1154,8 @@ export const bgFull = (style) =>
     {
       left: 0,
       top: 0,
-      width: ctx.W + "px",
-      height: ctx.H + "px",
+      width: `${ctx.W}px`,
+      height: `${ctx.H}px`,
       zIndex: -5,
       ...style,
     },
@@ -1296,10 +1296,10 @@ export function rawCornerArc(px, py, R, color, corner, z) {
   ][corner];
   el(
     {
-      left: lt[0] + "px",
-      top: lt[1] + "px",
-      width: R + "px",
-      height: R + "px",
+      left: `${lt[0]}px`,
+      top: `${lt[1]}px`,
+      width: `${R}px`,
+      height: `${R}px`,
       background: color,
       borderRadius: br,
       zIndex: z || 0,

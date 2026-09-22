@@ -49,10 +49,10 @@ export default function radar() {
     d = maxR * 2;
   el(
     {
-      left: cx + "px",
-      top: cy + "px",
-      width: d + "px",
-      height: d + "px",
+      left: `${cx}px`,
+      top: `${cy}px`,
+      width: `${d}px`,
+      height: `${d}px`,
       borderRadius: "50%",
       background: `conic-gradient(from ${a0.toFixed(1)}deg, ${col} 0deg, transparent 70deg)`,
       opacity: 0.4,

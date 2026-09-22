@@ -24,10 +24,10 @@ export default function chromeRings() {
     const grad = `conic-gradient(from ${rand(0, 360).toFixed(1)}deg, ${dark}, ${light}, ${midc}, ${dark}, ${light}, ${midc}, ${dark})`;
     el(
       {
-        left: cx + "px",
-        top: cy + "px",
-        width: r * 2 + "px",
-        height: r * 2 + "px",
+        left: `${cx}px`,
+        top: `${cy}px`,
+        width: `${r * 2}px`,
+        height: `${r * 2}px`,
         borderRadius: "50%",
         background: grad,
         boxShadow: `inset 0 ${r * 0.06}px ${r * 0.12}px rgba(255,255,255,.35), inset 0 -${r * 0.06}px ${r * 0.12}px rgba(0,0,0,.4)`,

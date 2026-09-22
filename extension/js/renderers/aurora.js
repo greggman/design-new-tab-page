@@ -12,10 +12,10 @@ export default function aurora() {
       col = cs[i % cs.length];
     el(
       {
-        left: x + "px",
-        top: y + "px",
-        width: d + "px",
-        height: d + "px",
+        left: `${x}px`,
+        top: `${y}px`,
+        width: `${d}px`,
+        height: `${d}px`,
         borderRadius: "50%",
         background: `radial-gradient(circle, ${col} 0%, transparent 70%)`,
         filter: `blur(${ctx.S * rand(0.03, 0.07)}px)`,

@@ -47,10 +47,10 @@ export default function starFlare() {
   const g = ctx.S * rand(0.18, 0.32);
   el(
     {
-      left: fx + "px",
-      top: fy + "px",
-      width: g + "px",
-      height: g + "px",
+      left: `${fx}px`,
+      top: `${fy}px`,
+      width: `${g}px`,
+      height: `${g}px`,
       borderRadius: "50%",
       background: `radial-gradient(circle, ${mix(acc, "#ffffff", 0.4)} 0%, transparent 65%)`,
       mixBlendMode: "screen",

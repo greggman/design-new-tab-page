@@ -23,10 +23,10 @@ function field(x, y, w, h, size, a, b, dir, rot, extra) {
   const T = rot ? `rotate(${rot}deg)` : "scale(1)";
   el(
     {
-      left: x + "px",
-      top: y + "px",
-      width: w + "px",
-      height: h + "px",
+      left: `${x}px`,
+      top: `${y}px`,
+      width: `${w}px`,
+      height: `${h}px`,
       backgroundColor: b,
       backgroundImage: img(a, b, dir),
       backgroundSize: `${size}px ${size}px`,

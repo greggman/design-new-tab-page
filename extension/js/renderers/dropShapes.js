@@ -40,10 +40,10 @@ export default function dropShapes() {
       () => {
         el(
           {
-            left: x + "px",
-            top: y + "px",
-            width: size + "px",
-            height: size + "px",
+            left: `${x}px`,
+            top: `${y}px`,
+            width: `${size}px`,
+            height: `${size}px`,
             background: col,
             clipPath: clip,
             borderRadius: radius,

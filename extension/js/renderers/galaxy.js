@@ -54,10 +54,10 @@ export default function galaxy() {
   const g = ctx.S * rand(0.2, 0.34);
   el(
     {
-      left: cx + "px",
-      top: cy + "px",
-      width: g + "px",
-      height: g + "px",
+      left: `${cx}px`,
+      top: `${cy}px`,
+      width: `${g}px`,
+      height: `${g}px`,
       borderRadius: "50%",
       background: `radial-gradient(circle, ${mix(ctx.P.accent, "#ffffff", 0.4)} 0%, transparent 62%)`,
       mixBlendMode: "screen",

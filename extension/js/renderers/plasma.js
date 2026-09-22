@@ -29,10 +29,10 @@ export default function plasma() {
       col = mix(cs[i % cs.length], "#ffffff", 0.12);
     el(
       {
-        left: x + "px",
-        top: y + "px",
-        width: d + "px",
-        height: d + "px",
+        left: `${x}px`,
+        top: `${y}px`,
+        width: `${d}px`,
+        height: `${d}px`,
         borderRadius: "50%",
         background: `radial-gradient(circle, ${col} 0%, transparent 66%)`,
         filter: `blur(${ctx.S * rand(0.02, 0.05)}px)`,

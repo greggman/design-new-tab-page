@@ -16,10 +16,10 @@ function frame(cx, cy, w, h, rot, col, base) {
   const bw = () => (base * rand(0.4, 1.7)).toFixed(1) + "px";
   el(
     {
-      left: cx + "px",
-      top: cy + "px",
-      width: w + "px",
-      height: h + "px",
+      left: `${cx}px`,
+      top: `${cy}px`,
+      width: `${w}px`,
+      height: `${h}px`,
       boxSizing: "border-box",
       background: "transparent",
       borderStyle: "solid",
@@ -28,7 +28,7 @@ function frame(cx, cy, w, h, rot, col, base) {
       borderRightWidth: bw(),
       borderBottomWidth: bw(),
       borderLeftWidth: bw(),
-      borderRadius: (Math.min(w, h) * rand(0.2, 0.5)).toFixed(1) + "px",
+      borderRadius: `${(Math.min(w, h) * rand(0.2, 0.5)).toFixed(1)}px`,
     },
     `translate(-50%,-50%) rotate(${rot}deg) scale(.85)`,
     `translate(-50%,-50%) rotate(${rot}deg)`,
@@ -54,7 +54,7 @@ export default function retroFrames() {
         w: w * rand(0.3, 0.6),
         h: h * rand(0.3, 0.6),
         color: col,
-        radius: (Math.min(w, h) * rand(0.1, 0.4)).toFixed(1) + "px",
+        radius: `${(Math.min(w, h) * rand(0.1, 0.4)).toFixed(1)}px`,
         rot,
       }); // solid accent
   });

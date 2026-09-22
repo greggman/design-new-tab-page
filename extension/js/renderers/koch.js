@@ -67,8 +67,8 @@ export default function koch() {
       {
         left: "0px",
         top: "0px",
-        width: ctx.W + "px",
-        height: ctx.H + "px",
+        width: `${ctx.W}px`,
+        height: `${ctx.H}px`,
         background: col,
         clipPath: flake(cx, cy, R, rot, depth, sides, th),
         zIndex: 2,
@@ -81,8 +81,8 @@ export default function koch() {
         {
           left: "0px",
           top: "0px",
-          width: ctx.W + "px",
-          height: ctx.H + "px",
+          width: `${ctx.W}px`,
+          height: `${ctx.H}px`,
           background: mix(col, ctx.P.bg, 0.45),
           clipPath: flake(cx, cy, R * 0.6, rot, depth, sides, th),
           zIndex: 3,

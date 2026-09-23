@@ -1,7 +1,6 @@
 import {
   ctx,
   rand,
-  ri,
   pick,
   chance,
   shuffle,
@@ -328,40 +327,6 @@ function ceplok(svg, P) {
   });
 }
 
-// Wax crackle: short jagged veins, occasionally branching, drawn as one path over everything.
-function crackle(svg, P) {
-  const {W, H, S} = ctx;
-  const n = Math.round(((W * H) / (S * S)) * rand(40, 90));
-  let d = '';
-  const vein = (x, y, a, segs) => {
-    d += `M${f2(x)} ${f2(y)}`;
-    for (let s = 0; s < segs; s++) {
-      a += rand(-0.7, 0.7);
-      const l = S * rand(0.006, 0.02);
-      x += Math.cos(a) * l;
-      y += Math.sin(a) * l;
-      d += `L${f2(x)} ${f2(y)}`;
-      if (chance(0.08)) {
-        vein(x, y, a + pick([-1, 1]) * rand(0.6, 1.2), ri(2, 5));
-        d += `M${f2(x)} ${f2(y)}`;
-      }
-    }
-  };
-  for (let i = 0; i < n; i++)
-    vein(rand(0, W), rand(0, H), rand(0, Math.PI * 2), ri(5, 14));
-  fade(
-    add(svg, 'path', {
-      d,
-      fill: 'none',
-      stroke: P.crack,
-      'stroke-width': f2(Math.max(0.6, S * 0.0011)),
-      'stroke-linejoin': 'round',
-      opacity: rand(0.35, 0.55),
-    }),
-    1.1,
-  );
-}
-
 export default function batik() {
   const {ground, fg, ink} = groundScheme();
   const svg = svgRoot();
@@ -405,7 +370,4 @@ export default function batik() {
       ['ceplok', 1],
     ])
   ](svg, P);
-  // the dye that seeped into the cracks is the ground colour: it shows across wax lines and fills, vanishes on the ground
-  P.crack = ground;
-  crackle(svg, P);
 }

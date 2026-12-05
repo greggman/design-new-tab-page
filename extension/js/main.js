@@ -170,6 +170,57 @@ const COVERERS = new Set([
   'Greca',
   'DMaze',
 ]);
+const storage = globalThis.browser?.storage ?? globalThis.chrome?.storage; // Firefox: browser.* is promise-based
+const store = storage?.sync ?? storage?.local; // the area the popup writes to
+
+// ---------------------------------------------------------------------------------------------------
+// Which renderer comes next: a shuffle bag, not an independent roll.
+//
+// Rolling the weights fresh every tab is memoryless, and with ~190 renderers that means long droughts and
+// same-day repeats — a renderer can sit unseen for weeks while another turns up three times in an afternoon.
+// A bag fixes the coverage: it holds every renderer, each tab takes one out, and the bag refills only once
+// it is empty, so you see all of them within one cycle and never twice inside it.
+//
+// Weights still steer the ORDER within a cycle — the pick from what's left is weighted, so heavier
+// renderers tend to come early — but over a full cycle every renderer shows exactly once.
+//
+// The bag lives in extension storage (so it survives across tabs and restarts) and falls back to
+// localStorage for the plain-page preview, where there is no extension storage.
+const BAG_KEY = 'rendererBag';
+const bagStore = storage?.local ?? null;
+
+async function loadBag() {
+  try {
+    if (bagStore) return (await bagStore.get(BAG_KEY))[BAG_KEY] ?? null;
+    const raw = globalThis.localStorage?.getItem(BAG_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null; // storage unavailable — a fresh bag each load is still better than nothing
+  }
+}
+
+function saveBag(names) {
+  try {
+    if (bagStore) return void bagStore.set({[BAG_KEY]: names});
+    globalThis.localStorage?.setItem(BAG_KEY, JSON.stringify(names));
+  } catch {
+    /* storage full or blocked — the bag just won't carry to the next tab */
+  }
+}
+
+// Names still in this cycle. Unknown names (a renderer renamed or removed since the bag was filled) are
+// dropped on load, and a refill picks up anything added since.
+let bag = (await loadBag())?.filter(n => SYSTEMS.some(s => s[0] === n)) ?? null;
+
+function takeFromBag() {
+  if (!bag?.length) bag = SYSTEMS.map(s => s[0]);
+  const left = bag.map(n => SYSTEMS.find(s => s[0] === n)).filter(Boolean);
+  const sys = wpick(left.map(e => [e, e[2]]));
+  bag = bag.filter(n => n !== sys[0]);
+  saveBag(bag);
+  return sys;
+}
+
 function compose(rendererName) {
   // Pick the renderer FIRST, at its true weight — so nothing is gated behind the background roll. Then
   // choose a background: a coverer fills the canvas edge-to-edge, so it gets a plain fill (a patterned
@@ -177,7 +228,7 @@ function compose(rendererName) {
   const forced = (rendererName ?? '').toLowerCase();
   const sys =
     (forced && SYSTEMS.find(s => s[0].toLowerCase() === forced)) ||
-    wpick(SYSTEMS.map(e => [e, e[2]]));
+    takeFromBag();
   setBg(COVERERS.has(sys[0]));
   const base = ctx.root.querySelectorAll('.piece').length;
   safe(sys[1]);
@@ -439,8 +490,6 @@ addEventListener('resize', () => {
 
 // In the extension, load the popup-chosen base color before the first render (unless a URL param
 // already set one), and live-update if the user changes it in the popup while a new tab is open.
-const storage = globalThis.browser?.storage ?? globalThis.chrome?.storage; // Firefox: browser.* is promise-based
-const store = storage?.sync ?? storage?.local; // must match the area the popup writes to
 if (store && !urlBase) {
   try {
     const {basecolor} = await store.get('basecolor');

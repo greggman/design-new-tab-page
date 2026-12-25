@@ -323,8 +323,38 @@ function generateSingle(rendererName) {
   );
 }
 
-// ?w / ?h / ?count mode: generate `count` fixed-size inline-block tiles that wrap and scroll.
-function generateTiles(w, h, count, rendererName) {
+// Links to every page of ?all mode ("1-50  51-100  …"), `count` renderers to a page. The other URL params carry
+// over, so size and base color survive paging.
+function pageLinks(first, count) {
+  const nav = document.createElement('nav');
+  Object.assign(nav.style, {
+    flex: '0 0 100%', // a row of its own among the wrapping tiles
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '6px 16px',
+    font: '13px ui-monospace, Menlo, monospace',
+  });
+  for (let start = 1; start <= SYSTEMS.length; start += count) {
+    const a = document.createElement('a');
+    const q = new URLSearchParams(params);
+    q.set('first', start);
+    q.set('count', count);
+    a.href = `?${q}`;
+    a.textContent = `${start}-${Math.min(start + count - 1, SYSTEMS.length)}`;
+    const current = start === first;
+    a.style.color = current ? '#fff' : '#8ab4f8';
+    if (current) {
+      a.style.textDecoration = 'none';
+      a.setAttribute('aria-current', 'page');
+    }
+    nav.append(a);
+  }
+  return nav;
+}
+
+// ?w / ?h / ?count mode: generate `count` fixed-size inline-block tiles that wrap and scroll. With `names`, tile i
+// uses renderer names[i]; otherwise they all use `rendererName` (or a random one each).
+function generateTiles(w, h, count, rendererName, names) {
   ctx.rot = 0;
   const stage = ctx.stage;
   stage.replaceChildren();
@@ -351,12 +381,7 @@ function generateTiles(w, h, count, rendererName) {
       flex: '0 0 auto',
       isolation: 'isolate',
     });
-    const name = renderDesign(
-      tile,
-      w,
-      h,
-      rendererName === 'all' ? SYSTEMS[i][0] : rendererName,
-    );
+    const name = renderDesign(tile, w, h, names ? names[i] : rendererName);
     tile.title = `${name} · ${ctx.P.name}`;
     a.append(tile);
     a.href = `?renderer=${encodeURIComponent(name)}`;
@@ -467,10 +492,21 @@ export function generate() {
   const hasH = Number.isFinite(h);
   if (!hasW) w = hasH ? h : 300;
   if (!hasH) h = hasW ? w : 300;
-  let count = all !== null ? SYSTEMS.length : parseInt(countRaw, 10);
-  if (!Number.isFinite(count) || count < 1) count = 1;
+  let count = parseInt(countRaw, 10);
+  if (!Number.isFinite(count) || count < 1) count = all != null ? 50 : 1;
   count = Math.min(count, 1000);
-  generateTiles(w, h, count, all !== null ? 'all' : rendererName);
+  if (all == null) {
+    generateTiles(w, h, count, rendererName);
+    return;
+  }
+  // ?all: one tile per renderer, a page at a time — `count` of them starting at the `first`th (1-based)
+  let first = parseInt(params.get('first'), 10);
+  if (!Number.isFinite(first)) first = 1;
+  first = Math.min(Math.max(first, 1), SYSTEMS.length);
+  const names = SYSTEMS.slice(first - 1, first - 1 + count).map(s => s[0]);
+  generateTiles(w, h, names.length, null, names);
+  ctx.stage.prepend(pageLinks(first, count));
+  ctx.stage.append(pageLinks(first, count));
 }
 
 // wire UI

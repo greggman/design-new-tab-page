@@ -31,6 +31,7 @@ const NO_ROTATE = new Set([
   'Perspective grid',
   'Waveform',
   'Paper layers',
+  'Seigaiha',
   'Botanical',
   'Ziggurat',
   'Escher steps',

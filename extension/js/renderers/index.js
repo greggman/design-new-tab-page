@@ -12,6 +12,7 @@ import snowflake from './snowflake.js';
 import isoBlocks from './isoBlocks.js';
 import shapeTiles from './shapeTiles.js';
 import leaves from './leaves.js';
+import circleBlocks from './circleBlocks.js';
 import longShadow from './longShadow.js';
 import dotsAndBars from './dotsAndBars.js';
 import motifGrid from './motifGrid.js';
@@ -386,5 +387,6 @@ export const SYSTEMS = [
   ['Greca', greca, 0.5],
   ['DMaze', dMaze, 0.5],
   ['Leaves', leaves, 0.5],
+  ['Circle blocks', circleBlocks, 0.5],
 ];
 export default SYSTEMS;

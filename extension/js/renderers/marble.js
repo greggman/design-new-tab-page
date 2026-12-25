@@ -14,7 +14,7 @@ import {
 // That displacement is the whole thing. The vein network is defined ONCE, then each fragment clips it to a
 // crack polygon and rotates the copy inside that clip a degree or two about the fragment's own centre. The
 // outline stays put while the veins inside jog, so every seam breaks the pattern. Blurred blobs — what this
-// used to draw — read as lens bokeh, which bokeh.js, plasma.js and aurora.js already cover; marble reads
+// used to draw — read as lens bokeh, which bokeh.js already covers; marble reads
 // because of sharp discontinuity, not softness.
 //
 // Only the veins go in the reusable group. The body and its cloudiness are painted once underneath: they'd

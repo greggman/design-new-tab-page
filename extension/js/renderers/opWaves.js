@@ -1,10 +1,16 @@
-import {ctx, rand, shuffle, circle, mix, chance} from '../utils.js';
+import {ctx, rand, shuffle, circle, labDist, chance} from '../utils.js';
 // Op waves: concentric bands whose widths swell and shrink by a sine of the radius, so a flat target
 // appears to pulse and bulge. Bridget-Riley op-art rendered as a hypnotic rave-floor ring pattern.
 export default function opWaves() {
   const cs = shuffle([ctx.P.accent, ...ctx.POOL]);
   const a = cs[0];
-  const b = cs[1] || mix(a, ctx.P.bg, 0.5);
+  // The accent is often in the pool as well, so the next color along can be the same one, which draws a blank
+  // canvas. Take the first that stands apart from `a`, or failing that whatever is furthest from it.
+  const others = [...cs.slice(1), ctx.P.bg, ctx.P.ink];
+  const apart = c => labDist(a, c);
+  const b =
+    others.find(c => apart(c) >= 0.15) ??
+    others.reduce((best, c) => (apart(c) > apart(best) ? c : best));
   const cx = ctx.W / 2 + (chance(0.5) ? rand(-0.2, 0.2) * ctx.W : 0);
   const cy = ctx.H / 2 + (chance(0.5) ? rand(-0.2, 0.2) * ctx.H : 0);
   const maxR =

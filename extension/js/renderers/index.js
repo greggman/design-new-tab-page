@@ -29,18 +29,13 @@ import {
 import concentricCircles from './concentricCircles.js';
 import concentricSquares from './concentricSquares.js';
 import sunburst from './sunburst.js';
-import pieWheel from './pieWheel.js';
 import tessellation from './tessellation.js';
-import overlap from './overlap.js';
 import nestedPolys from './nestedPolys.js';
-import arcStacks from './arcStacks.js';
 import circlePack from './circlePack.js';
 import swissBands from './swissBands.js';
-import diagonalField from './diagonalField.js';
 import triangleRows from './triangleRows.js';
 import spiral from './spiral.js';
 import scallopGrid from './scallopGrid.js';
-import orbit from './orbit.js';
 import phyllotaxis from './phyllotaxis.js';
 import isometric from './isometric.js';
 import mondrian from './mondrian.js';
@@ -48,52 +43,37 @@ import pinwheel from './pinwheel.js';
 import waveGrid from './waveGrid.js';
 import cornerArcs from './cornerArcs.js';
 import brickWall from './brickWall.js';
-import crossHatch from './crossHatch.js';
 import truchet from './truchet.js';
 import halftone from './halftone.js';
 import albers from './albers.js';
 import bauhaus from './bauhaus.js';
 import eclipse from './eclipse.js';
-import sunrise from './sunrise.js';
 import chevronRows from './chevronRows.js';
 import plusField from './plusField.js';
 import bullseyeGrid from './bullseyeGrid.js';
-import radialBars from './radialBars.js';
 import moireRings from './moireRings.js';
 import columnStripes from './columnStripes.js';
 import rotatingSquares from './rotatingSquares.js';
-import confetti from './confetti.js';
 import tangram from './tangram.js';
-import nestedFrames from './nestedFrames.js';
 import quarterFan from './quarterFan.js';
-import constellation from './constellation.js';
 import windmillTiles from './windmillTiles.js';
-import ripple from './ripple.js';
-import aurora from './aurora.js';
 import seigaiha from './seigaiha.js';
 import colorField from './colorField.js';
 import contourLines from './contourLines.js';
-import polkaDots from './polkaDots.js';
 import plaid from './plaid.js';
 import weave from './weave.js';
 import terrazzo from './terrazzo.js';
 import memphis from './memphis.js';
-import mountains from './mountains.js';
 import arcTiles from './arcTiles.js';
 import checkerboard from './checkerboard.js';
 import checkerWarp from './checkerWarp.js';
-import goldenSpiral from './goldenSpiral.js';
 import rosette from './rosette.js';
 import stainedGlass from './stainedGlass.js';
-import starfield from './starfield.js';
-import nestedChevrons from './nestedChevrons.js';
-import gradientGrid from './gradientGrid.js';
 import maze from './maze.js';
 import shards from './shards.js';
 import argyle from './argyle.js';
 import warpBands from './warpBands.js';
 import perspectiveGrid from './perspectiveGrid.js';
-import wireframeTunnel from './wireframeTunnel.js';
 import lissajous from './lissajous.js';
 import spirograph from './spirograph.js';
 import glitch from './glitch.js';
@@ -103,9 +83,7 @@ import barcode from './barcode.js';
 import kaleidoscope from './kaleidoscope.js';
 import opWaves from './opWaves.js';
 import hypnoRays from './hypnoRays.js';
-import plasma from './plasma.js';
 import dotSphere from './dotSphere.js';
-import starFlare from './starFlare.js';
 import chromeRings from './chromeRings.js';
 import zoomLines from './zoomLines.js';
 import suprematism from './suprematism.js';
@@ -113,7 +91,6 @@ import flowField from './flowField.js';
 import quilt from './quilt.js';
 import interference from './interference.js';
 import isoCity from './isoCity.js';
-import crossStitch from './crossStitch.js';
 import warpGrid from './warpGrid.js';
 import mosaic from './mosaic.js';
 import spectrumRings from './spectrumRings.js';
@@ -121,12 +98,9 @@ import galaxy from './galaxy.js';
 import hatchCells from './hatchCells.js';
 import dither from './dither.js';
 import lowPoly from './lowPoly.js';
-import lattice from './lattice.js';
 import bokeh from './bokeh.js';
 import stipple from './stipple.js';
 import gears from './gears.js';
-import radar from './radar.js';
-import blueprint from './blueprint.js';
 import dazzle from './dazzle.js';
 import mudcloth from './mudcloth.js';
 import bubbles from './bubbles.js';
@@ -139,7 +113,6 @@ import penrose from './penrose.js';
 import girih from './girih.js';
 import sierpinski from './sierpinski.js';
 import hilbert from './hilbert.js';
-import impossible from './impossible.js';
 import anamorph from './anamorph.js';
 import tieDye from './tieDye.js';
 import marble from './marble.js';
@@ -154,10 +127,8 @@ import pixelSprite from './pixelSprite.js';
 import atomic from './atomic.js';
 import coinStacks from './coinStacks.js';
 import perspectiveTunnel from './perspectiveTunnel.js';
-import dropShapes from './dropShapes.js';
 import koch from './koch.js';
 import spheres from './spheres.js';
-import squiggle from './squiggle.js';
 import retroArcs from './retroArcs.js';
 import artDeco from './artDeco.js';
 import doodleGrid from './doodleGrid.js';
@@ -201,18 +172,13 @@ export const SYSTEMS = [
   ['Concentric', concentricCircles, 0.25],
   ['Concentric squares', concentricSquares, 0.25],
   ['Sunburst', sunburst, 0.45],
-  ['Pie wheel', pieWheel, 0.4],
   ['Tessellation', tessellation, 0.4],
-  ['Overlap', overlap, 0.2],
   ['Nested polygons', nestedPolys, 0.35],
-  ['Arc stacks', arcStacks, 0.4],
   ['Circle packing', circlePack, 0.45],
   ['Swiss bands', swissBands, 0.3],
-  ['Diagonal field', diagonalField, 0.3],
   ['Triangle rows', triangleRows, 0.4],
   ['Spiral', spiral, 0.35],
   ['Scallop grid', scallopGrid, 0.4],
-  ['Orbit', orbit, 0.4],
   ['Phyllotaxis', phyllotaxis, 0.4],
   ['Isometric', isometric, 0.45],
   ['Mondrian', mondrian, 0.4],
@@ -220,52 +186,37 @@ export const SYSTEMS = [
   ['Wave grid', waveGrid, 0.45],
   ['Corner arcs', cornerArcs, 0.4],
   ['Brick wall', brickWall, 0.4],
-  ['Cross-hatch', crossHatch, 0.2],
   ['Truchet', truchet, 0.45],
   ['Halftone', halftone, 0.45],
   ['Homage', albers, 0.3],
   ['Bauhaus', bauhaus, 0.3],
   ['Eclipse', eclipse, 0.25],
-  ['Sunrise', sunrise, 0.4],
   ['Chevron rows', chevronRows, 0.45],
   ['Plus field', plusField, 0.5],
   ['Bullseye grid', bullseyeGrid, 0.45],
-  ['Radial bars', radialBars, 0.4],
   ['Moiré rings', moireRings, 0.3],
   ['Column stripes', columnStripes, 0.45],
   ['Rotating squares', rotatingSquares, 0.5],
-  ['Confetti', confetti, 0.3],
   ['Tangram', tangram, 0.45],
-  ['Nested frames', nestedFrames, 0.3],
   ['Quarter fan', quarterFan, 0.4],
-  ['Constellation', constellation, 0.25],
   ['Windmill tiles', windmillTiles, 0.5],
-  ['Ripple', ripple, 0.45],
-  ['Aurora', aurora, 0.3],
   ['Seigaiha', seigaiha, 0.45],
   ['Color field', colorField, 0.3],
   ['Contour lines', contourLines, 0.35],
-  ['Polka dots', polkaDots, 0.4],
   ['Plaid', plaid, 0.35],
   ['Basketweave', weave, 0.45],
   ['Terrazzo', terrazzo, 0.4],
   ['Memphis', memphis, 0.4],
-  ['Mountains', mountains, 0.4],
   ['Arc tiles', arcTiles, 0.5],
   ['Checkerboard', checkerboard, 0.5],
   ['Warped checker', checkerWarp, 0.5],
-  ['Golden spiral', goldenSpiral, 0.3],
   ['Rosette', rosette, 0.35],
   ['Stained glass', stainedGlass, 0.5],
-  ['Starfield', starfield, 0.3],
-  ['Nested chevrons', nestedChevrons, 0.2],
-  ['Gradient grid', gradientGrid, 0.4],
   ['Maze', maze, 0.45],
   ['Shards', shards, 0.45],
   ['Argyle', argyle, 0.5],
   ['Warp bands', warpBands, 0.45],
   ['Perspective grid', perspectiveGrid, 0.4],
-  ['Wireframe tunnel', wireframeTunnel, 0.4],
   ['Lissajous', lissajous, 0.3],
   ['Spirograph', spirograph, 0.3],
   ['Glitch', glitch, 0.45],
@@ -275,9 +226,7 @@ export const SYSTEMS = [
   ['Kaleidoscope', kaleidoscope, 0.45],
   ['Op waves', opWaves, 0.45],
   ['Hypno rays', hypnoRays, 0.45],
-  ['Plasma', plasma, 0.3],
   ['Dot sphere', dotSphere, 0.4],
-  ['Star flare', starFlare, 0.3],
   ['Chrome rings', chromeRings, 0.3],
   ['Zoom lines', zoomLines, 0.35],
   ['Suprematism', suprematism, 0.3],
@@ -285,7 +234,6 @@ export const SYSTEMS = [
   ['Quilt', quilt, 0.5],
   ['Interference', interference, 0.45],
   ['Iso city', isoCity, 0.45],
-  ['Cross-stitch', crossStitch, 0.45],
   ['Warp grid', warpGrid, 0.35],
   ['Mosaic', mosaic, 0.5],
   ['Spectrum rings', spectrumRings, 0.45],
@@ -293,12 +241,9 @@ export const SYSTEMS = [
   ['Hatch cells', hatchCells, 0.4],
   ['Dither', dither, 0.5],
   ['Low poly', lowPoly, 0.5],
-  ['Lattice', lattice, 0.35],
   ['Bokeh', bokeh, 0.3],
   ['Stipple', stipple, 0.4],
   ['Gears', gears, 0.35],
-  ['Radar', radar, 0.35],
-  ['Blueprint', blueprint, 0.4],
   ['Dazzle', dazzle, 0.5],
   ['Mudcloth', mudcloth, 0.5],
   ['Bubbles', bubbles, 0.35],
@@ -325,7 +270,6 @@ export const SYSTEMS = [
   ['Dragon curve', dragonCurve, 0.45],
   ['Sierpinski', sierpinski, 0.4],
   ['Hilbert curve', hilbert, 0.4],
-  ['Impossible cubes', impossible, 0.35],
   ['Bulge grid', anamorph, 0.45],
   ['Tie-dye', tieDye, 0.35],
   ['Marble', marble, 0.4],
@@ -340,10 +284,8 @@ export const SYSTEMS = [
   ['Atomic', atomic, 0.4],
   ['Coin stacks', coinStacks, 0.4],
   ['Tunnel', perspectiveTunnel, 0.4],
-  ['Drop shapes', dropShapes, 0.4],
   ['Koch snowflake', koch, 0.35],
   ['Spheres', spheres, 0.4],
-  ['Squiggle', squiggle, 0.2],
   ['Retro arcs', retroArcs, 0.45],
   ['Art deco', artDeco, 0.45],
   ['Doodle grid', doodleGrid, 0.45],

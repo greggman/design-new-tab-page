@@ -12,6 +12,7 @@ import snowflake from './snowflake.js';
 import isoBlocks from './isoBlocks.js';
 import shapeTiles from './shapeTiles.js';
 import leaves from './leaves.js';
+import curvedSurface from './curvedSurface.js';
 import animalSkin from './animalSkin.js';
 import circleBlocks from './circleBlocks.js';
 import longShadow from './longShadow.js';
@@ -390,5 +391,6 @@ export const SYSTEMS = [
   ['Leaves', leaves, 0.5],
   ['Circle blocks', circleBlocks, 0.5],
   ['Animal skin', animalSkin, 0.5],
+  ['Curved surface', curvedSurface, 0.5],
 ];
 export default SYSTEMS;

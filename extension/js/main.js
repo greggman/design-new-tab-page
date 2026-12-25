@@ -172,6 +172,7 @@ const COVERERS = new Set([
   'Leaves',
   'Circle blocks',
   'Animal skin',
+  'Curved surface',
 ]);
 const storage = globalThis.browser?.storage ?? globalThis.chrome?.storage; // Firefox: browser.* is promise-based
 const store = storage?.sync ?? storage?.local; // the area the popup writes to

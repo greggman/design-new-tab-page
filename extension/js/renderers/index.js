@@ -11,6 +11,7 @@ import sun from './sun.js';
 import snowflake from './snowflake.js';
 import isoBlocks from './isoBlocks.js';
 import shapeTiles from './shapeTiles.js';
+import leaves from './leaves.js';
 import longShadow from './longShadow.js';
 import dotsAndBars from './dotsAndBars.js';
 import motifGrid from './motifGrid.js';
@@ -384,5 +385,6 @@ export const SYSTEMS = [
   ['Lotus mandala', lotus, 0.5],
   ['Greca', greca, 0.5],
   ['DMaze', dMaze, 0.5],
+  ['Leaves', leaves, 0.5],
 ];
 export default SYSTEMS;

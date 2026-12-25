@@ -169,6 +169,7 @@ const COVERERS = new Set([
   'Lotus mandala',
   'Greca',
   'DMaze',
+  'Leaves',
 ]);
 const storage = globalThis.browser?.storage ?? globalThis.chrome?.storage; // Firefox: browser.* is promise-based
 const store = storage?.sync ?? storage?.local; // the area the popup writes to

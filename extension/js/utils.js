@@ -380,6 +380,126 @@ export function groundScheme({minDist = 0.2, paint = true} = {}) {
   return {ground, fg, ink, soft: mix(ink, ground, 0.3), gL};
 }
 
+/* ---------- translucent inks ---------- */
+// Riso ink families as [OKLCH hue, lightness].
+const FAMILIES = [
+  [0, 0.7],
+  [28, 0.64],
+  [55, 0.77],
+  [100, 0.9],
+  [150, 0.72],
+  [195, 0.7],
+  [255, 0.58],
+  [305, 0.56],
+];
+const hueGap = (a, b) => {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+};
+const blendRGB = (a, b, mode) => {
+  const x = hexToRgb(a);
+  const y = hexToRgb(b);
+  return `#${x
+    .map((v, i) => {
+      const p = v / 255;
+      const q = y[i] / 255;
+      const r = mode === 'multiply' ? p * q : p + q - p * q;
+      return Math.round(r * 255)
+        .toString(16)
+        .padStart(2, '0');
+    })
+    .join('')}`;
+};
+
+// { paper, mode, inks } for flat spot colours overprinted on paper. Draw each ink with mix-blend-mode `mode`
+// (multiply on light paper, screen on dark) and wherever two cross a third colour appears; the two or three inks
+// are chosen so that every one, and every overlap, stays distinct. Paints the paper onto ctx.root.
+export function overprintScheme() {
+  const {ground, fg, gL} = groundScheme();
+  // Riso stock is paper, not a painted colour: keep the ground's hue and light/dark side, but bring it to what
+  // paper actually comes in — white to cream, a pale tinted stock, or black stock for the screen-printed look.
+  const [, gC, gH] = hexToOklch(ground);
+  const dark = gL < 0.3;
+  const paper = dark
+    ? oklchToHex(rand(0.17, 0.25), Math.min(gC, 0.025), gH)
+    : wpick([
+        [oklchToHex(rand(0.93, 0.97), Math.min(gC, 0.025), gH), 3],
+        [oklchToHex(rand(0.86, 0.91), Math.min(gC, 0.06), gH), 1],
+      ]);
+  if (ctx.root) ctx.root.style.background = paper;
+  const mode = dark ? 'screen' : 'multiply';
+  const print = c => blendRGB(c, paper, mode);
+
+  const nInk = wpick([
+    [2, 4],
+    [3, 5],
+  ]);
+  const inks = [];
+  const hues = shuffle(
+    [...new Set([ctx.P.accent, ...fg, ...ctx.P.colors])].map(
+      c => hexToOklch(c)[2],
+    ),
+  );
+  const tryInk = (H0, pull, strict = true) => {
+    const [fh, fl] = FAMILIES.reduce((b, fam) =>
+      hueGap(fam[0], H0) < hueGap(b[0], H0) ? fam : b,
+    );
+    const d = ((fh - H0 + 540) % 360) - 180;
+    const Hh = (H0 + d * pull + 360) % 360;
+    let L = clamp(fl + rand(-0.04, 0.04), 0.3, 0.92);
+    // Move lightness until the printed ink clears the paper — darker under multiply, lighter under screen.
+    const C = rand(0.16, 0.22);
+    let c = oklchToHex(L, C, Hh);
+    for (let k = 0; k < 20 && labDist(print(c), paper) < 0.2; k++) {
+      L += mode === 'multiply' ? -0.03 : 0.03;
+      c = oklchToHex(L, C, Hh);
+    }
+    if (labDist(print(c), paper) < 0.2) return null;
+    // Distinct from every ink so far, and distinct once overprinted on it.
+    for (const o of inks) {
+      const both = blendRGB(c, print(o), mode);
+      if (
+        labDist(print(c), print(o)) < 0.16 ||
+        labDist(both, print(c)) < 0.13 ||
+        labDist(both, print(o)) < 0.13
+      )
+        return null;
+      // Complementary inks multiply to near-black, and the charm of an overprint is the NEW colour it makes.
+      if (strict && mode === 'multiply' && hexToOklch(both)[0] < 0.3)
+        return null;
+    }
+    return c;
+  };
+  for (const H0 of hues) {
+    if (inks.length >= nInk) break;
+    const c = tryInk(H0, 0.5);
+    if (c) inks.push(c);
+  }
+  // A palette with too little hue spread still gets a second ink: its hue, snapped all the way to a family
+  // on the far side of the wheel. That's how real two-colour riso jobs are specced anyway.
+  for (const [fh] of shuffle(FAMILIES)) {
+    if (inks.length >= 2) break;
+    if (inks.every(o => hueGap(hexToOklch(o)[2], fh) > 60)) {
+      const c = tryInk(fh, 1);
+      if (c) inks.push(c);
+    }
+  }
+  for (const [fh] of shuffle(FAMILIES)) {
+    if (inks.length >= 2) break;
+    const c = tryInk(fh, 1, false);
+    if (c) inks.push(c);
+  }
+  if (inks.length < 2)
+    inks.push(
+      oklchToHex(
+        mode === 'multiply' ? 0.45 : 0.85,
+        0.15,
+        (hexToOklch(inks[0] || paper)[2] + 180) % 360,
+      ),
+    );
+  return {paper, mode, inks};
+}
+
 export const CURATED = [
   {
     name: 'BAUHAUS',

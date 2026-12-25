@@ -6,26 +6,25 @@ import {
   chance,
   shuffle,
   wpick,
-  clamp,
-  mix,
   range,
-  svgRoot,
   labDist,
   hexToOklch,
+  hexToRgb,
   groundScheme,
-  rrange,
 } from '../utils.js';
-// Curved surface: stripes, checks or dots printed on a real 3-D surface — rolling or folded cloth, a well, a ring, a
-// knotted tube, a blob, a row of turned columns. The surface is cut into small quads that are projected and painted
-// back to front, so folds hide what is behind them.
+// Curved surface: stripes, checks or dots printed on a real 3-D surface — rolling or folded cloth, a well, a row of
+// turned columns, a close-up of thick tubes. Drawn with WebGL: the surface is a smooth mesh and the pattern is worked
+// out per pixel, so it is one canvas on the page however fine the pattern is. (As SVG this took tens of thousands of
+// small shapes, which some browsers draw slowly or not at all.)
 //
-// A surface is {at, cells: [nu, nv]}: at(u, v) gives a 3-D point, and one unit of u or v is one cell of the pattern.
-// World axes: x right, y down the screen, z toward the viewer; the origin is the middle of the canvas.
+// It arrives in motion: the surface swells into shape (cloth from flat, tubes from thin) while the pattern spreads
+// over it, checks and dots a cell at a time and stripes along their length. Once settled nothing runs.
+//
+// A surface is {at, rest, u: [from, to], v: [from, to]}: at(u, v) gives a 3-D point, rest(u, v) where that point starts
+// from before the surface swells, and one unit of u or v is one cell of the pattern. World axes: x right, y down the screen, z toward the viewer; the origin is the middle of the canvas.
 
 const TAU = Math.PI * 2;
-const f1 = v => v.toFixed(1);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [
   a[1] * b[2] - a[2] * b[1],
   a[2] * b[0] - a[0] * b[2],
@@ -35,22 +34,7 @@ const unit = a => {
   const l = Math.hypot(...a) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
-const lerp = (a, b, t) => a + (b - a) * t;
-const even = n => Math.max(2, 2 * Math.round(n / 2));
 const lightness = c => hexToOklch(c)[0];
-
-// turn about x, then about z
-const turner = (ax, az) => {
-  const cx = Math.cos(ax);
-  const sx = Math.sin(ax);
-  const cz = Math.cos(az);
-  const sz = Math.sin(az);
-  return ([x, y, z]) => {
-    const b = y * cx - z * sx;
-    const c = y * sx + z * cx;
-    return [x * cz - b * sz, x * sz + b * cz, c];
-  };
-};
 
 /* ---------- sheets: cloth that fills the canvas ---------- */
 
@@ -73,7 +57,7 @@ const RELIEFS = {
       ),
     ];
   },
-  // waves whose crests lean over and hide the trough behind, with a wander so the folds aren't ruled lines
+  // steep waves whose crests lean over the trough and hide it, with a wander so the folds aren't ruled lines
   folds(L) {
     const a = Math.PI / 2 + rand(-0.5, 0.5);
     const c = Math.cos(a);
@@ -88,7 +72,8 @@ const RELIEFS = {
       const along = -x * s + y * c;
       const ph = across * k + bend * Math.sin(along * long + p);
       const swell = amp * (0.75 + 0.25 * Math.sin(along * long * 1.7 + p));
-      const lean = swell * 0.8 * Math.cos(ph);
+      // any more lean than this and the crest curls into a loop that passes through itself
+      const lean = Math.min(swell * 0.8, 0.92 / k) * Math.cos(ph);
       return [lean * c, lean * s, swell * Math.sin(ph)];
     };
   },
@@ -164,227 +149,372 @@ function sheet(kind, cell, far) {
       v0 = Math.min(v0, Math.floor(v));
       v1 = Math.max(v1, Math.ceil(v));
     }
+  const flat = (u, v) => [(u * cy - v * sy) * cell, (u * sy + v * cy) * cell];
   return {
-    cells: [u1 - u0, v1 - v0],
+    u: [u0, u1],
+    v: [v0, v1],
     at(u, v) {
-      const a = (u + u0) * cell;
-      const b = (v + v0) * cell;
-      const x = a * cy - b * sy;
-      const y = a * sy + b * cy;
+      const [x, y] = flat(u, v);
       const [dx, dy, dz] = relief(x, y);
       const Y = y + dy;
       return [x + dx, Y * cp - dz * sp, Y * sp + dz * cp];
     },
-  };
-}
-
-/* ---------- solids: an object on a plain ground ---------- */
-
-// a tube of radius r round a closed curve; `out(t)` is any direction not along the curve, to hang the tube's angle on
-function tube(curve, out, r, cell) {
-  let len = 0;
-  const N = 240;
-  for (let i = 0; i < N; i++)
-    len += Math.hypot(...sub(curve((i + 1) / N), curve(i / N)));
-  const nu = even(len / cell);
-  const nv = even((TAU * r) / cell);
-  const twist = ri(-1, 1); // whole turns, so the pattern still meets itself
-  const memo = new Map();
-  const frame = t => {
-    let q = memo.get(t);
-    if (!q) {
-      const c = curve(t);
-      const T = unit(sub(curve(t + 1e-4), curve(t - 1e-4)));
-      const o = out(t);
-      const k = dot(o, T);
-      const N1 = unit([o[0] - T[0] * k, o[1] - T[1] * k, o[2] - T[2] * k]);
-      memo.set(t, (q = {c, N1, N2: cross(T, N1)}));
-    }
-    return q;
-  };
-  return {
-    cells: [nu, nv],
-    closed: true,
-    loop: true, // v joins up as well as u
-    at(u, v) {
-      const {c, N1, N2} = frame(u / nu);
-      const a = (v / nv + (twist * u) / nu) * TAU;
-      const p = Math.cos(a) * r;
-      const q = Math.sin(a) * r;
-      return [0, 1, 2].map(i => c[i] + N1[i] * p + N2[i] * q);
+    rest(u, v) {
+      const [x, y] = flat(u, v);
+      return [x, y * cp, y * sp];
     },
+    restNormal: [0, -sp, cp],
   };
 }
 
-const SOLIDS = {
-  ring(D, cell) {
-    const R = D * rand(0.27, 0.36);
-    const r = R * rand(0.4, 0.62);
-    const turn = turner(rand(0.4, 1.1) * pick([-1, 1]), rand(0, TAU));
-    const s = tube(
-      t => [Math.cos(t * TAU) * R, Math.sin(t * TAU) * R, 0],
-      t => [Math.cos(t * TAU), Math.sin(t * TAU), 0],
-      r,
-      cell,
-    );
-    return [{...s, at: (u, v) => turn(s.at(u, v))}];
-  },
-  knot(D, cell) {
-    const [p, q] = pick([
-      [2, 3],
-      [2, 3],
-      [3, 2],
-      [2, 5],
-      [3, 4],
-    ]);
-    const R = D * 0.27;
-    const b = R * rand(0.42, 0.52);
-    const r = (R * rand(0.75, 0.95)) / Math.max(p, q * 0.8);
-    const turn = turner(rand(-0.6, 0.6), rand(0, TAU));
-    const s = tube(
-      t => {
-        const m = R + b * Math.cos(q * t * TAU);
-        return [
-          m * Math.cos(p * t * TAU),
-          m * Math.sin(p * t * TAU),
-          b * 1.2 * Math.sin(q * t * TAU),
-        ];
-      },
-      t => {
-        const c = Math.cos(q * t * TAU);
-        return [
-          c * Math.cos(p * t * TAU),
-          c * Math.sin(p * t * TAU),
-          Math.sin(q * t * TAU),
-        ];
-      },
-      r,
-      cell,
-    );
-    return [{...s, at: (u, v) => turn(s.at(u, v))}];
-  },
-  // a ball pushed in and out of round
-  blob(D, cell) {
-    const R = D * rand(0.32, 0.4);
-    const nu = even((TAU * R * 0.8) / cell);
-    const nv = even((Math.PI * R) / cell);
-    const lumps = range(4, () => ({
-      d: unit([rand(-1, 1), rand(-1, 1), rand(-1, 1)]),
-      k: rand(2, 4.5),
-      p: rand(0, TAU),
-      a: rand(0.05, 0.12),
-    }));
-    const turn = turner(rand(0.3, 1.2) * pick([-1, 1]), rand(0, TAU));
-    return [
-      {
-        cells: [nu, nv],
-        closed: true,
-        at(u, v) {
-          const a = (u / nu) * TAU;
-          const b = (v / nv) * Math.PI;
-          const n = [
-            Math.sin(b) * Math.cos(a),
-            Math.sin(b) * Math.sin(a),
-            Math.cos(b),
-          ];
-          const r =
-            R *
-            lumps.reduce(
-              (s, l) => s + l.a * Math.sin(dot(n, l.d) * l.k + l.p),
-              1,
-            );
-          return turn([n[0] * r, n[1] * r, n[2] * r]);
-        },
-      },
-    ];
-  },
-  // turned columns side by side, each one's waist against its neighbours' bulges
-  columns(D, cell) {
-    const {W, H, S} = ctx;
-    const upright = chance(0.7);
-    const wide = upright ? W : H;
-    const tall = (upright ? H : W) * 1.12;
-    const n = Math.max(2, Math.round(wide / (S * rand(0.24, 0.45))));
-    const pitch = wide / n;
-    const k = (TAU * ri(1, 3)) / tall;
-    const p0 = rand(0, TAU);
-    const depth = rand(0.25, 0.42);
-    const twist = pick([0, 0, 1, -1]);
-    const nu = even((TAU * pitch * 0.5) / cell);
-    const nv = Math.round(tall / cell);
-    return range(n + 2, i => ({
-      cells: [nu, nv],
-      closed: true,
-      at(u, v) {
-        const t = (v / nv - 0.5) * tall;
-        const r =
-          (pitch / 2) * (1 + depth * Math.sin(t * k + p0 + (i % 2) * Math.PI));
-        const a = (u / nu + (twist * v) / nv) * TAU;
-        const x = (i - 0.5 - n / 2) * pitch + Math.cos(a) * r;
-        const z = Math.sin(a) * r;
-        return upright ? [x, t, z] : [t, x, z];
-      },
-    }));
-  },
-};
+/* ---------- tubes ---------- */
 
-/* ---------- patterns ---------- */
+// Cells round a tube of radius r: a whole number of pattern repeats, so it meets itself.
+const around = (r, cell, repeat) =>
+  Math.max(1, Math.round((TAU * r) / cell / repeat)) * repeat;
 
-// color(i, j) is the index of a cell's colour; `dot` is the radius of a spot in each cell, in cells, if there is one.
-const PATTERNS = {
-  checks: () => ({color: (i, j) => (i + j) & 1}),
-  stripes: n => {
-    const lengthwise = chance(0.5);
-    return {color: (i, j) => (lengthwise ? i : j) % n, plain: true};
-  },
-  // the same stripes on a sheared lattice
-  slanted: n => ({
-    color: (i, j, loop) => (loop ? j : i) % n,
-    shear: pick([-1, 1]),
-    plain: true,
-  }),
-  dots: () => ({color: () => 0, dot: rand(0.28, 0.42), stagger: chance(0.6)}),
-  // checks with a spot of the opposite colour in each
-  spotted: () => ({color: (i, j) => (i + j) & 1, dot: rand(0.2, 0.3)}),
-};
-
-// Clip a convex polygon to a rectangle.
-function clipTo(poly, x0, y0, x1, y1) {
-  for (const [k, lim, s] of [
-    [0, x0, 1],
-    [0, x1, -1],
-    [1, y0, 1],
-    [1, y1, -1],
-  ]) {
-    const out = [];
-    for (let i = 0; i < poly.length; i++) {
-      const p = poly[i];
-      const q = poly[(i + 1) % poly.length];
-      const a = (p[k] - lim) * s;
-      const b = (q[k] - lim) * s;
-      if (a >= 0) out.push(p);
-      if (a >= 0 !== b >= 0) {
-        const t = a / (a - b);
-        out.push([lerp(p[0], q[0], t), lerp(p[1], q[1], t)]);
-      }
-    }
-    poly = out;
-    if (poly.length < 3) return null;
-  }
-  return poly;
+// turned columns side by side, each one's waist against its neighbours' bulges
+function columns(cell, repeat) {
+  const {W, H, S} = ctx;
+  const upright = chance(0.7);
+  const wide = upright ? W : H;
+  const tall = (upright ? H : W) * 1.15;
+  const n = Math.max(2, Math.round(wide / (S * rand(0.24, 0.45))));
+  const pitch = wide / n;
+  const k = (TAU * ri(1, 3)) / tall;
+  const p0 = rand(0, TAU);
+  const depth = rand(0.25, 0.42);
+  const nu = around(pitch / 2, cell, repeat);
+  return range(n + 2, i => ({
+    u: [0, nu],
+    v: [-tall / 2 / cell, tall / 2 / cell],
+    at(u, v) {
+      const t = v * cell;
+      const r =
+        (pitch / 2) * (1 + depth * Math.sin(t * k + p0 + (i % 2) * Math.PI));
+      const a = (u / nu) * TAU;
+      const x = (i - 0.5 - n / 2) * pitch + Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      return upright ? [x, t, z] : [t, x, z];
+    },
+    rest(u, v) {
+      const x = (i - 0.5 - n / 2) * pitch;
+      return upright ? [x, v * cell, 0] : [v * cell, x, 0];
+    },
+  }));
 }
-const ROUND = range(20, i => [
-  Math.cos((i / 20) * TAU),
-  Math.sin((i / 20) * TAU),
-]);
+
+// Thick tubes seen from very close, so there are only curves and no ends: a bank of them lying side by side, with a
+// few more crossing over the top.
+function tubes(cell, repeat) {
+  const {W, H, S} = ctx;
+  const reach = Math.hypot(W, H) * 0.62;
+  const out = [];
+  const layer = (angle, r, offsets, z) => {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    // the bend stays gentler than the tube is thick, or the inside of a curve would fold through itself
+    const k = TAU / (S * rand(1.7, 2.6));
+    const amp = Math.min(S * rand(0.1, 0.2), 0.6 / (k * k * r));
+    const p = rand(0, TAU);
+    const nu = around(r, cell, repeat);
+    offsets.forEach((off, i) => {
+      const lift = z + (i % 2) * r * 0.35;
+      const heave = rand(0, TAU);
+      const spine = t => [
+        t,
+        off + amp * Math.sin(t * k + p),
+        lift + r * 0.25 * Math.sin(t * k * 0.8 + heave),
+      ];
+      let ring = null;
+      out.push({
+        u: [0, nu],
+        v: [-reach / cell, reach / cell],
+        slide: rand(0, repeat),
+        at(u, v) {
+          // the mesh is sampled ring by ring, so the frame is only worked out once for each
+          if (v !== ring?.v) {
+            const t = v * cell;
+            const T = unit(sub(spine(t + 1), spine(t - 1)));
+            const side = unit(cross([0, 0, 1], T));
+            ring = {v, o: spine(t), side, up: cross(T, side)};
+          }
+          const {o, side, up} = ring;
+          const a = (u / nu) * TAU;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          const q = [0, 1, 2].map(m => o[m] + side[m] * x + up[m] * y);
+          return [q[0] * c - q[1] * s, q[0] * s + q[1] * c, q[2]];
+        },
+        rest(u, v) {
+          const q = spine(v * cell);
+          return [q[0] * c - q[1] * s, q[0] * s + q[1] * c, q[2]];
+        },
+      });
+    });
+  };
+  const angle = rand(0, Math.PI);
+  const r = S * rand(0.16, 0.3);
+  const n = Math.ceil((reach + S * 0.2) / (r * 1.75));
+  layer(
+    angle,
+    r,
+    range(2 * n + 1, i => (i - n) * r * 1.75),
+    -r * 1.5,
+  );
+  const over = ri(0, 2);
+  if (over) {
+    const r2 = S * rand(0.15, 0.26);
+    const at = rand(-0.2, 0.2) * S;
+    const gap = r2 * rand(2.3, 4);
+    layer(
+      angle + rand(0.6, 1.5) * pick([-1, 1]),
+      r2,
+      over === 1 ? [at] : [at - gap / 2, at + gap / 2],
+      r2 * 0.9,
+    );
+  }
+  return out;
+}
+
+/* ---------- WebGL ---------- */
+
+const VS = `#version 300 es
+in vec3 position;
+in vec3 normal;
+in vec2 cell;
+in vec3 rest;
+uniform vec3 restNormal; // zero if the normals don't change as it swells
+uniform float grow;      // 0 at rest, 1 in shape
+uniform vec2 size;
+uniform float far;
+out vec3 vNormal;
+out vec2 vCell;
+out vec3 vPosition;
+void main() {
+  // same scale as the page at z = 0, closer things larger
+  vec3 p = mix(rest, position, grow);
+  float w = far - p.z;
+  float n = far * .1, f = far * 14.;
+  gl_Position = vec4(p.xy * far * 2. / size * vec2(1, -1), (w * (f + n) - 2. * f * n) / (f - n), w);
+  vNormal = restNormal == vec3(0) ? normal : mix(restNormal, normal, grow);
+  vCell = cell;
+  vPosition = p;
+}`;
+
+const FS = `#version 300 es
+precision highp float;
+in vec3 vNormal;
+in vec2 vCell;
+in vec3 vPosition;
+uniform vec3 colors[4];
+uniform int count;     // colours in use
+uniform int kind;      // 0 checks, 1 stripes, 2 dots, 3 spotted checks
+uniform int hop;       // colours to move on from one row of checks or dots to the next
+uniform vec2 along;    // which way stripes count
+uniform float radius;  // of a dot, in cells
+uniform float stagger;
+uniform vec3 light;
+uniform float shade;
+uniform float far;
+uniform vec2 zRange;   // z that is fully in shadow, and fully clear of it
+uniform vec2 resolution;
+uniform float time;    // of the reveal: 0 nothing shown, 1 all of it
+uniform int order;     // 0 scattered, 1 centre out, 2 edges in, 3 sweep across
+uniform vec2 sweep;
+uniform vec4 extent;   // u from, u to, v from, v to
+out vec4 color;
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// Has the reveal reached this pixel yet?
+bool shown() {
+  if (time >= 1.) return true;
+  if (kind == 1) {
+    // each stripe runs along its own length, some setting off before others
+    float id = floor(dot(vCell, along));
+    vec2 p = (vCell - extent.xz) / (extent.yw - extent.xz);
+    float t = along.x > .5 ? p.y : p.x;
+    if (hash(vec2(id, 3.)) < .5) t = 1. - t;
+    return time > hash(vec2(id, 1.)) * .4 + t * .58;
+  }
+  // each cell opens from its middle
+  vec2 p = gl_FragCoord.xy / resolution - .5;
+  float jitter = hash(floor(vCell));
+  float key = order == 1 ? length(p) * 1.4
+    : order == 2 ? 1. - length(p) * 1.4
+    : dot(p, sweep) * .7 + .5;
+  key = order == 0 ? jitter : mix(clamp(key, 0., 1.), jitter, .2);
+  float open = clamp((time - key * .72) / .26, 0., 1.);
+  open = 1. - (1. - open) * (1. - open);
+  vec2 q = abs(fract(vCell) - .5);
+  return max(q.x, q.y) < open * .5;
+}
+
+vec3 stripes(float t) {
+  float n = float(count);
+  float w = max(fwidth(t), 1e-5);
+  float i = floor(t);
+  float f = t - i;
+  int a = int(mod(i, n));
+  vec3 c = colors[a];
+  // each edge is blended over the pixel it falls in
+  c = mix(c, colors[(a + 1) % count], clamp((f - 1.) / w + .5, 0., .5));
+  c = mix(c, colors[(a + count - 1) % count], clamp(.5 - f / w, 0., .5));
+  // stripes finer than a pixel settle to their average instead of shimmering
+  vec3 mean = vec3(0);
+  for (int k = 0; k < count; k++) mean += colors[k] / n;
+  return mix(c, mean, smoothstep(.5, 1.2, w));
+}
+
+// how much of this pixel is on an odd square, filtered over the pixel's size
+float checks(vec2 p) {
+  vec2 w = max(fwidth(p), 1e-5);
+  vec2 i = 2. * (abs(fract((p - .5 * w) / 2.) - .5) - abs(fract((p + .5 * w) / 2.) - .5)) / w;
+  return .5 - .5 * i.x * i.y;
+}
+
+// one of n colours, cycling along each row and shifted from row to row
+int turn(vec2 cell, int n) {
+  return int(mod(cell.x + float(hop) * cell.y, float(n)));
+}
+
+// checks in more than two colours, each edge blended over the pixel it falls in
+vec3 manyChecks(vec2 p) {
+  vec2 w = max(fwidth(p), 1e-5);
+  vec2 i = floor(p);
+  vec2 f = p - i;
+  vec2 to = mix(vec2(-1), vec2(1), step(.5, f)); // toward the nearer neighbour each way
+  vec2 k = clamp(.5 - min(f, 1. - f) / w, 0., .5);
+  vec3 a = mix(colors[turn(i, count)], colors[turn(i + vec2(to.x, 0), count)], k.x);
+  vec3 b = mix(colors[turn(i + vec2(0, to.y), count)], colors[turn(i + to, count)], k.x);
+  vec3 mean = vec3(0);
+  for (int m = 0; m < count; m++) mean += colors[m] / float(count);
+  return mix(mix(a, b, k.y), mean, smoothstep(.5, 1.2, max(w.x, w.y)));
+}
+
+vec2 staggered(vec2 p) {
+  return vec2(p.x + stagger * mod(floor(p.y), 2.), p.y);
+}
+
+float dots(vec2 p) {
+  p = staggered(p);
+  float d = length(fract(p) - .5) - radius;
+  // the slope is taken from the unbroken position; across a cell border d itself jumps
+  float w = max(length(vec2(length(dFdx(vCell)), length(dFdy(vCell)))) * .7, 1e-5);
+  return mix(clamp(.5 - d / w, 0., 1.), 3.1416 * radius * radius, smoothstep(.6, 1.4, w));
+}
+
+void main() {
+  // the pattern's slopes are needed on both sides of a gap, so nothing is dropped until they are taken
+  bool show = shown();
+  vec3 c;
+  if (kind == 1) c = stripes(dot(vCell, along));
+  else if (kind == 2) {
+    vec3 ink = colors[1 + turn(floor(staggered(vCell)), count - 1)];
+    c = mix(colors[0], ink, dots(vCell));
+  } else if (kind == 0 && count > 2) c = manyChecks(vCell);
+  else {
+    float q = checks(vCell);
+    c = mix(colors[0], colors[1], q);
+    // spots in a third colour, or the opposite one of the two
+    if (kind == 3) c = mix(c, count > 2 ? colors[2] : mix(colors[1], colors[0], q), dots(vCell));
+  }
+  if (!show) discard;
+  vec3 n = normalize(vNormal);
+  if (dot(n, vec3(0, 0, far) - vPosition) < 0.) n = -n; // whichever side faces the eye
+  float t = pow(clamp(.5 + .5 * dot(n, light), 0., 1.), 1.4);
+  t *= mix(.35, 1., smoothstep(zRange.x, zRange.y, vPosition.z));
+  c = mix(c, vec3(.02, .024, .047), shade * clamp(1. - t / .75, 0., 1.));
+  c = mix(c, vec3(1), shade * .25 * clamp((t - .75) / .25, 0., 1.));
+  color = vec4(c, 1);
+}`;
+
+// One context for every design: browsers only allow a handful at once, and the gallery view shows dozens. Each design
+// is drawn here and copied to a plain canvas of its own.
+let shared = null;
+function webgl() {
+  if (shared && !shared.gl.isContextLost()) return shared;
+  const gl = document.createElement('canvas').getContext('webgl2', {
+    alpha: false,
+    antialias: true,
+  });
+  if (!gl) throw new Error('curved surface: no WebGL2');
+  const program = gl.createProgram();
+  for (const [type, src] of [
+    [gl.VERTEX_SHADER, VS],
+    [gl.FRAGMENT_SHADER, FS],
+  ]) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    gl.attachShader(program, sh);
+  }
+  ['position', 'normal', 'cell', 'rest'].forEach((name, i) =>
+    gl.bindAttribLocation(program, i, name),
+  );
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+    throw new Error(
+      `curved surface: ${gl.getProgramInfoLog(program)} ${gl
+        .getAttachedShaders(program)
+        .map(sh => gl.getShaderInfoLog(sh))
+        .join(' ')}`,
+    );
+  gl.useProgram(program);
+  gl.enable(gl.DEPTH_TEST);
+  const at = name => gl.getUniformLocation(program, name);
+  shared = {gl, at};
+  return shared;
+}
+
+const STRIDE = 11; // floats per vertex
+
+// Sample a surface into a mesh with vertices about `step` apart: [position, normal, u, v, resting position]
+// each.
+function meshOf({at, rest, u, v, slide = 0}, cell, step) {
+  const nu = Math.max(8, Math.ceil(((u[1] - u[0]) * cell) / step));
+  const nv = Math.max(8, Math.ceil(((v[1] - v[0]) * cell) / step));
+  const du = (u[1] - u[0]) / nu;
+  const dv = (v[1] - v[0]) / nv;
+  // one extra ring of samples all round, for the normals along the edges
+  const row = nu + 3;
+  const p = new Array(row * (nv + 3));
+  for (let j = 0; j < nv + 3; j++)
+    for (let i = 0; i < row; i++)
+      p[j * row + i] = at(u[0] + (i - 1) * du, v[0] + (j - 1) * dv);
+  const vertices = new Float32Array((nu + 1) * (nv + 1) * STRIDE);
+  const indices = new Uint32Array(nu * nv * 6);
+  let a = 0;
+  let b = 0;
+  for (let j = 0; j <= nv; j++)
+    for (let i = 0; i <= nu; i++) {
+      const k = (j + 1) * row + i + 1;
+      const normal = unit(
+        cross(sub(p[k + 1], p[k - 1]), sub(p[k + row], p[k - row])),
+      );
+      vertices.set(p[k], a);
+      vertices.set(normal, a + 3);
+      vertices[a + 6] = u[0] + i * du;
+      vertices[a + 7] = v[0] + j * dv + slide;
+      vertices.set(rest(u[0] + i * du, v[0] + j * dv), a + 8);
+      a += STRIDE;
+      if (i === nu || j === nv) continue;
+      const q = j * (nu + 1) + i;
+      indices.set([q, q + 1, q + nu + 1, q + 1, q + nu + 2, q + nu + 1], b);
+      b += 6;
+    }
+  return {vertices, indices};
+}
 
 export default function curvedSurface() {
   const {W, H, S} = ctx;
   const {ground, fg, ink} = groundScheme();
-  const svg = svgRoot();
 
-  // The two main colours have to be far apart in lightness, since the pattern is what describes the shape; stripes
-  // may take a third or fourth.
+  // The two main colours have to be far apart in lightness, since the pattern is what describes the shape; most
+  // designs add a third or fourth.
   const pool = shuffle([...fg, ground]);
   const first = pool[0];
   const gap = c => Math.abs(lightness(c) - lightness(first));
@@ -394,230 +524,168 @@ export default function curvedSurface() {
     ink;
   const colors = [first, second];
   for (const c of pool)
-    if (colors.length < 4 && colors.every(o => labDist(o, c) >= 0.2))
+    if (colors.length < 4 && colors.every(o => labDist(o, c) >= 0.17))
       colors.push(c);
 
+  const pattern = wpick([
+    ['checks', 1.3],
+    ['stripes', 1.3],
+    ['slanted', 0.7],
+    ['dots', 1.2],
+    ['spotted', 0.4],
+  ]);
+  const count = colors.length > 2 && chance(0.65) ? ri(3, colors.length) : 2;
+  // cells before the pattern comes round again: dots take turns through every colour but the one behind them
+  const repeat = {dots: count - 1, spotted: 2}[pattern] ?? count;
+
   const kind = wpick([
-    ['folds', 1.6],
-    ['rolling', 1.3],
+    ['folds', 1.7],
+    ['rolling', 1.4],
     ['bumps', 1.2],
     ['well', 1.1],
-    ['ring', 0.9],
-    ['knot', 1.1],
-    ['blob', 0.8],
     ['columns', 1],
+    ['tubes', 1.5],
   ]);
   const isSheet = kind in RELIEFS;
   const far = S * (isSheet ? 2.6 : 3.4); // distance from the eye to the origin
-  const cell = S * (isSheet ? rand(0.05, 0.11) : rand(0.035, 0.07));
-  const nColors = pick([2, 2, ri(2, colors.length)]);
-  const pat =
-    PATTERNS[
-      wpick([
-        ['checks', 1.3],
-        ['stripes', 1.3],
-        ['slanted', 0.7],
-        ['dots', 1.2],
-        ['spotted', 0.4],
-      ])
-    ](nColors);
+  const cell = S * (kind === 'columns' ? rand(0.035, 0.07) : rand(0.05, 0.11));
   const surfaces = isSheet
     ? [sheet(kind, cell, far)]
-    : SOLIDS[kind]((W + H) / 2, cell);
+    : {columns, tubes}[kind](cell, repeat);
 
-  // shading: sometimes none on a sheet, for flat op art, otherwise a ladder of tones for each colour
-  const depth = isSheet && chance(0.3) ? 0 : rand(0.35, 0.7);
-  const TONES = depth ? 20 : 1;
-  const tones = colors.map(c =>
-    range(TONES, i => {
-      const t = TONES > 1 ? i / (TONES - 1) : 1;
-      return t < 0.75
-        ? mix(c, '#05060c', depth * (1 - t / 0.75))
-        : mix(c, '#ffffff', depth * 0.25 * ((t - 0.75) / 0.25));
-    }),
-  );
-  // laid under everything, so a join between two colours shows a blend of them and not the ground
-  const seam = mix(tones[0][TONES >> 1], tones[1][TONES >> 1], 0.5);
-  const light = unit([rand(-0.7, 0.7), -0.7, 0.8]);
+  // ---- set up
+  const {gl, at} = webgl();
+  const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
+  const canvas = document.createElement('canvas');
+  const width = (canvas.width = Math.round(W * dpr));
+  const height = (canvas.height = Math.round(H * dpr));
+  const page = canvas.getContext('2d');
+  canvas.className = 'piece';
+  Object.assign(canvas.style, {
+    left: '0px',
+    top: '0px',
+    width: `${W}px`,
+    height: `${H}px`,
+  });
+  ctx.root.append(canvas);
 
-  // ---- cut into quads
-  const quads = [];
-  const fine = Math.max(3, S / 95); // the size of quad to aim for
-  const n = Math.max(2, Math.ceil(cell / fine));
-  const project = p => {
-    const k = far / Math.max(far * 0.15, far - p[2]);
-    return [W / 2 + p[0] * k, H / 2 + p[1] * k];
+  const step = Math.max(3, S / (kind === 'tubes' ? 80 : 130));
+  const meshes = surfaces.map(s => {
+    const {vertices, indices} = meshOf(s, cell, step);
+    const vao = gl.createVertexArray();
+    const buffers = [gl.createBuffer(), gl.createBuffer()];
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers[1]);
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+    [
+      [3, 0],
+      [3, 3],
+      [2, 6],
+      [3, 8],
+    ].forEach(([n, from], i) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, n, gl.FLOAT, false, STRIDE * 4, from * 4);
+    });
+    const slide = s.slide ?? 0;
+    return {
+      vao,
+      buffers,
+      count: indices.length,
+      extent: [...s.u, s.v[0] + slide, s.v[1] + slide],
+      restNormal: s.restNormal ?? [0, 0, 0],
+    };
+  });
+
+  const rgb = c => hexToRgb(c).map(v => v / 255);
+  const back = rgb(ground);
+  const turn = rand(0, TAU);
+  const floats = {
+    far: [far],
+    size: [W, H],
+    resolution: [width, height],
+    along:
+      pattern === 'slanted'
+        ? [1, pick([-1, 1])]
+        : pick([
+            [1, 0],
+            [0, 1],
+          ]),
+    radius: [pattern === 'spotted' ? rand(0.2, 0.3) : rand(0.28, 0.42)],
+    stagger: [pattern === 'dots' && chance(0.6) ? 0.5 : 0],
+    light: unit([rand(-0.7, 0.7), -0.7, 0.8]),
+    // sometimes no shading at all on a sheet, for flat op art
+    shade: [
+      isSheet && chance(0.3) ? 0 : rand(0.35, 0.7) * (isSheet ? 1 : 1.25),
+    ],
+    // tubes underneath others sit in their shadow
+    zRange: kind === 'tubes' ? [-0.55 * S, 0.05 * S] : [-1e6, -1e5],
+    sweep: [Math.cos(turn), Math.sin(turn)],
   };
-  for (const s of surfaces) {
-    const own = [];
-    let [nu, nv] = s.cells;
-    // a closed surface has to hold a whole number of repeats
-    if (s.closed && pat.plain) {
-      nu = Math.max(1, Math.round(nu / nColors)) * nColors;
-      nv = Math.max(1, Math.round(nv / nColors)) * nColors;
-    }
-    const ku = s.cells[0] / nu;
-    const kv = s.cells[1] / nv;
-    // Shear by about 45°. On a closed surface it has to come to a whole number of turns; a tube is far longer than
-    // it is round, so there the turns go round the tube rather than along it.
-    let shear = pat.shear ?? 0;
-    if (s.loop) shear *= (Math.max(1, Math.round(nu / nv)) * nv) / nu;
-    else if (s.closed) shear *= (Math.max(1, Math.round(nv / nu)) * nu) / nv;
-    const extra = s.closed ? 0 : Math.ceil(Math.abs(shear) * nv);
-    const i0 = shear > 0 ? -extra : 0;
-    const i1 = nu + (shear < 0 ? extra : 0);
-    const at = s.loop
-      ? (u, v) => s.at(u * ku, (v + shear * u) * kv)
-      : (u, v) => s.at((u + shear * v) * ku, v * kv);
-    const cols = (i1 - i0) * n + 1;
-    let above = null;
-    for (let b = 0; b <= nv * n; b++) {
-      const row = range(cols, a => {
-        const p = at(i0 + a / n, b / n);
-        return {p, q: project(p)};
-      });
-      if (above)
-        for (let a = 0; a < cols - 1; a++) {
-          const c = [above[a], above[a + 1], row[a + 1], row[a]];
-          const xs = c.map(o => o.q[0]);
-          const ys = c.map(o => o.q[1]);
-          if (
-            Math.max(...xs) < -4 ||
-            Math.min(...xs) > W + 4 ||
-            Math.max(...ys) < -4 ||
-            Math.min(...ys) > H + 4
-          )
-            continue;
-          own.push({
-            c,
-            at,
-            loop: s.loop,
-            nrm: unit(cross(sub(c[2].p, c[0].p), sub(c[3].p, c[1].p))),
-            a: a + i0 * n,
-            b: b - 1,
-            z: c[0].p[2] + c[1].p[2] + c[2].p[2] + c[3].p[2],
-          });
-        }
-      above = row;
-    }
-    // Drop everything facing away. A sheet is seen from above, so its quads wind one way; for a solid that depends
-    // on how it is built, but its nearest quad is always seen from the front.
-    if (!own.length) continue;
-    const nearest = own.reduce((m, q) => (q.z > m.z ? q : m));
-    const side = s.closed ? Math.sign(nearest.nrm[2]) || 1 : 1;
-    for (const q of own) {
-      const [a, b] = [0, 1].map(k =>
-        sub([...q.c[k + 2].q, 0], [...q.c[k].q, 0]),
-      );
-      if ((a[0] * b[1] - a[1] * b[0]) * side <= 0) continue;
-      q.nrm = q.nrm.map(v => v * side);
-      quads.push(q);
-    }
-  }
+  const ints = {
+    count,
+    kind: {checks: 0, stripes: 1, slanted: 1, dots: 2, spotted: 3}[pattern],
+    order: ri(0, 3),
+    // any step that isn't a whole cycle, so rows never line up
+    hop: ri(1, Math.max(1, (pattern === 'dots' ? count - 1 : count) - 1)),
+  };
+  const palette = range(4, i => rgb(colors[i] ?? first)).flat();
+  const set = (name, v) => gl[`uniform${v.length}fv`](at(name), v);
 
-  // ---- paint, far to near. One path per quad would be tens of thousands, so the sorted quads are taken in thin
-  // slices of depth and each slice is one path per tone.
-  quads.sort((p, q) => p.z - q.z);
-  const slices = Math.min(100, Math.ceil(quads.length / 40));
-  const per = quads.length / slices;
-  const mod = (i, m) => ((i % m) + m) % m;
-  rrange(
-    0,
-    slices,
-    k => {
-      const under = new Map();
-      const main = new Map();
-      const over = new Map();
-      const put = (map, color, pts) =>
-        map.set(
-          color,
-          `${map.get(color) ?? ''}M${pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L')}Z`,
-        );
-      const end = Math.floor((k + 1) * per);
-      for (let m = Math.floor(k * per); m < end; m++) {
-        const {c, a, b, at, nrm, loop} = quads[m];
-        const tone = Math.round(
-          clamp(0.5 + 0.5 * dot(nrm, light), 0, 1) ** 1.4 * (TONES - 1),
-        );
-        const i = Math.floor(a / n);
-        const j = Math.floor(b / n);
-        const colorOf = (ci, cj) =>
-          mod(pat.color(ci + 1e4 * nColors, cj + 1e4 * nColors, loop), nColors);
-        const base = colorOf(i, j);
-        const q = c.map(o => o.q);
-        put(under, seam, q);
-        // Reach a pixel over the neighbours of the same colour, which hides the joins; where the colour changes
-        // the edge stays exact, so stripes and checks keep clean outlines.
-        const same = (da, db) =>
-          colorOf(Math.floor((a + da) / n), Math.floor((b + db) / n)) === base;
-        const w0 = same(-1, 0);
-        const w1 = same(1, 0);
-        const h0 = same(0, -1);
-        const h1 = same(0, 1);
-        const reach = (from, to) => {
-          const dx = to[0] - from[0];
-          const dy = to[1] - from[1];
-          const k = Math.min(0.25, 0.9 / (Math.hypot(dx, dy) || 1));
-          return [dx * k, dy * k];
-        };
-        const grown = q.map(o => o.slice());
-        const push = (at, by) => {
-          grown[at][0] += by[0];
-          grown[at][1] += by[1];
-        };
-        if (w0) {
-          push(0, reach(q[1], q[0]));
-          push(3, reach(q[2], q[3]));
-        }
-        if (w1) {
-          push(1, reach(q[0], q[1]));
-          push(2, reach(q[3], q[2]));
-        }
-        if (h0) {
-          push(0, reach(q[3], q[0]));
-          push(1, reach(q[2], q[1]));
-        }
-        if (h1) {
-          push(3, reach(q[0], q[3]));
-          push(2, reach(q[1], q[2]));
-        }
-        put(main, tones[base][tone], grown);
-        if (!pat.dot) continue;
-        // the part of each nearby spot that falls on this quad, and enough over to cover the reach of the next quad's base
-        const lap = 0.4 / n;
-        const u0 = a / n;
-        const v0 = b / n;
-        const off = pat.stagger && mod(j, 2) ? 0.5 : 0;
-        for (const ci of off ? [i, i + 1] : [i + 0.5]) {
-          const piece = clipTo(
-            ROUND.map(([x, y]) => [ci + x * pat.dot, j + 0.5 + y * pat.dot]),
-            u0 - lap,
-            v0 - lap,
-            u0 + 1 / n + lap,
-            v0 + 1 / n + lap,
-          );
-          if (piece)
-            put(
-              over,
-              tones[1 - base][tone],
-              piece.map(([x, y]) => project(at(x, y))),
-            );
-        }
-      }
-      // the slice fades in as one group: animating its paths one by one means thousands of animations at once
-      const g = document.createElementNS(svg.namespaceURI, 'g');
-      for (const map of [under, main, over])
-        for (const [color, d] of map) {
-          const e = document.createElementNS(svg.namespaceURI, 'path');
-          e.setAttribute('d', d);
-          e.setAttribute('fill', color);
-          g.append(e);
-        }
-      g.style.setProperty('--t0', 'none');
-      g.style.setProperty('--t1', 'none');
-      g.style.animation = `fin .35s ease ${ctx.cellDelay.toFixed(3)}s both`;
-      svg.append(g);
-    },
-    {order: 'forward', jitter: 0},
-  );
+  // ---- draw one frame, `time` 0…1 through the reveal
+  const draw = time => {
+    // the shared canvas only ever grows, since resizing reallocates; a smaller design uses its bottom left corner
+    if (gl.canvas.width < width) gl.canvas.width = width;
+    if (gl.canvas.height < height) gl.canvas.height = height;
+    gl.viewport(0, 0, width, height);
+    gl.clearColor(...back, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    // other designs may have drawn since the last frame, so everything is set again
+    for (const name in floats) set(name, floats[name]);
+    for (const name in ints) gl.uniform1i(at(name), ints[name]);
+    gl.uniform3fv(at('colors'), palette);
+    // the pattern is all there by two thirds of the way, so most of the swelling is seen
+    set('time', [Math.min(1, time / 0.65)]);
+    // swells a little past its shape and settles back
+    const q = Math.max(0, (time - 0.18) / 0.82) - 1;
+    set('grow', [1 + 2.1 * q ** 3 + 1.1 * q ** 2]);
+    for (const m of meshes) {
+      set('extent', m.extent);
+      set('restNormal', m.restNormal);
+      gl.bindVertexArray(m.vao);
+      gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
+    }
+    // copied in the same task, before the browser is free to clear the drawing buffer
+    page.drawImage(
+      gl.canvas,
+      0,
+      gl.canvas.height - height,
+      width,
+      height,
+      0,
+      0,
+      width,
+      height,
+    );
+  };
+
+  // ---- run the reveal, timed from the first frame so a slow start doesn't skip any of it
+  let start = null;
+  const frame = now => {
+    start ??= now;
+    const time = Math.min(1, (now - start) / 1800);
+    const live = canvas.isConnected; // false once another design has replaced this one
+    if (live) draw(time);
+    if (live && time < 1) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    for (const m of meshes) {
+      gl.deleteVertexArray(m.vao);
+      m.buffers.forEach(b => gl.deleteBuffer(b));
+    }
+  };
+  draw(0);
+  requestAnimationFrame(frame);
 }

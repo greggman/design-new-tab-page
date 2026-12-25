@@ -32,6 +32,7 @@ const NO_ROTATE = new Set([
   'Waveform',
   'Paper layers',
   'Seigaiha',
+  'Stained glass',
   'Botanical',
   'Ziggurat',
   'Escher steps',

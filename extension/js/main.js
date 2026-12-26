@@ -43,6 +43,7 @@ const NO_ROTATE = new Set([
   'Constructivist',
   'Ogee',
   'Mobiles',
+  'Memphis',
 ]);
 
 // A composition is one foreground system over a background treatment from setBg(). These systems
@@ -168,6 +169,7 @@ const COVERERS = new Set([
   'Circle blocks',
   'Animal skin',
   'Curved surface',
+  'Memphis',
 ]);
 const storage = globalThis.browser?.storage ?? globalThis.chrome?.storage; // Firefox: browser.* is promise-based
 const store = storage?.sync ?? storage?.local; // the area the popup writes to
